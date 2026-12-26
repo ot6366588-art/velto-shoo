@@ -12,3 +12,8 @@ CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON order_items(order_id);
 INSERT INTO categories(name,slug,sort_order) VALUES('Футболки','futbolki',1),('Джинсы','dzhinsy',2),('Худи','hudi',3),('Верхняя одежда','verhnyaya-odezhda',4),('Брюки','bryuki',5),('Аксессуары','aksessuary',6) ON CONFLICT(slug) DO NOTHING;
 CREATE TABLE IF NOT EXISTS promo_codes (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),code TEXT NOT NULL UNIQUE,discount_percent INTEGER NOT NULL CHECK(discount_percent BETWEEN 1 AND 90),is_active BOOLEAN NOT NULL DEFAULT TRUE,starts_at TIMESTAMPTZ,ends_at TIMESTAMPTZ,usage_limit INTEGER CHECK(usage_limit IS NULL OR usage_limit>0),usage_count INTEGER NOT NULL DEFAULT 0,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 CREATE INDEX IF NOT EXISTS promo_codes_active_idx ON promo_codes(is_active,code);
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT 'cash_on_delivery';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'pending';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount_uzs INTEGER NOT NULL DEFAULT 0 CHECK(discount_uzs>=0);
