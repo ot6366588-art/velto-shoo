@@ -45,7 +45,16 @@ export async function POST(request: NextRequest) {
         return { product, quantity: item.quantity, price, lineTotal: price * item.quantity };
       });
       const [customer] = await tx`INSERT INTO customers(full_name,phone) VALUES(${customerName},${phone}) ON CONFLICT(phone) DO UPDATE SET full_name=EXCLUDED.full_name RETURNING id`;
-      const [created] = await tx`INSERT INTO orders(customer_id,customer_name,phone,address,delivery_method,notes,subtotal_uzs,total_uzs) VALUES(${customer.id},${customerName},${phone},${address},${body.deliveryMethod ?? "courier"},${body.notes ?? ""},${subtotal},${subtotal}) RETURNING id,order_number,total_uzs,status`;
+      let discount=0;
+      const promoCode=body.promoCode?.trim().toUpperCase()||null;
+      if(promoCode){
+        const [promo]=await tx`SELECT id,discount_percent FROM promo_codes WHERE code=${promoCode} AND is_active=TRUE AND (starts_at IS NULL OR starts_at<=NOW()) AND (ends_at IS NULL OR ends_at>=NOW()) AND (usage_limit IS NULL OR usage_count<usage_limit) FOR UPDATE`;
+        if(!promo)throw new Error("Промокод недействителен или уже использован.");
+        discount=Math.floor(subtotal*Number(promo.discount_percent)/100);
+        await tx`UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=${promo.id}`;
+      }
+      const total=subtotal-discount;
+      const [created] = await tx`INSERT INTO orders(customer_id,customer_name,phone,address,delivery_method,notes,subtotal_uzs,discount_uzs,promo_code,total_uzs) VALUES(${customer.id},${customerName},${phone},${address},${body.deliveryMethod ?? "courier"},${body.notes ?? ""},${subtotal},${discount},${promoCode},${total}) RETURNING id,order_number,total_uzs,status,discount_uzs,promo_code`;
       for (const line of lines) {
         await tx`INSERT INTO order_items(order_id,product_id,product_name,unit_price_uzs,quantity,line_total_uzs) VALUES(${created.id},${line.product.id},${line.product.name},${line.price},${line.quantity},${line.lineTotal})`;
         await tx`UPDATE products SET stock_quantity=stock_quantity-${line.quantity},updated_at=NOW() WHERE id=${line.product.id}`;
