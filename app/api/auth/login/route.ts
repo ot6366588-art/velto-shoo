@@ -1,20 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { timingSafeEqual } from "node:crypto";
 import { createSession, SESSION_COOKIE } from "@/lib/auth";
 export const runtime = "nodejs";
+function safeEqual(a:string,b:string){const left=Buffer.from(a);const right=Buffer.from(b);return left.length===right.length&&timingSafeEqual(left,right);}
 export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();
     const expectedEmail = process.env.ADMIN_EMAIL;
-    const passwordHash = process.env.ADMIN_PASSWORD_HASH;
-    if (!expectedEmail || !passwordHash || !process.env.AUTH_SECRET) {
+    const expectedPassword = process.env.ADMIN_PASSWORD;
+    if (!expectedEmail || !expectedPassword || !process.env.AUTH_SECRET) {
       return NextResponse.json({ error: "Администратор ещё не настроен. Добавьте переменные окружения." }, { status: 503 });
     }
-    if (typeof email !== "string" || typeof password !== "string" || email.toLowerCase() !== expectedEmail.toLowerCase()) {
+    if (typeof email !== "string" || typeof password !== "string" || email.toLowerCase() !== expectedEmail.toLowerCase() || !safeEqual(password,expectedPassword)) {
       return NextResponse.json({ error: "Неверный email или пароль." }, { status: 401 });
     }
-    const valid = await bcrypt.compare(password, passwordHash);
-    if (!valid) return NextResponse.json({ error: "Неверный email или пароль." }, { status: 401 });
     const token = await createSession(expectedEmail);
     const response = NextResponse.json({ ok: true });
     response.cookies.set(SESSION_COOKIE, token, {
