@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest, NextResponse } from "next/server";
 import { databaseConfigured, sql } from "@/lib/db";
 export const runtime = "nodejs";
 
 export async function GET() {
+  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!databaseConfigured() || !sql) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   try {
     const products = await sql`SELECT p.*,c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC`;
@@ -11,6 +13,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!databaseConfigured() || !sql) return NextResponse.json({ error: "Database is not configured." }, { status: 503 });
   let body: { name?: string; description?: string; categoryId?: string | null; priceUzs?: number; compareAtPriceUzs?: number | null; sku?: string; imageUrl?: string; stockQuantity?: number; isFeatured?: boolean };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
