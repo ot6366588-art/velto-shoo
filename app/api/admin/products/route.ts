@@ -15,9 +15,9 @@ export async function POST(request: NextRequest) {
   let body: { name?: string; description?: string; categoryId?: string | null; priceUzs?: number; compareAtPriceUzs?: number | null; sku?: string; imageUrl?: string; stockQuantity?: number; isFeatured?: boolean };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request body." }, { status: 400 }); }
   const name = body.name?.trim();
-  const price = body.priceUzs;
+  const price = Number(body.priceUzs);
   const stock = body.stockQuantity ?? 0;
-  if (!name || name.length > 180 || !Number.isInteger(price) || (price as number) < 0 || !Number.isInteger(stock) || stock < 0) {
+  if (!name || name.length > 180 || !Number.isInteger(price) || price < 0 || !Number.isInteger(stock) || stock < 0) {
     return NextResponse.json({ error: "Название, корректная цена и остаток обязательны." }, { status: 400 });
   }
   const slug = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9а-яё]+/gi,"-").replace(/^-|-$/g,"") + "-" + crypto.randomUUID().slice(0,8);
