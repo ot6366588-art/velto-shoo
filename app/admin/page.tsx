@@ -9,6 +9,7 @@ const nav = [
 const orders = [{id:"#VS-2048",name:"Александр К.",date:"Сегодня, 14:32",amount:"289 990 сум",status:"Новый"},{id:"#VS-2047",name:"Мадина Р.",date:"Сегодня, 13:18",amount:"169 990 сум",status:"В обработке"},{id:"#VS-2046",name:"Тимур А.",date:"Сегодня, 11:04",amount:"459 980 сум",status:"Отправлен"},{id:"#VS-2045",name:"Самира Б.",date:"Вчера, 19:42",amount:"89 990 сум",status:"Доставлен"}];
 
 export default function AdminPage(){
+  async function logout(){await fetch("/api/auth/logout",{method:"POST"});window.location.href="/login";}
   const [active,setActive]=useState("Обзор");
   const [mobile,setMobile]=useState(false);
   const [search,setSearch]=useState("");
@@ -18,7 +19,7 @@ export default function AdminPage(){
     <aside className={mobile?"admin-sidebar mobile-visible":"admin-sidebar"}>
       <div className="admin-brand"><a href="/">VELTO<span>.</span>SHOP</a><small>CONTROL CENTER</small><button className="sidebar-close" onClick={()=>setMobile(false)}><X/></button></div>
       <div className="workspace-label">WORKSPACE</div><nav className="admin-nav">{nav.map(n=><button key={n.label} onClick={()=>{setActive(n.label);setMobile(false)}} className={active===n.label?"admin-nav-item selected":"admin-nav-item"}><n.icon size={18}/><span>{n.label}</span>{n.label==="Заказы"&&<i>4</i>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="support-card"><CircleHelp size={18}/><b>Нужна помощь?</b><span>Центр поддержки VELTO</span></div><button className="admin-nav-item"><LogOut size={18}/><span>Выйти</span></button><div className="admin-user"><div className="user-avatar">V</div><div><b>Administrator</b><span>Owner access</span></div><ChevronDown size={16}/></div></div>
+      <div className="sidebar-bottom"><div className="support-card"><CircleHelp size={18}/><b>Нужна помощь?</b><span>Центр поддержки VELTO</span></div><button className="admin-nav-item" onClick={logout}><LogOut size={18}/><span>Выйти</span></button><div className="admin-user"><div className="user-avatar">V</div><div><b>Administrator</b><span>Owner access</span></div><ChevronDown size={16}/></div></div>
     </aside>
     {mobile&&<div className="admin-scrim" onClick={()=>setMobile(false)}/>} 
     <section className="admin-main">
