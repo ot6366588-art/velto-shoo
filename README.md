@@ -39,3 +39,6 @@ The initial schema is in `database/schema.sql`. It has been applied to the Neon 
 
 ## Implementation status
 The storefront and dashboard currently include sample presentation data. Database schema, admin sign-in foundation, protected admin routes, public catalog API and order API are present. Admin product management UI, storefront checkout integration, payment provider, image storage, runtime build verification and hosting deployment remain to be completed.
+
+
+Build checks: GitHub Actions runs TypeScript, production dependency audit, and Next.js build verification on pushes to `main`.
