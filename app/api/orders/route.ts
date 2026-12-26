@@ -54,8 +54,13 @@ export async function POST(request: NextRequest) {
         discount=Math.floor(subtotal*Number(promo.discount_percent)/100);
         await tx`UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=${promo.id}`;
       }
-      const total=subtotal-discount;
-      const [created] = await tx`INSERT INTO orders(customer_id,customer_name,phone,address,delivery_method,notes,subtotal_uzs,discount_uzs,promo_code,total_uzs) VALUES(${customer.id},${customerName},${phone},${address},${body.deliveryMethod ?? "courier"},${body.notes ?? ""},${subtotal},${discount},${promoCode},${total}) RETURNING id,order_number,total_uzs,status,discount_uzs,promo_code`;
+      const method=["courier","pickup","auto","air"].includes(body.deliveryMethod||"")?body.deliveryMethod!:"courier";
+      const settingRows=await tx`SELECT key,value FROM store_settings WHERE key=ANY(ARRAY['delivery_courier_fee','delivery_pickup_fee','delivery_auto_fee','delivery_air_fee','free_delivery_from'])`;
+      const settings=Object.fromEntries(settingRows.map(row=>[row.key,Number(row.value)]));
+      const freeFrom=settings.free_delivery_from||0;
+      const deliveryFee=freeFrom>0&&subtotal-discount>=freeFrom?0:(settings["delivery_"+method+"_fee"]||0);
+      const total=subtotal-discount+deliveryFee;
+      const [created] = await tx`INSERT INTO orders(customer_id,customer_name,phone,address,delivery_method,notes,subtotal_uzs,delivery_fee_uzs,discount_uzs,promo_code,total_uzs) VALUES(${customer.id},${customerName},${phone},${address},${method},${body.notes ?? ""},${subtotal},${deliveryFee},${discount},${promoCode},${total}) RETURNING id,order_number,total_uzs,status,discount_uzs,promo_code,delivery_fee_uzs`;
       for (const line of lines) {
         await tx`INSERT INTO order_items(order_id,product_id,product_name,unit_price_uzs,quantity,line_total_uzs) VALUES(${created.id},${line.product.id},${line.product.name},${line.price},${line.quantity},${line.lineTotal})`;
         await tx`UPDATE products SET stock_quantity=stock_quantity-${line.quantity},updated_at=NOW() WHERE id=${line.product.id}`;
