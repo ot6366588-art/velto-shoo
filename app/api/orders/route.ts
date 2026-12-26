@@ -9,6 +9,7 @@ type OrderInput = {
   address?: string;
   deliveryMethod?: string;
   notes?: string;
+  promoCode?: string;
   items?: Array<{ productId: string; quantity: number }>;
 };
 
