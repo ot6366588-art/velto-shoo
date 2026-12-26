@@ -14,13 +14,29 @@ export async function GET(){
  }catch{return NextResponse.json({error:"Unable to load orders"},{status:500});}
 }
 export async function PATCH(request:NextRequest){
-  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+ if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
  if(!databaseConfigured()||!sql)return NextResponse.json({error:"Database is not configured"},{status:503});
  try{
   const body=await request.json();
   if(typeof body.id!=="string"||!validStatuses.includes(body.status))return NextResponse.json({error:"Invalid order or status"},{status:400});
-  const [order]=await sql`UPDATE orders SET status=${body.status},updated_at=NOW() WHERE id=${body.id} RETURNING id,order_number,status`;
-  if(!order)return NextResponse.json({error:"Order not found"},{status:404});
+  const order=await sql.begin(async tx=>{
+   const [current]=await tx`SELECT id,status FROM orders WHERE id=${body.id} FOR UPDATE`;
+   if(!current)throw new Error("Order not found");
+   if(current.status!=="cancelled"&&body.status==="cancelled"){
+    const lines=await tx`SELECT product_id,quantity FROM order_items WHERE order_id=${body.id} AND product_id IS NOT NULL`;
+    for(const line of lines)await tx`UPDATE products SET stock_quantity=stock_quantity+${line.quantity},updated_at=NOW() WHERE id=${line.product_id}`;
+   }
+   if(current.status==="cancelled"&&body.status!=="cancelled"){
+    const lines=await tx`SELECT product_id,quantity FROM order_items WHERE order_id=${body.id} AND product_id IS NOT NULL FOR UPDATE`;
+    for(const line of lines){
+     const [product]=await tx`SELECT stock_quantity FROM products WHERE id=${line.product_id} FOR UPDATE`;
+     if(!product||Number(product.stock_quantity)<Number(line.quantity))throw new Error("Недостаточно остатков для повторного открытия заказа.");
+     await tx`UPDATE products SET stock_quantity=stock_quantity-${line.quantity},updated_at=NOW() WHERE id=${line.product_id}`;
+    }
+   }
+   const [updated]=await tx`UPDATE orders SET status=${body.status},updated_at=NOW() WHERE id=${body.id} RETURNING id,order_number,status`;
+   return updated;
+  });
   return NextResponse.json({order});
- }catch{return NextResponse.json({error:"Unable to update order"},{status:400});}
+ }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Unable to update order"},{status:400});}
 }
