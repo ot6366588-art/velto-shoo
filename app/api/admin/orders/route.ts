@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest,NextResponse } from "next/server";
 import { databaseConfigured,sql } from "@/lib/db";
 export const runtime="nodejs";
 const validStatuses=["new","processing","shipped","delivered","cancelled"];
 export async function GET(){
+  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
  if(!databaseConfigured()||!sql)return NextResponse.json({error:"Database is not configured"},{status:503});
  try{
   const orders=await sql`SELECT o.id,o.order_number,o.customer_name,o.phone,o.address,o.delivery_method,o.payment_method,o.payment_status,o.status,o.subtotal_uzs,o.total_uzs,o.notes,o.created_at,
@@ -12,6 +14,7 @@ export async function GET(){
  }catch{return NextResponse.json({error:"Unable to load orders"},{status:500});}
 }
 export async function PATCH(request:NextRequest){
+  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
  if(!databaseConfigured()||!sql)return NextResponse.json({error:"Database is not configured"},{status:503});
  try{
   const body=await request.json();
