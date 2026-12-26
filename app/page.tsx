@@ -1,67 +1,50 @@
 "use client";
+import {useEffect,useMemo,useState} from "react";
+import {ArrowDown,ArrowRight,Heart,Menu,Search,ShoppingBag,SlidersHorizontal,X,Minus,Plus,CheckCircle2} from "lucide-react";
 
-import { useMemo, useState } from "react";
-import { ArrowDown, ArrowRight, Check, ChevronDown, Heart, Menu, Search, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
-
-type Product = { id:number; name:string; category:string; price:number; oldPrice?:number; tag?:string; tone:string; code:string; };
-const products: Product[] = [
-  { id:1, name:"Oversized Essential Tee", category:"Футболки", price:89990, oldPrice:119990, tag:"Bestseller", tone:"sand", code:"01" },
-  { id:2, name:"Y2K Baggy Denim", category:"Джинсы", price:169990, tag:"New drop", tone:"denim", code:"02" },
-  { id:3, name:"Urban Puffer Jacket", category:"Верхняя одежда", price:259990, oldPrice:319990, tone:"black", code:"03" },
-  { id:4, name:"Everyday Street Hoodie", category:"Худи", price:189990, tone:"stone", code:"04" },
-  { id:5, name:"Minimal Crossbody Bag", category:"Аксессуары", price:99990, tag:"Limited", tone:"olive", code:"05" },
-  { id:6, name:"Wide Fit Cargo Pants", category:"Брюки", price:149990, tone:"cargo", code:"06" },
-];
-const money = (n:number) => new Intl.NumberFormat("ru-RU").format(n) + " сум";
-
-export default function Storefront() {
-  const [category,setCategory] = useState("Все");
-  const [query,setQuery] = useState("");
-  const [cart,setCart] = useState<number[]>([]);
-  const [liked,setLiked] = useState<number[]>([]);
-  const [cartOpen,setCartOpen] = useState(false);
-  const [mobileOpen,setMobileOpen] = useState(false);
-  const categories = ["Все","Футболки","Джинсы","Худи","Верхняя одежда","Брюки","Аксессуары"];
-  const visible = useMemo(() => products.filter(p => (category === "Все" || p.category === category) && p.name.toLowerCase().includes(query.toLowerCase())),[category,query]);
-  const cartProducts = products.filter(p => cart.includes(p.id));
-  const total = cartProducts.reduce((sum,p) => sum + p.price,0);
-  const toggleLike = (id:number) => setLiked(v => v.includes(id) ? v.filter(x=>x!==id) : [...v,id]);
-
-  return <main className="store">
-    <div className="announcement">NEW YEAR DROP 2027 <span>—</span> СКИДКА 20% ПО ПРОМОКОДУ <b>NEWYEAR2027</b></div>
-    <header className="store-header">
-      <button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Меню">{mobileOpen?<X/>:<Menu/>}</button>
-      <a className="wordmark" href="#">VELTO<span>.</span>SHOP</a>
-      <nav className={mobileOpen?"nav-links open":"nav-links"}>
-        <a href="#catalog" onClick={()=>setMobileOpen(false)}>Каталог</a><a href="#new" onClick={()=>setMobileOpen(false)}>Новинки</a><a href="#about" onClick={()=>setMobileOpen(false)}>О бренде</a>
-      </nav>
-      <div className="header-actions">
-        <label className="search-box"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск"/></label>
-        <button className="icon-btn bag-btn" onClick={()=>setCartOpen(true)} aria-label="Корзина"><ShoppingBag size={20}/><i>{cart.length}</i></button>
-      </div>
-    </header>
-
-    <section className="hero" id="new">
-      <div className="hero-copy"><p className="eyebrow">COLLECTION / 2027</p><h1>WEAR<br/><em>YOUR</em><br/>IDENTITY.</h1><p className="hero-desc">Одежда для тех, кто не подстраивается.<br/>Твой стиль. Твои правила.</p><a className="button button-light" href="#catalog">Смотреть коллекцию <ArrowRight size={17}/></a><span className="hero-index">01 — 06 / NEW SEASON</span></div>
-      <div className="hero-art"><div className="hero-shape shape-one"/><div className="hero-shape shape-two"/><div className="hero-stamp">V<br/>S</div><div className="hero-art-caption">BUILT DIFFERENT<br/>EST. 2026</div><div className="hero-number">2027</div></div>
-      <div className="hero-vertical">BUKHARA · UZBEKISTAN</div>
-    </section>
-
-    <section className="ticker"><div>NO RULES. JUST STYLE. ✳ VELTO.SHOP ✳ NO RULES. JUST STYLE. ✳ VELTO.SHOP ✳</div></section>
-
-    <section className="catalog-section" id="catalog">
-      <div className="section-top"><div><p className="eyebrow dark-eyebrow">CURATED FOR YOU / 2027</p><h2>THE <em>DROP</em><span>.</span></h2></div><p className="section-note">Подборка вещей, которые<br/>говорят за тебя.</p></div>
-      <div className="catalog-tools"><div className="category-list">{categories.map(c=><button key={c} className={category===c?"category active":"category"} onClick={()=>setCategory(c)}>{c}</button>)}</div><span className="product-count"><SlidersHorizontal size={15}/> {visible.length} ITEMS</span></div>
-      <div className="product-grid">{visible.map(p=><article className="product-card" key={p.id}>
-        <div className={"product-visual "+p.tone}><span className="product-code">VS / {p.code}</span><span className="product-graphic">{p.code}</span>{p.tag&&<span className="product-tag">{p.tag}</span>}<button className={"like-btn "+(liked.includes(p.id)?"liked":"")} onClick={()=>toggleLike(p.id)} aria-label="В избранное"><Heart size={18} fill={liked.includes(p.id)?"currentColor":"none"}/></button><button className="quick-add" onClick={()=>setCart(v=>v.includes(p.id)?v:[...v,p.id])}>{cart.includes(p.id)?"Добавлено ✓":"Добавить в корзину +"}</button></div>
-        <div className="product-info"><div><h3>{p.name}</h3><p>{p.category}</p></div><div className="price">{p.oldPrice&&<del>{money(p.oldPrice)}</del>}<b>{money(p.price)}</b></div></div>
-      </article>)}</div>
-      {visible.length===0&&<div className="empty-state">Ничего не найдено. Попробуйте изменить запрос.</div>}
-    </section>
-
-    <section className="promo-band" id="about"><div className="promo-outline">V</div><div><p className="eyebrow">MORE THAN CLOTHES</p><h2>MAKE IT<br/><em>YOUR</em> OWN.</h2><p>VELTO — это не просто одежда. Это твой способ заявить о себе.</p></div><a href="#catalog" className="round-arrow"><ArrowDown/></a></section>
-    <footer className="store-footer"><a className="wordmark" href="#">VELTO<span>.</span>SHOP</a><span>BUKHARA, UZBEKISTAN</span><span>© 2026 VELTO.SHOP</span><a href="/admin" className="admin-link">ADMIN ↗</a></footer>
-
-    {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}><div className="drawer-head"><h2>ТВОЯ КОРЗИНА <span>({cart.length})</span></h2><button className="icon-btn" onClick={()=>setCartOpen(false)}><X/></button></div>{cartProducts.length? <><div className="cart-lines">{cartProducts.map(p=><div className="cart-line" key={p.id}><div className={"cart-thumb "+p.tone}>{p.code}</div><div><b>{p.name}</b><p>{money(p.price)}</p></div><button onClick={()=>setCart(v=>v.filter(x=>x!==p.id))}>Убрать</button></div>)}</div><div className="cart-total"><span>Итого</span><b>{money(total)}</b></div><button className="button button-dark checkout" onClick={()=>alert("Оформление заказа подключим на следующем этапе.")}>Оформить заказ <ArrowRight size={17}/></button></>:<div className="cart-empty"><ShoppingBag size={35}/><p>Корзина пока пуста</p><button onClick={()=>setCartOpen(false)}>Перейти к покупкам</button></div>}</aside></div>}
-  </main>;
+type Product={id:string;name:string;description:string;price_uzs:number;compare_at_price_uzs:number|null;image_url:string|null;stock_quantity:number;category:string|null;category_slug:string|null;is_featured:boolean};
+type CartLine={product:Product;quantity:number};
+const money=(n:number)=>new Intl.NumberFormat("ru-RU").format(n)+" сум";
+const fallback=["sand","denim","black","stone","olive","cargo"];
+export default function Storefront(){
+ const [products,setProducts]=useState<Product[]>([]);
+ const [categories,setCategories]=useState<string[]>(["Все"]);
+ const [category,setCategory]=useState("Все");
+ const [query,setQuery]=useState("");
+ const [cart,setCart]=useState<CartLine[]>([]);
+ const [liked,setLiked]=useState<string[]>([]);
+ const [cartOpen,setCartOpen]=useState(false);
+ const [checkout,setCheckout]=useState(false);
+ const [mobileOpen,setMobileOpen]=useState(false);
+ const [loading,setLoading]=useState(true);
+ const [error,setError]=useState("");
+ const [customerName,setCustomerName]=useState("");
+ const [phone,setPhone]=useState("");
+ const [address,setAddress]=useState("");
+ const [delivery,setDelivery]=useState("courier");
+ const [notes,setNotes]=useState("");
+ const [submitting,setSubmitting]=useState(false);
+ const [success,setSuccess]=useState("");
+ useEffect(()=>{fetch("/api/products").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Не удалось загрузить каталог");setProducts(d.products||[]);setCategories(["Все",...Array.from(new Set((d.products||[]).map((p:Product)=>p.category).filter(Boolean))) as string[]]);}).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
+ const visible=useMemo(()=>products.filter(p=>(category==="Все"||p.category===category)&&p.name.toLowerCase().includes(query.toLowerCase())),[products,category,query]);
+ const total=cart.reduce((s,l)=>s+l.product.price_uzs*l.quantity,0);
+ function add(p:Product){setCart(v=>{const old=v.find(x=>x.product.id===p.id);return old?v.map(x=>x.product.id===p.id?{...x,quantity:Math.min(x.quantity+1,p.stock_quantity)}:x):[...v,{product:p,quantity:1}]});setCartOpen(true);}
+ function changeQty(id:string,delta:number){setCart(v=>v.map(l=>l.product.id===id?{...l,quantity:Math.max(1,Math.min(l.quantity+delta,l.product.stock_quantity))}:l));}
+ async function placeOrder(e:React.FormEvent){e.preventDefault();setSubmitting(true);setError("");try{const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customerName,phone,address,deliveryMethod:delivery,notes,items:cart.map(l=>({productId:l.product.id,quantity:l.quantity}))})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Не удалось оформить заказ");setSuccess("Заказ №"+d.order.order_number+" принят! Мы свяжемся с вами.");setCart([]);setCheckout(false);}catch(e){setError(e instanceof Error?e.message:"Ошибка заказа");}finally{setSubmitting(false);}}
+ return <main className="store">
+  <div className="announcement">NEW SEASON / 2027 <span>—</span> YOUR STYLE. YOUR RULES. <b>VELTO.SHOP</b></div>
+  <header className="store-header"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Меню">{mobileOpen?<X/>:<Menu/>}</button><a className="wordmark" href="#">VELTO<span>.</span>SHOP</a><nav className={mobileOpen?"nav-links open":"nav-links"}><a href="#catalog" onClick={()=>setMobileOpen(false)}>Каталог</a><a href="#new" onClick={()=>setMobileOpen(false)}>Новинки</a><a href="#about" onClick={()=>setMobileOpen(false)}>О бренде</a></nav><div className="header-actions"><label className="search-box"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск"/></label><button className="icon-btn bag-btn" onClick={()=>setCartOpen(true)} aria-label="Корзина"><ShoppingBag size={20}/><i>{cart.reduce((s,l)=>s+l.quantity,0)}</i></button></div></header>
+  <section className="hero" id="new"><div className="hero-copy"><p className="eyebrow">COLLECTION / 2027</p><h1>WEAR<br/><em>YOUR</em><br/>IDENTITY.</h1><p className="hero-desc">Одежда для тех, кто не подстраивается.<br/>Твой стиль. Твои правила.</p><a className="button button-light" href="#catalog">Смотреть коллекцию <ArrowRight size={17}/></a><span className="hero-index">VELTO.SHOP / BUKHARA</span></div><div className="hero-art"><div className="hero-shape shape-one"/><div className="hero-shape shape-two"/><div className="hero-stamp">V<br/>S</div><div className="hero-art-caption">BUILT DIFFERENT<br/>EST. 2026</div><div className="hero-number">2027</div></div><div className="hero-vertical">BUKHARA · UZBEKISTAN</div></section>
+  <section className="ticker"><div>NO RULES. JUST STYLE. ✳ VELTO.SHOP ✳ NO RULES. JUST STYLE. ✳ VELTO.SHOP ✳</div></section>
+  <section className="catalog-section" id="catalog"><div className="section-top"><div><p className="eyebrow dark-eyebrow">CURATED FOR YOU / 2027</p><h2>THE <em>DROP</em><span>.</span></h2></div><p className="section-note">Подборка вещей, которые<br/>говорят за тебя.</p></div>
+   <div className="catalog-tools"><div className="category-list">{categories.map(c=><button key={c} className={category===c?"category active":"category"} onClick={()=>setCategory(c)}>{c}</button>)}</div><span className="product-count"><SlidersHorizontal size={15}/> {visible.length} ITEMS</span></div>
+   {loading?<div className="empty-state">Загружаем коллекцию VELTO...</div>:error?<div className="empty-state">{error}<p>Скоро каталог появится здесь.</p></div>:visible.length===0?<div className="empty-state">Пока нет опубликованных товаров. Скоро здесь появится новая коллекция.</div>:<div className="product-grid">{visible.map((p,i)=><article className="product-card" key={p.id}><div className={"product-visual "+fallback[i%fallback.length]}>{p.image_url?<img src={p.image_url} alt={p.name} className="product-photo"/>:<><span className="product-code">VS / {String(i+1).padStart(2,"0")}</span><span className="product-graphic">{String(i+1).padStart(2,"0")}</span></>}{p.is_featured&&<span className="product-tag">Featured</span>}<button className={"like-btn "+(liked.includes(p.id)?"liked":"")} onClick={()=>setLiked(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])} aria-label="В избранное"><Heart size={18} fill={liked.includes(p.id)?"currentColor":"none"}/></button><button className="quick-add" disabled={p.stock_quantity<=0} onClick={()=>add(p)}>{p.stock_quantity<=0?"Нет в наличии":"Добавить в корзину +"}</button></div><div className="product-info"><div><h3>{p.name}</h3><p>{p.category||"VELTO collection"}</p></div><div className="price">{p.compare_at_price_uzs&&<del>{money(p.compare_at_price_uzs)}</del>}<b>{money(p.price_uzs)}</b></div></div></article>)}</div>}
+  </section>
+  <section className="promo-band" id="about"><div className="promo-outline">V</div><div><p className="eyebrow">MORE THAN CLOTHES</p><h2>MAKE IT<br/><em>YOUR</em> OWN.</h2><p>VELTO — это не просто одежда. Это твой способ заявить о себе.</p></div><a href="#catalog" className="round-arrow"><ArrowDown/></a></section>
+  <footer className="store-footer"><a className="wordmark" href="#">VELTO<span>.</span>SHOP</a><span>BUKHARA, UZBEKISTAN</span><span>© 2027 VELTO.SHOP</span><a href="/admin" className="admin-link">ADMIN ↗</a></footer>
+  {success&&<div className="success-banner"><CheckCircle2/>{success}<button onClick={()=>setSuccess("")}><X/></button></div>}
+  {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}><div className="drawer-head"><h2>{checkout?"ОФОРМЛЕНИЕ":"ТВОЯ КОРЗИНА"} <span>({cart.length})</span></h2><button className="icon-btn" onClick={()=>{setCartOpen(false);setCheckout(false);}}><X/></button></div>
+   {!checkout?<>{cart.length?<><div className="cart-lines">{cart.map(l=><div className="cart-line" key={l.product.id}><div className="cart-thumb">{l.product.name.slice(0,2).toUpperCase()}</div><div className="cart-line-info"><b>{l.product.name}</b><p>{money(l.product.price_uzs)}</p><div className="qty-control"><button onClick={()=>changeQty(l.product.id,-1)}><Minus size={13}/></button><span>{l.quantity}</span><button onClick={()=>changeQty(l.product.id,1)}><Plus size={13}/></button></div></div><button onClick={()=>setCart(v=>v.filter(x=>x.product.id!==l.product.id))}>Убрать</button></div>)}</div><div className="cart-total"><span>Итого</span><b>{money(total)}</b></div><button className="button button-dark checkout" onClick={()=>setCheckout(true)}>Оформить заказ <ArrowRight size={17}/></button></>:<div className="cart-empty"><ShoppingBag size={35}/><p>Корзина пока пуста</p><button onClick={()=>setCartOpen(false)}>Перейти к покупкам</button></div>}</>:<form className="checkout-form" onSubmit={placeOrder}><p>Оставьте контакты — мы подтвердим заказ.</p><label>Ваше имя<input required value={customerName} onChange={e=>setCustomerName(e.target.value)} placeholder="Имя и фамилия"/></label><label>Телефон<input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+998 90 123 45 67"/></label><label>Адрес доставки<input required value={address} onChange={e=>setAddress(e.target.value)} placeholder="Город, улица, дом"/></label><label>Способ доставки<select value={delivery} onChange={e=>setDelivery(e.target.value)}><option value="courier">Курьер</option><option value="pickup">Самовывоз</option><option value="auto">Автодоставка</option><option value="air">Авиадоставка</option></select></label><label>Комментарий<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Размер, цвет или пожелания"/></label>{error&&<div className="login-error">{error}</div>}<div className="cart-total"><span>К оплате при подтверждении</span><b>{money(total)}</b></div><button disabled={submitting} className="button button-dark checkout">{submitting?"Отправляем...":"Подтвердить заказ"} <ArrowRight size={17}/></button></form>}
+  </aside></div>}
+ </main>;
 }
