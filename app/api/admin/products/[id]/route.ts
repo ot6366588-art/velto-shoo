@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/require-admin";
 import { NextRequest,NextResponse } from "next/server";
 import { databaseConfigured,sql } from "@/lib/db";
 export const runtime="nodejs";
 type Context={params:Promise<{id:string}>};
 export async function PATCH(request:NextRequest,context:Context){
+  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
  if(!databaseConfigured()||!sql)return NextResponse.json({error:"Database is not configured"},{status:503});
  const {id}=await context.params;
  try{
@@ -16,6 +18,7 @@ export async function PATCH(request:NextRequest,context:Context){
  }catch{return NextResponse.json({error:"Unable to update product."},{status:400});}
 }
 export async function DELETE(_request:NextRequest,context:Context){
+  if (!(await requireAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
  if(!databaseConfigured()||!sql)return NextResponse.json({error:"Database is not configured"},{status:503});
  const {id}=await context.params;
  try{const [p]=await sql`UPDATE products SET is_active=FALSE,updated_at=NOW() WHERE id=${id} RETURNING id`;if(!p)return NextResponse.json({error:"Product not found."},{status:404});return NextResponse.json({ok:true});}
