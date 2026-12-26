@@ -16,7 +16,8 @@ export default function Storefront(){
  const [cartOpen,setCartOpen]=useState(false);
  const [checkout,setCheckout]=useState(false);
  const [mobileOpen,setMobileOpen]=useState(false);
- const [loading,setLoading]=useState(true);\n const [deliverySettings,setDeliverySettings]=useState<Record<string,number>>({});
+ const [loading,setLoading]=useState(true);
+ const [deliverySettings,setDeliverySettings]=useState<Record<string,number>>({});
  const [error,setError]=useState("");
  const [customerName,setCustomerName]=useState("");
  const [phone,setPhone]=useState("");
@@ -28,10 +29,14 @@ export default function Storefront(){
  const [promoMessage,setPromoMessage]=useState("");
  const [submitting,setSubmitting]=useState(false);
  const [success,setSuccess]=useState("");
- useEffect(()=>{fetch("/api/store-settings").then(r=>r.json()).then(d=>setDeliverySettings(d.settings||{})).catch(()=>{});},[]);\n useEffect(()=>{fetch("/api/products").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Не удалось загрузить каталог");setProducts(d.products||[]);setCategories(["Все",...Array.from(new Set((d.products||[]).map((p:Product)=>p.category).filter(Boolean))) as string[]]);}).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
+ useEffect(()=>{fetch("/api/store-settings").then(r=>r.json()).then(d=>setDeliverySettings(d.settings||{})).catch(()=>{});},[]);
+ useEffect(()=>{fetch("/api/products").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Не удалось загрузить каталог");setProducts(d.products||[]);setCategories(["Все",...Array.from(new Set((d.products||[]).map((p:Product)=>p.category).filter(Boolean))) as string[]]);}).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
  const visible=useMemo(()=>products.filter(p=>(category==="Все"||p.category===category)&&p.name.toLowerCase().includes(query.toLowerCase())),[products,category,query]);
  const subtotal=cart.reduce((s,l)=>s+l.product.price_uzs*l.quantity,0);
- const discounted=subtotal-Math.floor(subtotal*promoDiscount/100);\n const freeFrom=deliverySettings.free_delivery_from||0;\n const deliveryFee=freeFrom>0&&discounted>=freeFrom?0:(deliverySettings["delivery_"+delivery+"_fee"]||0);\n const total=discounted+deliveryFee;
+ const discounted=subtotal-Math.floor(subtotal*promoDiscount/100);
+ const freeFrom=deliverySettings.free_delivery_from||0;
+ const deliveryFee=freeFrom>0&&discounted>=freeFrom?0:(deliverySettings["delivery_"+delivery+"_fee"]||0);
+ const total=discounted+deliveryFee;
  function add(p:Product){setCart(v=>{const old=v.find(x=>x.product.id===p.id);return old?v.map(x=>x.product.id===p.id?{...x,quantity:Math.min(x.quantity+1,p.stock_quantity)}:x):[...v,{product:p,quantity:1}]});setCartOpen(true);}
  function changeQty(id:string,delta:number){setCart(v=>v.map(l=>l.product.id===id?{...l,quantity:Math.max(1,Math.min(l.quantity+delta,l.product.stock_quantity))}:l));}
  async function applyPromo(){setPromoMessage("");try{const r=await fetch("/api/promotions/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:promoCode})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Промокод не принят");setPromoDiscount(d.discountPercent);setPromoCode(d.code);setPromoMessage("Скидка "+d.discountPercent+"% применена");}catch(e){setPromoDiscount(0);setPromoMessage(e instanceof Error?e.message:"Ошибка промокода");}}
