@@ -34,7 +34,7 @@ The initial schema is in `database/schema.sql`. It has been applied to the Neon 
 ## Environment
 - `DATABASE_URL` — Neon development branch connection string
 - `ADMIN_EMAIL` — administrator email
-- `ADMIN_PASSWORD_HASH` — bcrypt password hash
+- `ADMIN_PASSWORD` — strong administrator password stored as a deployment secret
 - `AUTH_SECRET` — random secret with at least 32 characters
 
 ## Implementation status
