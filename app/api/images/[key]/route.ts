@@ -21,7 +21,7 @@ export async function GET(
     }
 
     const extension = key.split(".").pop() || "";
-    const store = getStore("velto-product-images", { region: "ap-southeast-1" });
+    const store = getStore("velto-product-images");
     const image = await store.get(key, { type: "arrayBuffer", consistency: "strong" });
     if (!image) {
       return NextResponse.json({ error: "Изображение не найдено" }, { status: 404 });
