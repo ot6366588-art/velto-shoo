@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     }
 
     const key = randomUUID() + "." + extension;
-    const store = getStore("velto-product-images", { region: "ap-southeast-1" });
+    const store = getStore("velto-product-images");
     await store.set(key, await file.arrayBuffer(), {
       metadata: { contentType: file.type, originalName: file.name.slice(0, 180) },
     });
