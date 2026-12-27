@@ -36,7 +36,10 @@ export async function POST(request: NextRequest) {
     const valid = items.every((item) => typeof item.name === "string" && typeof item.size === "string" && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 20 && Number.isFinite(item.unitPrice) && item.unitPrice > 0 && ["PREORDER", "IN_STOCK"].includes(item.mode));
     if (!valid) return NextResponse.json({ error: "Invalid order items" }, { status: 400 });
     await client.query("BEGIN");
-    const customer = await client.query("INSERT INTO customers (full_name, phone) VALUES ($1,$2) ON CONFLICT (phone) DO UPDATE SET full_name=EXCLUDED.full_name RETURNING id", [customerName, phone]);
+    const matchedCustomer = await client.query("SELECT id FROM customers WHERE regexp_replace(phone,'\\D','','g')=regexp_replace($1,'\\D','','g') LIMIT 1 FOR UPDATE", [phone]);
+    const customer = matchedCustomer.rowCount
+      ? await client.query("UPDATE customers SET full_name=$2 WHERE id=$1 RETURNING id", [matchedCustomer.rows[0].id, customerName])
+      : await client.query("INSERT INTO customers (full_name, phone) VALUES ($1,$2) RETURNING id", [customerName, phone]);
     let subtotal = 0;
     const verifiedItems = [];
     for (const item of items) {
