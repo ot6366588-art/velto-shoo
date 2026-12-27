@@ -53,9 +53,9 @@ export async function POST(request:NextRequest){
     }
     await client.query("UPDATE telegram_link_tokens SET customer_id=$1,used_at=NOW() WHERE id=$2",[customer.rows[0].id,pending.rows[0].id]);
     await client.query("COMMIT");
-    await send(chatId,"✅ Аккаунт VELTO.SHOP подключён! Теперь уведомления о статусе заказов будут приходить сюда. Вернитесь на сайт, чтобы завершить подключение.",{inline_keyboard:[[{text:"Вернуться на сайт VELTO.SHOP",url:"https://velto-shop.netlify.app"}]]});
+    await send(chatId,"✅ Аккаунт VELTO.SHOP подключён! Теперь уведомления о статусе заказов будут приходить сюда. Вернитесь на сайт, чтобы завершить подключение.",{inline_keyboard:[[{text:"Вернуться на сайт VELTO.SHOP",url:new URL(request.url).origin}]]});
    }catch(error){await client.query("ROLLBACK").catch(()=>{});console.error("Telegram contact linking failed",error);await send(chatId,"Не удалось подключить аккаунт. Попробуйте позже.");}
-   finally{client.release();}
+   finally{await client.release();}
    return NextResponse.json({ok:true});
   }
   await send(chatId,"Для подключения аккаунта откройте сайт VELTO.SHOP и нажмите «Создать аккаунт» в профиле.");
