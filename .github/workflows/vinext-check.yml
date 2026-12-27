@@ -28,7 +28,13 @@ jobs:
         run: |
           test -f cloudflare.config.ts
           test -f vite.config.ts
-      - name: Show generated Cloudflare configuration for review
+      - name: Ensure the application no longer depends on Netlify
+        run: |
+          if grep -R -n -E '@netlify/blobs|netlify.app|Netlify Blobs' app lib package.json; then
+            echo 'Netlify runtime dependency found.'
+            exit 1
+          fi
+      - name: Show Cloudflare configuration for review
         run: |
           echo '--- cloudflare.config.ts ---'
           cat cloudflare.config.ts
