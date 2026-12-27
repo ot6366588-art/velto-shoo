@@ -11,7 +11,8 @@ export async function POST(request:NextRequest){
  const denied=requireAdmin(request);if(denied)return denied;
  try{
   const b=await request.json();const name=String(b.name??"").trim().slice(0,180);const category=String(b.category??"Clothing").trim().slice(0,80);const price=Math.round(Number(b.priceUzs));const mode=b.mode==="IN_STOCK"?"IN_STOCK":"PREORDER";
-  if(!name||!Number.isFinite(price)||price<0)return NextResponse.json({error:"Укажи название и корректную цену"},{status:400});\n  if(!String(b.imageUrl??"").startsWith("https://"))return NextResponse.json({error:"Загрузи фотографию товара"},{status:400});
+  if(!name||!Number.isFinite(price)||price<0)return NextResponse.json({error:"Укажи название и корректную цену"},{status:400});
+  if(!String(b.imageUrl??"").startsWith("https://"))return NextResponse.json({error:"Загрузи фотографию товара"},{status:400});
   const slug=(String(b.slug??name).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,140)||"product")+"-"+randomUUID().slice(0,8);
   const catSlug=category.toLowerCase().replace(/[^a-z0-9а-яё]+/gi,"-").replace(/^-|-$/g,"");
   const c=await pool.query("INSERT INTO categories(name,slug) VALUES($1,$2) ON CONFLICT(name) DO UPDATE SET name=EXCLUDED.name RETURNING id",[category,catSlug]);
