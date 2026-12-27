@@ -21,7 +21,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   if(!r.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Товар не найден"},{status:404});}
   await client.query("COMMIT");return NextResponse.json(r.rows[0]);
  }catch(e){await client.query("ROLLBACK").catch(()=>{});console.error(e);return NextResponse.json({error:"Не удалось обновить товар"},{status:500});}
- finally{client.release();}
+ finally{await client.release();}
 }
 export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:string}>}){
  const denied=requireAdmin(request);if(denied)return denied;
