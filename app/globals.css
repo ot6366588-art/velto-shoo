@@ -97,3 +97,108 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(37,91,126,.24),transpar
 .review-empty{border:1px dashed rgba(155,188,220,.2);border-radius:11px;padding:18px;color:#8191a5;font-size:11px;line-height:1.6}
 @media(min-width:700px){.shell{max-width:760px}.hero{min-height:420px}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.sheet{max-width:760px;margin:auto;border-radius:16px}}
 @media(max-width:420px){.hero{min-height:310px}.hero-content{padding:22px 18px}.hero h1{font-size:43px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-info{padding:9px}.product-name{font-size:11px}.card-bottom{align-items:flex-start;flex-direction:column}.add-mini{width:100%}.review-heading h2{font-size:22px}}
+
+
+/* VELTO ADMIN — PURE BLACK / GRAPHITE THEME */
+.velto-admin{--va-bg:#08090b;--va-panel:#101114;--va-panel2:#15171b;--va-line:#272a30;--va-text:#f1f2f4;--va-muted:#858a94;--va-accent:#d7d9dc;min-height:100vh;background:radial-gradient(ellipse at 50% -25%,rgba(75,82,94,.16),transparent 45%),var(--va-bg);color:var(--va-text);padding-bottom:92px;font-family:Arial,Helvetica,sans-serif}
+.velto-admin *{box-sizing:border-box}
+.velto-admin button,.velto-admin input,.velto-admin select,.velto-admin textarea{font:inherit}
+.velto-admin button{cursor:pointer}
+.va-header{height:72px;border-bottom:1px solid var(--va-line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw;background:rgba(8,9,11,.92);position:sticky;top:0;z-index:40;backdrop-filter:blur(18px)}
+.va-logo{font-size:21px;font-weight:900;letter-spacing:3px}.va-logo span{color:#8f949d}
+.va-header>div:first-child small{display:block;color:#747983;font-size:8px;letter-spacing:2px;margin-top:5px}
+.va-header-actions{display:flex;align-items:center;gap:9px}
+.va-header-actions a,.va-header-actions button{height:36px;display:flex;align-items:center;gap:8px;border:1px solid var(--va-line);border-radius:8px;padding:0 11px;background:#111317;color:#c6c9cf;text-decoration:none;font-size:10px}
+.va-header-actions button{width:36px;justify-content:center;padding:0}
+.va-shell{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1600px;margin:0 auto}
+.va-sidebar{padding:28px 14px;border-right:1px solid var(--va-line);min-height:calc(100vh - 72px);position:sticky;top:72px;height:calc(100vh - 72px);display:flex;flex-direction:column;gap:5px}
+.va-sidebar>small{color:#6f747e;font-size:8px;letter-spacing:1.7px;padding:0 12px 13px}
+.va-sidebar>button{height:43px;border:1px solid transparent;border-radius:8px;background:transparent;color:#9297a1;display:flex;align-items:center;gap:12px;padding:0 12px;text-align:left;font-size:12px}
+.va-sidebar>button.active{background:#1a1c20;border-color:#30343b;color:#f3f4f6}
+.va-sidebar>button.active svg{color:#fff}
+.va-sidebar-foot{margin-top:auto;border-top:1px solid var(--va-line);padding:17px 10px 0;color:#777d87;font-size:8px;letter-spacing:1.2px}
+.va-sidebar-foot i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#aeb5bd;margin-right:7px;box-shadow:0 0 10px #aeb5bd}
+.va-main{padding:34px clamp(18px,3vw,46px) 125px;min-width:0}
+.va-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:28px}
+.va-crumb{font-size:8px;letter-spacing:1.8px;color:#777e89}
+.va-title-row h1{font-size:clamp(27px,3vw,38px);letter-spacing:-1.4px;margin:11px 0 6px;font-weight:700}
+.va-title-row p{font-size:11px;color:var(--va-muted);margin:0}
+.va-primary,.va-secondary{min-height:39px;padding:0 15px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.va-primary{background:#e6e8eb;color:#090a0c;border:1px solid #e6e8eb}
+.va-primary:hover{background:#fff}
+.va-primary:disabled{opacity:.5;cursor:wait}
+.va-secondary{background:#17191d;color:#d8dbe0;border:1px solid #343840}
+.va-wide{width:100%;margin-top:20px}
+.va-error{display:flex;align-items:center;gap:9px;background:#261819;border:1px solid #573337;color:#ffb6b6;padding:12px 14px;border-radius:8px;font-size:11px;margin-bottom:17px}
+.va-error button{margin-left:auto;background:transparent;color:inherit;border:0}
+.va-loading{padding:50px 10px;text-align:center;color:#a0a5ae;font-size:12px}
+.va-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.va-stat{background:linear-gradient(145deg,#14161a,#0f1013);border:1px solid var(--va-line);border-radius:11px;padding:17px;min-width:0}
+.va-stat>div{display:flex;align-items:center;justify-content:space-between;color:#969ba5;font-size:10px}
+.va-stat>div svg{color:#aeb3bb}
+.va-stat strong{display:block;font-size:clamp(17px,2vw,24px);letter-spacing:-.5px;margin:17px 0 6px;overflow-wrap:anywhere}
+.va-stat small{font-size:9px;color:#737984}
+.va-panels{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.8fr);gap:14px}
+.va-panel{background:linear-gradient(145deg,#121418,#0f1013);border:1px solid var(--va-line);border-radius:11px;padding:18px;min-width:0}
+.va-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.va-panel-head small{font-size:8px;color:#858b96;letter-spacing:1.7px}
+.va-panel-head h2{font-size:18px;letter-spacing:-.5px;margin:7px 0 0}
+.va-link{background:transparent;border:0;color:#c5c9d0;font-size:10px}
+.va-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #25282e}
+.va-avatar{width:34px;height:34px;border:1px solid #333840;background:#1b1e23;border-radius:9px;display:grid;place-items:center;color:#c6cbd2}
+.va-grow{flex:1;min-width:0}.va-grow b,.va-grow small{display:block}.va-grow b{font-size:11px}.va-grow small{font-size:9px;color:#858b95;margin-top:5px}
+.va-right{text-align:right}.va-right b{font-size:10px;display:block;margin-bottom:5px}
+.va-status{display:inline-flex;align-items:center;padding:5px 7px;border-radius:5px;font-size:8px;white-space:nowrap;background:#22252a;color:#c5cad1}
+.va-status.new{background:#292721;color:#d6c8a2}.va-status.processing{background:#24262a;color:#c5cbd5}.va-status.shipped{background:#1e282d;color:#b4d2df}.va-status.delivered,.va-status.published{background:#24272a;color:#e1e4e8}.va-status.cancelled,.va-status.hidden{background:#2b2022;color:#c99fa4}
+.va-summary-line{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #25282e;color:#9298a2;font-size:11px}.va-summary-line b{color:#eef0f3}
+.va-toolbar{display:flex;gap:10px;margin-bottom:15px;align-items:center}
+.va-search,.va-filter{height:41px;border:1px solid #30343b;border-radius:8px;background:#111317;display:flex;align-items:center;gap:9px;padding:0 12px;color:#8e949e}
+.va-search{flex:1;min-width:0}.va-search input{background:transparent;border:0;outline:0;color:#f1f2f4;width:100%;font-size:11px}
+.va-filter select{background:transparent;border:0;color:#d5d8dd;outline:0;font-size:10px;max-width:155px}
+.va-filter option{background:#14161a;color:#fff}
+.va-table-wrap{overflow-x:auto;border:1px solid var(--va-line);border-radius:10px;background:#101216}
+.va-table{width:100%;border-collapse:collapse;min-width:720px;text-align:left}
+.va-table th{font-size:8px;letter-spacing:1.2px;color:#747b86;font-weight:600;padding:14px 13px;border-bottom:1px solid #2a2d33}
+.va-table td{font-size:10px;color:#c6cad1;padding:13px;border-bottom:1px solid #22252b;vertical-align:middle}
+.va-table tr:last-child td{border-bottom:0}
+.va-table td b{font-size:10px;color:#eceef1}.va-table td small{display:block;font-size:8px;color:#838a95;margin-top:5px}
+.va-product{display:flex;align-items:center;gap:10px;min-width:175px}
+.va-product img,.va-product>span{width:42px;height:48px;object-fit:cover;border-radius:6px;background:#1b1e24;border:1px solid #30343b;display:grid;place-items:center;color:#9da3ad}
+.va-actions{display:flex;gap:5px}.va-actions button,.va-icon{width:30px;height:30px;border:1px solid #343840;border-radius:7px;background:#17191e;color:#c5cad2;display:grid;place-items:center}
+.va-actions button:hover,.va-icon:hover{background:#282b31;color:#fff}
+.va-footnote{display:block;color:#727984;font-size:9px;padding:12px 3px}
+.va-empty{padding:30px 12px;text-align:center;color:#818894;font-size:11px}
+.va-order-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.va-order{padding:17px}
+.va-order-top{display:flex;justify-content:space-between;gap:12px}
+.va-order-top small{color:#858b95;font-size:8px;letter-spacing:1.4px}
+.va-order-top h3{font-size:15px;margin:7px 0 5px}
+.va-order-top span{font-size:9px;color:#8d939d}
+.va-order-top>b{font-size:12px;white-space:nowrap}
+.va-order-info{display:flex;flex-direction:column;gap:8px;border-top:1px solid #292c32;border-bottom:1px solid #292c32;padding:12px 0;margin:13px 0;color:#aeb4bd;font-size:10px}
+.va-order-info span{display:flex;align-items:center;gap:7px}
+.va-order-items{display:flex;flex-wrap:wrap;gap:5px}.va-order-items span{font-size:9px;padding:6px 7px;background:#1b1e23;border-radius:5px;color:#b8bec7}
+.va-order-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.va-order-bottom select{background:#17191e;color:#dce0e5;border:1px solid #343840;border-radius:7px;padding:8px;font-size:9px;max-width:145px}
+.va-list-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #282b31;font-size:11px}
+.va-list-row>div:first-child{flex:1}.va-list-row small{display:block;color:#7d848f;font-size:9px;margin-top:5px}
+.va-list-row>b:first-child{flex:1}.va-discount{color:#e4e6e9;font-size:14px}
+.va-review{padding:14px 0;border-top:1px solid #292c32}.va-review>b{font-size:11px}.va-review>span{float:right;color:#c6cbd2;letter-spacing:2px}.va-review p{font-size:11px;color:#c4c9d0;line-height:1.6}.va-review small{color:#808792;font-size:9px}
+.va-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.va-field{display:flex;flex-direction:column;gap:7px;margin:11px 0;min-width:0}
+.va-field>span{font-size:9px;color:#9299a4;letter-spacing:.5px}
+.va-field input,.va-field select,.va-field textarea{width:100%;min-width:0;background:#0b0d11;border:1px solid #343840;color:#eef0f3;border-radius:7px;padding:12px;outline:0;font-size:11px}
+.va-field input:focus,.va-field select:focus,.va-field textarea:focus{border-color:#7f858f}
+.va-field input[type=file]{font-size:9px}.va-field select option{background:#111317}
+.va-checks{display:flex;gap:18px;flex-wrap:wrap;padding:12px 0;color:#bfc4cc;font-size:10px}.va-checks label{display:flex;align-items:center;gap:7px}
+.va-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:15px;border-top:1px solid #292c32}
+.va-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.va-modal-head small{font-size:8px;letter-spacing:1.5px;color:#818894}.va-modal-head h2{font-size:21px;margin:7px 0 0}
+.va-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.78);backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:15px}
+.va-modal{width:min(100%,720px);max-height:92vh;overflow:auto;background:#101216;border:1px solid #373b43;border-radius:13px;padding:22px;box-shadow:0 24px 100px #000b}
+.va-toast{position:fixed;z-index:150;bottom:105px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;background:#e4e6e9;color:#090a0c;padding:12px 17px;border-radius:8px;font-size:10px;box-shadow:0 8px 35px #0009;white-space:nowrap}
+.va-muted{color:#858c97;font-size:10px;line-height:1.6}.va-settings{max-width:760px}.va-system{max-width:760px;margin-top:14px}
+.va-bottom{display:flex;position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,980px);justify-content:space-around;gap:2px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:rgba(12,14,18,.96);border:1px solid #30343c;border-bottom:0;border-radius:13px 13px 0 0;backdrop-filter:blur(20px);box-shadow:0 -12px 35px #0005;overflow-x:auto}
+.va-bottom button{flex:1;min-width:62px;border:0;background:transparent;color:#7f8691;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:5px 2px;font-size:8px;white-space:nowrap}
+.va-bottom button.active{color:#f1f3f6}.va-bottom button.active svg{filter:drop-shadow(0 0 5px #fff5)}
+@media(max-width:850px){.va-shell{display:block}.va-sidebar{display:none}.va-main{padding:25px 16px 120px}.va-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.va-panels{grid-template-columns:1fr}.va-order-list{grid-template-columns:1fr}.va-header{padding:0 16px}.va-title-row{align-items:flex-start}.va-title-row h1{font-size:27px}.va-title-row>.va-primary{margin-top:22px;white-space:nowrap}.va-bottom{width:100%;border-radius:13px 13px 0 0}}
+@media(max-width:520px){.va-header{height:62px}.va-logo{font-size:18px}.va-header-actions a{font-size:0;width:35px;justify-content:center;padding:0}.va-title-row{display:block}.va-title-row>.va-primary{margin-top:15px;width:100%}.va-stats{gap:8px}.va-stat{padding:13px}.va-stat strong{font-size:17px}.va-toolbar{flex-direction:column;align-items:stretch}.va-search,.va-filter{width:100%}.va-filter select{max-width:none;flex:1}.va-form-grid{grid-template-columns:1fr;gap:0}.va-modal{padding:16px;border-radius:11px}.va-modal-actions>*{flex:1}.va-bottom button{min-width:55px;font-size:7px}.va-bottom button svg{width:17px;height:17px}.va-main{padding-left:12px;padding-right:12px}.va-panel{padding:14px}}
