@@ -13,7 +13,6 @@ export async function GET(request:NextRequest) {
   } catch(e) { console.error(e);return NextResponse.json({error:"Не удалось найти заказ"},{status:500}); }
 }
 export async function POST(request: NextRequest) {
-  if (!process.env.DATABASE_URL) return NextResponse.json({ error: "Order service is not configured" }, { status: 503 });
   const client = await pool.connect();
   let orderNumber = Date.now();
   let customerName = "";
@@ -109,5 +108,5 @@ export async function POST(request: NextRequest) {
     if (error instanceof Error && error.message==="PRODUCT_UNAVAILABLE") return NextResponse.json({error:"Один из товаров больше недоступен"},{status:409});
     console.error("Order creation failed",error);
     return NextResponse.json({error:"Не удалось создать заказ"},{status:500});
-  } finally { client.release(); }
+  } finally { await client.release(); }
 }
