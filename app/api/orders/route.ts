@@ -1,54 +1,80 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
-
 export const runtime = "nodejs";
-type OrderItem = { productId: number; name: string; size: string; quantity: number; unitPrice: number; mode: "PREORDER" | "IN_STOCK" };
+type Item = { productId: string | number; name: string; size: string; color?: string; quantity: number; unitPrice: number; mode: "PREORDER" | "IN_STOCK" };
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export async function POST(request: NextRequest) {
+  if (!process.env.DATABASE_URL) return NextResponse.json({ error: "Order service is not configured" }, { status: 503 });
+  const client = await pool.connect();
+  let orderNumber = Date.now();
+  let customerName = "";
+  let phone = "";
+  let delivery = "air";
+  let items: Item[] = [];
   try {
-    if (!process.env.DATABASE_URL) return NextResponse.json({ error: "Order service is not configured" }, { status: 503 });
     const body = await request.json();
-    const customerName = String(body.customerName ?? "").trim().slice(0, 100);
-    const phone = String(body.phone ?? "").trim().slice(0, 40);
-    const delivery = body.delivery === "auto" ? "auto" : "air";
-    const comment = String(body.comment ?? "").trim().slice(0, 1000);
-    const promo = String(body.promo ?? "").trim().slice(0, 40);
-    const items = body.items as OrderItem[];
+    customerName = String(body.customerName ?? "").trim().slice(0, 100);
+    phone = String(body.phone ?? "").trim().slice(0, 40);
+    delivery = body.delivery === "auto" ? "auto" : "air";
+    const notes = String(body.comment ?? "").trim().slice(0, 1000);
+    const promoCode = String(body.promo ?? "").trim().toUpperCase().slice(0, 40);
+    items = body.items as Item[];
     if (!customerName || !phone || !Array.isArray(items) || items.length < 1 || items.length > 30) {
       return NextResponse.json({ error: "Invalid order details" }, { status: 400 });
     }
-    const valid = items.every((item) => Number.isInteger(item.productId) && typeof item.name === "string" && typeof item.size === "string" && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 20 && Number.isFinite(item.unitPrice) && item.unitPrice > 0 && ["PREORDER", "IN_STOCK"].includes(item.mode));
+    const valid = items.every((item) => typeof item.name === "string" && typeof item.size === "string" && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 20 && Number.isFinite(item.unitPrice) && item.unitPrice > 0 && ["PREORDER", "IN_STOCK"].includes(item.mode));
     if (!valid) return NextResponse.json({ error: "Invalid order items" }, { status: 400 });
-    const total = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    const orderId = randomUUID();
-    const orderNumber = "VL-" + Date.now().toString().slice(-7);
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
-      await client.query(
-        "INSERT INTO orders (id, order_number, customer_name, phone, delivery_method, comment, promo_code, items, total_amount, status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'NEW')",
-        [orderId, orderNumber, customerName, phone, delivery, comment, promo, JSON.stringify(items), total]
-      );
-      await client.query("COMMIT");
-    } catch (error) {
-      await client.query("ROLLBACK");
-      throw error;
-    } finally { client.release(); }
-    const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
-    if (botToken && adminChatId) {
-      const lines = items.map((item) => "• " + item.name + " / " + item.size + " × " + item.quantity).join("\n");
-      const message = "🛍 НОВЫЙ ЗАКАЗ " + orderNumber + "\n\nКлиент: " + customerName + "\nТелефон: " + phone + "\nДоставка: " + (delivery === "air" ? "Авиа" : "Авто") + "\n\n" + lines + "\n\nСумма товаров: " + total.toLocaleString("ru-RU") + " сум\nКомментарий: " + (comment || "—");
-      try {
-        await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: adminChatId, text: message })
-        });
-      } catch (error) { console.error("Telegram notification failed", error); }
+    await client.query("BEGIN");
+    const customer = await client.query("INSERT INTO customers (full_name, phone) VALUES ($1,$2) ON CONFLICT (phone) DO UPDATE SET full_name=EXCLUDED.full_name RETURNING id", [customerName, phone]);
+    let subtotal = 0;
+    const verifiedItems = [];
+    for (const item of items) {
+      let productId: string | null = null;
+      let name = item.name.slice(0,180);
+      let price = Math.round(item.unitPrice);
+      if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
+        const product = await client.query("SELECT id, name, price_uzs FROM products WHERE id=$1 AND is_active=true", [item.productId]);
+        if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
+        productId = product.rows[0].id;
+        name = product.rows[0].name;
+        price = Number(product.rows[0].price_uzs);
+      }
+      const lineTotal = price * item.quantity;
+      subtotal += lineTotal;
+      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: item.mode, lineTotal });
     }
-    return NextResponse.json({ ok: true, orderId, orderNumber }, { status: 201 });
+    let discount = 0;
+    if (promoCode) {
+      const promo = await client.query("SELECT id, discount_percent FROM promo_codes WHERE upper(code)=upper($1) AND is_active=true AND (starts_at IS NULL OR starts_at<=NOW()) AND (ends_at IS NULL OR ends_at>=NOW()) AND (usage_limit IS NULL OR usage_count<usage_limit) FOR UPDATE", [promoCode]);
+      if (!promo.rowCount) throw new Error("PROMO_INVALID");
+      discount = Math.round(subtotal * Number(promo.rows[0].discount_percent) / 100);
+      await client.query("UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=$1", [promo.rows[0].id]);
+    }
+    const inserted = await client.query(
+      "INSERT INTO orders (order_number, customer_id, customer_name, phone, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,'new',$6,0,$7,$8,'pending','pending',$9,$10) RETURNING id",
+      [orderNumber, customer.rows[0].id, customerName, phone, delivery, subtotal, subtotal-discount, notes, promoCode || null, discount]
+    );
+    for (const item of verifiedItems) {
+      await client.query(
+        "INSERT INTO order_items (order_id, product_id, product_name, unit_price_uzs, quantity, line_total_uzs, size_label, color_label, product_mode) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        [inserted.rows[0].id, item.productId, item.name, item.price, item.quantity, item.lineTotal, item.size, item.color, item.mode]
+      );
+    }
+    await client.query("COMMIT");
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID;
+    if (token && adminChat) {
+      const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+" × "+item.quantity).join("\n");
+      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум";
+      try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
+      catch (error) { console.error("Telegram notification failed",error); }
+    }
+    return NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber }, { status:201 });
   } catch (error) {
-    console.error("Order creation failed", error);
-    return NextResponse.json({ error: "Could not create order" }, { status: 500 });
-  }
+    await client.query("ROLLBACK").catch(()=>{});
+    if (error instanceof Error && error.message==="PROMO_INVALID") return NextResponse.json({error:"Промокод недействителен или истёк"},{status:400});
+    if (error instanceof Error && error.message==="PRODUCT_UNAVAILABLE") return NextResponse.json({error:"Один из товаров больше недоступен"},{status:409});
+    console.error("Order creation failed",error);
+    return NextResponse.json({error:"Не удалось создать заказ"},{status:500});
+  } finally { client.release(); }
 }
