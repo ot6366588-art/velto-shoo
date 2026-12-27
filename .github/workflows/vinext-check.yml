@@ -12,7 +12,7 @@ permissions:
 jobs:
   vinext-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,3 +24,7 @@ jobs:
         run: npm install
       - name: Scan Next.js compatibility with vinext
         run: npx --yes vinext check
+      - name: Initialize Cloudflare Workers configuration in CI
+        run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Build the Cloudflare version
+        run: npm run build:vinext
