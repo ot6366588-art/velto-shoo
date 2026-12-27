@@ -10,7 +10,7 @@ export function createAdminSession() {
   return expires + "." + signature(expires);
 }
 export function isAdminSession(token?: string) {
-  if (!token || !process.env.ADMIN_SESSION_SECRET) return false;
+  if (!token || !(process.env.ADMIN_SESSION_SECRET || process.env.AUTH_SECRET)) return false;
   const [expires, supplied] = token.split(".");
   if (!expires || !supplied || !/^\d+$/.test(expires) || Number(expires) < Math.floor(Date.now() / 1000)) return false;
   const expected = signature(expires);
