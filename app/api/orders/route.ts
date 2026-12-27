@@ -3,6 +3,15 @@ import { pool } from "@/lib/db";
 export const runtime = "nodejs";
 type Item = { productId: string | number; name: string; size: string; color?: string; quantity: number; unitPrice: number; mode: "PREORDER" | "IN_STOCK" };
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export async function GET(request:NextRequest) {
+  try {
+    const url=new URL(request.url);const orderNumber=Number(url.searchParams.get("orderNumber"));const phone=String(url.searchParams.get("phone")??"").trim();
+    if(!Number.isSafeInteger(orderNumber)||!phone)return NextResponse.json({error:"Укажи номер заказа и телефон"},{status:400});
+    const r=await pool.query(`SELECT o.order_number,o.status,o.delivery_method,o.total_uzs,o.created_at,COALESCE(json_agg(json_build_object('name',i.product_name,'size',i.size_label,'quantity',i.quantity)) FILTER(WHERE i.id IS NOT NULL),'[]') AS items FROM orders o LEFT JOIN order_items i ON i.order_id=o.id WHERE o.order_number=$1 AND regexp_replace(o.phone,'\\D','','g')=regexp_replace($2,'\\D','','g') GROUP BY o.id`,[orderNumber,phone]);
+    if(!r.rowCount)return NextResponse.json({error:"Заказ не найден. Проверь номер и телефон."},{status:404});
+    return NextResponse.json(r.rows[0]);
+  } catch(e) { console.error(e);return NextResponse.json({error:"Не удалось найти заказ"},{status:500}); }
+}
 export async function POST(request: NextRequest) {
   if (!process.env.DATABASE_URL) return NextResponse.json({ error: "Order service is not configured" }, { status: 503 });
   const client = await pool.connect();
@@ -51,7 +60,7 @@ export async function POST(request: NextRequest) {
       await client.query("UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=$1", [promo.rows[0].id]);
     }
     const inserted = await client.query(
-      "INSERT INTO orders (order_number, customer_id, customer_name, phone, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,'new',$6,0,$7,$8,'pending','pending',$9,$10) RETURNING id",
+      "INSERT INTO orders (order_number, customer_id, customer_name, phone, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,'new',$6,0,$7,$8,'cash_on_delivery','pending',$9,$10) RETURNING id",
       [orderNumber, customer.rows[0].id, customerName, phone, delivery, subtotal, subtotal-discount, notes, promoCode || null, discount]
     );
     for (const item of verifiedItems) {
