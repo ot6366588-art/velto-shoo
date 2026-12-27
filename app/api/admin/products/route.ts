@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   const denied = requireAdmin(request);
   if (denied) return denied;
   try {
-    const result = await pool.query(`SELECT p.id,p.name,p.slug,p.description,p.price_uzs,p.compare_at_price_uzs,p.product_mode,p.image_url,p.sizes,p.colors,p.weight_grams,p.material,p.fit_notes,p.is_active,p.is_published,p.stock_quantity,c.name AS category FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC`);
+    const result = await pool.query(`SELECT p.id,p.name,p.slug,p.description,p.price_uzs,p.compare_at_price_uzs,p.product_mode,p.image_url,p.sizes,p.colors,p.weight_grams,p.material,p.fit_notes,p.is_active,p.is_published,p.is_featured,p.stock_quantity,c.name AS category FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC`);
     return NextResponse.json(result.rows);
   } catch (error) {
     console.error(error);
