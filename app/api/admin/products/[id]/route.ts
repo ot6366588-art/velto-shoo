@@ -1,12 +1,30 @@
-import {NextRequest,NextResponse} from "next/server";
-import {pool} from "@/lib/db";
-import {requireAdmin} from "@/lib/require-admin";
+import { NextRequest,NextResponse } from "next/server";
+import { pool } from "@/lib/db";
+import { requireAdmin } from "@/lib/require-admin";
 export const runtime="nodejs";
+
 export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}){
  const denied=requireAdmin(request);if(denied)return denied;
- try{const {id}=await params;const b=await request.json();const r=await pool.query(`UPDATE products SET name=COALESCE($2,name),description=COALESCE($3,description),price_uzs=COALESCE($4,price_uzs),product_mode=COALESCE($5,product_mode),image_url=COALESCE($6,image_url),weight_grams=COALESCE($7,weight_grams),sizes=COALESCE($8,sizes),colors=COALESCE($9,colors),is_active=COALESCE($10,is_active),is_published=COALESCE($11,is_published),updated_at=NOW() WHERE id=$1 RETURNING *`,[id,b.name??null,b.description??null,b.priceUzs==null?null:Math.round(Number(b.priceUzs)),b.mode??null,b.imageUrl??null,b.weightGrams==null?null:Math.max(0,Math.round(Number(b.weightGrams))),b.sizes?JSON.stringify(b.sizes):null,b.colors?JSON.stringify(b.colors):null,b.isActive??null,b.isPublished??null]);if(!r.rowCount)return NextResponse.json({error:"Product not found"},{status:404});return NextResponse.json(r.rows[0])}catch(e){console.error(e);return NextResponse.json({error:"Could not update product"},{status:500})}
+ const client=await pool.connect();
+ try{
+  const {id}=await params;const b=await request.json();
+  await client.query("BEGIN");
+  let categoryId:any=null;
+  if(typeof b.category==="string"&&b.category.trim()){
+   const name=b.category.trim().slice(0,80);
+   const slug=name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+id.slice(0,8);
+   const c=await client.query("INSERT INTO categories(name,slug) VALUES($1,$2) ON CONFLICT(name) DO UPDATE SET name=EXCLUDED.name RETURNING id",[name,slug]);
+   categoryId=c.rows[0].id;
+  }
+  const sql="UPDATE products SET name=COALESCE($2,name),description=COALESCE($3,description),price_uzs=COALESCE($4,price_uzs),compare_at_price_uzs=$5,product_mode=COALESCE($6,product_mode),image_url=COALESCE($7,image_url),weight_grams=COALESCE($8,weight_grams),sizes=COALESCE($9,sizes),colors=COALESCE($10,colors),is_active=COALESCE($11,is_active),is_published=COALESCE($12,is_published),stock_quantity=COALESCE($13,stock_quantity),material=COALESCE($14,material),fit_notes=COALESCE($15,fit_notes),is_featured=COALESCE($16,is_featured),category_id=COALESCE($17,category_id),updated_at=NOW() WHERE id=$1 RETURNING *";
+  const r=await client.query(sql,[id,b.name??null,b.description??null,b.priceUzs==null?null:Math.max(0,Math.round(Number(b.priceUzs))),b.compareAtPrice===undefined?null:(b.compareAtPrice===null||b.compareAtPrice===""?null:Math.max(0,Math.round(Number(b.compareAtPrice)))),b.mode??null,b.imageUrl??null,b.weightGrams==null?null:Math.max(0,Math.round(Number(b.weightGrams))),b.sizes?JSON.stringify(b.sizes):null,b.colors?JSON.stringify(b.colors):null,b.isActive??null,b.isPublished??null,b.stockQuantity==null?null:Math.max(0,Math.round(Number(b.stockQuantity))),b.material??null,b.fitNotes??null,b.featured??null,categoryId]);
+  if(!r.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Товар не найден"},{status:404});}
+  await client.query("COMMIT");return NextResponse.json(r.rows[0]);
+ }catch(e){await client.query("ROLLBACK").catch(()=>{});console.error(e);return NextResponse.json({error:"Не удалось обновить товар"},{status:500});}
+ finally{client.release();}
 }
 export async function DELETE(request:NextRequest,{params}:{params:Promise<{id:string}>}){
  const denied=requireAdmin(request);if(denied)return denied;
- try{const {id}=await params;const r=await pool.query("UPDATE products SET is_active=false,is_published=false,updated_at=NOW() WHERE id=$1 RETURNING id",[id]);if(!r.rowCount)return NextResponse.json({error:"Product not found"},{status:404});return NextResponse.json({ok:true})}catch(e){console.error(e);return NextResponse.json({error:"Could not archive product"},{status:500})}
+ try{const {id}=await params;const r=await pool.query("UPDATE products SET is_active=false,is_published=false,updated_at=NOW() WHERE id=$1 RETURNING id",[id]);if(!r.rowCount)return NextResponse.json({error:"Товар не найден"},{status:404});return NextResponse.json({ok:true});}
+ catch(e){console.error(e);return NextResponse.json({error:"Не удалось архивировать товар"},{status:500});}
 }
