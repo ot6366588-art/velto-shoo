@@ -3,7 +3,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { pool } from "@/lib/db";
 export const runtime = "nodejs";
 export async function POST() {
-  const botUsername = (process.env.TELEGRAM_BOT_USERNAME || "Veltoshop_uz_bot").replace(/^@/, "");
+  const botUsername = (process.env.TELEGRAM_BOT_USERNAME || "Velto_register_bot").replace(/^@/, "");
   try {
     const token = randomBytes(24).toString("base64url");
     const hash = createHash("sha256").update(token).digest("hex");
