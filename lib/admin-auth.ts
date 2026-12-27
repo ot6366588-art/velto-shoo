@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 const COOKIE_TTL = 60 * 60 * 24 * 7;
 function signature(expires: string) {
-  const secret = process.env.ADMIN_SESSION_SECRET;
+  const secret = (process.env.ADMIN_SESSION_SECRET || process.env.AUTH_SECRET);
   if (!secret) return "";
   return createHmac("sha256", secret).update("velto-admin:" + expires).digest("hex");
 }
