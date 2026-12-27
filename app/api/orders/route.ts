@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
       catch (error) { console.error("Telegram notification failed",error); }
     }
-    return NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber }, { status:201 });
+    return NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber, totalUzs:subtotal-discount, discountUzs:discount }, { status:201 });
   } catch (error) {
     await client.query("ROLLBACK").catch(()=>{});
     if (error instanceof Error && error.message==="PROMO_INVALID") return NextResponse.json({error:"Промокод недействителен или истёк"},{status:400});
