@@ -49,16 +49,16 @@ export async function POST(request: NextRequest) {
     );
 
     const result = await pool.query(
-      `INSERT INTO products(name,slug,description,category_id,price_uzs,compare_at_price_uzs,product_mode,image_url,stock_quantity,is_active,is_published,weight_grams,sizes,colors,material,fit_notes)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,$11,$12,$13,$14,$15) RETURNING *`,
+      `INSERT INTO products(name,slug,description,category_id,price_uzs,compare_at_price_uzs,product_mode,image_url,stock_quantity,is_active,is_published,weight_grams,sizes,colors,material,fit_notes,is_featured)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,true,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
       [
         name, slug, String(body.description ?? ""), categoryResult.rows[0].id, price,
-        body.compareAtPrice ? Math.round(Number(body.compareAtPrice)) : null,
+        body.compareAtPrice != null && body.compareAtPrice !== "" ? Math.round(Number(body.compareAtPrice)) : null,
         mode, imageUrl, Math.max(0, Math.round(Number(body.stockQuantity) || 0)),
         body.published !== false, Math.max(0, Math.round(Number(body.weightGrams) || 0)),
         JSON.stringify(Array.isArray(body.sizes) ? body.sizes : []),
         JSON.stringify(Array.isArray(body.colors) ? body.colors : []),
-        String(body.material ?? ""), String(body.fitNotes ?? "")
+        String(body.material ?? ""), String(body.fitNotes ?? ""), body.featured === true
       ]
     );
     return NextResponse.json(result.rows[0], { status: 201 });
