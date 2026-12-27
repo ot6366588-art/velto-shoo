@@ -4,7 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const configured = process.env.ADMIN_PASSWORD;
-  if (!configured || !process.env.ADMIN_SESSION_SECRET) {
+  if (!configured || !(process.env.ADMIN_SESSION_SECRET || process.env.AUTH_SECRET)) {
     return NextResponse.json({ error: "Admin login is not configured" }, { status: 503 });
   }
   let password = "";
