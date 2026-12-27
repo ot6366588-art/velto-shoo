@@ -45,7 +45,12 @@ export async function POST(request:NextRequest){
     const existing=await client.query("SELECT id,telegram_chat_id FROM customers WHERE regexp_replace(phone,'\\D','','g')=regexp_replace($1,'\\D','','g') LIMIT 1 FOR UPDATE",[phone]);
     if(existing.rowCount&&existing.rows[0].telegram_chat_id&&existing.rows[0].telegram_chat_id!==String(chatId)){await client.query("ROLLBACK");await send(chatId,"Этот номер уже связан с другим Telegram. Обратитесь в поддержку VELTO.SHOP.");return NextResponse.json({ok:true});}
     const fullName=[from.first_name,from.last_name].filter(Boolean).join(" ")||"Клиент VELTO.SHOP";
-    const customer=await client.query("INSERT INTO customers(full_name,phone,telegram_chat_id,telegram_username) VALUES($1,$2,$3,$4) ON CONFLICT(phone) DO UPDATE SET telegram_chat_id=EXCLUDED.telegram_chat_id,telegram_username=EXCLUDED.telegram_username RETURNING id",[fullName,phone,String(chatId),from.username||null]);
+    let customer;
+    if(existing.rowCount){
+     customer=await client.query("UPDATE customers SET telegram_chat_id=$2,telegram_username=$3 WHERE id=$1 RETURNING id",[existing.rows[0].id,String(chatId),from.username||null]);
+    }else{
+     customer=await client.query("INSERT INTO customers(full_name,phone,telegram_chat_id,telegram_username) VALUES($1,$2,$3,$4) RETURNING id",[fullName,phone,String(chatId),from.username||null]);
+    }
     await client.query("UPDATE telegram_link_tokens SET customer_id=$1,used_at=NOW() WHERE id=$2",[customer.rows[0].id,pending.rows[0].id]);
     await client.query("COMMIT");
     await send(chatId,"✅ Аккаунт VELTO.SHOP подключён! Теперь уведомления о статусе заказов будут приходить сюда. Вернитесь на сайт — подключение завершится автоматически.",{remove_keyboard:true});
