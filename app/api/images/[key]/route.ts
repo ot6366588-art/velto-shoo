@@ -1,5 +1,5 @@
-import { getStore } from "@netlify/blobs";
 import { NextResponse } from "next/server";
+import { getProductImagesBucket } from "@/lib/product-images";
 
 export const runtime = "nodejs";
 
@@ -21,21 +21,20 @@ export async function GET(
     }
 
     const extension = key.split(".").pop() || "";
-    const store = getStore("velto-product-images");
-    const image = await store.get(key, { type: "arrayBuffer", consistency: "strong" });
+    const image = await getProductImagesBucket().get(key);
     if (!image) {
       return NextResponse.json({ error: "Изображение не найдено" }, { status: 404 });
     }
 
-    return new Response(image, {
-      headers: {
-        "Content-Type": contentTypes[extension] || "application/octet-stream",
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
+    const headers = new Headers();
+    image.writeHttpMetadata?.(headers);
+    headers.set("Content-Type", image.httpMetadata?.contentType || contentTypes[extension] || "application/octet-stream");
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headers.set("X-Content-Type-Options", "nosniff");
+
+    return new Response(image.body, { headers });
   } catch (error) {
-    console.error("Netlify Blobs image read failed", error);
+    console.error("Cloudflare R2 image read failed", error);
     return NextResponse.json({ error: "Не удалось получить изображение" }, { status: 500 });
   }
 }
