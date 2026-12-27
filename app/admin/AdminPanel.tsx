@@ -1,5 +1,6 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";\nimport type { FormEvent } from "react";
+import {useCallback,useEffect,useState} from "react";
+import type { FormEvent } from "react";
 import {useRouter} from "next/navigation";
 import {LayoutDashboard,Package,ShoppingCart,Settings,Plus,ChevronRight,LogOut,ImagePlus,Search,Archive,Check,Clock3,Truck,CheckCircle2,RefreshCw,X} from "lucide-react";
 type Product={id:string;name:string;price_uzs:number;product_mode:string;image_url:string|null;is_active:boolean;is_published:boolean;category:string;weight_grams:number;sizes:string[]};
