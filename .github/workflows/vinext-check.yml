@@ -26,5 +26,13 @@ jobs:
         run: npx --yes vinext check
       - name: Initialize Cloudflare Workers configuration in CI
         run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Show generated Cloudflare configuration for review
+        run: |
+          echo '--- cloudflare.config.ts ---'
+          cat cloudflare.config.ts
+          echo '--- vite.config.ts ---'
+          cat vite.config.ts
+          echo '--- package.json ---'
+          cat package.json
       - name: Build the Cloudflare version
         run: npm run build:vinext
