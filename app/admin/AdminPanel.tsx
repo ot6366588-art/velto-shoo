@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useMemo,useState} from "react";
-import type {FormEvent} from "react";
+import type {FormEvent,ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {LayoutDashboard,Package,ShoppingCart,Tags,TicketPercent,Users,Star,Settings,Plus,Search,LogOut,RefreshCw,X,Eye,EyeOff,Pencil,Archive,CheckCircle2,AlertCircle,Truck,Save,ExternalLink,BarChart3,Filter} from "lucide-react";
 
@@ -40,7 +40,7 @@ export default function AdminPanel(){
  async function saveSettings(e:FormEvent){e.preventDefault();setBusy(true);try{const values=[["store",{name:settingsForm.storeName,supportPhone:settingsForm.phone}],["delivery",{airDays:settingsForm.air,autoDays:settingsForm.auto}],["telegram",{username:settingsForm.telegram}]];await Promise.all(values.map(([key,value])=>api("/api/admin/management",{method:"POST",body:JSON.stringify({resource:"setting",key,value})})));flash("Настройки сохранены");}catch(e){setError(e instanceof Error?e.message:"Ошибка");}finally{setBusy(false);}}
  const filteredProducts=useMemo(()=>products.filter(p=>p.is_active&&p.name.toLowerCase().includes(search.toLowerCase())&&(filter==="all"||(filter==="published"&&p.is_published)||(filter==="hidden"&&!p.is_published)||(filter==="stock"&&p.product_mode==="IN_STOCK")||(filter==="preorder"&&p.product_mode==="PREORDER"))),[products,search,filter]);
  const filteredOrders=useMemo(()=>orders.filter(o=>(o.customer_name+" "+o.phone+" "+o.order_number).toLowerCase().includes(search.toLowerCase())&&(filter==="all"||o.status===filter)),[orders,search,filter]);
- const input=(label:string,node:React.ReactNode)=><label className="va-field"><span>{label}</span>{node}</label>;
+ const input=(label:string,node:ReactNode)=><label className="va-field"><span>{label}</span>{node}</label>;
  const stat=(label:string,value:string,sub:string,Icon:any)=><article className="va-stat"><div><span>{label}</span><Icon size={17}/></div><strong>{value}</strong><small>{sub}</small></article>;
  const pageTitle=sections.find(s=>s[0]===tab)?.[1]||"Обзор";
  return <main className="velto-admin">
