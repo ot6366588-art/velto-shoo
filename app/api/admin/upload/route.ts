@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { getStore } from "@netlify/blobs";
+import { getProductImagesBucket } from "@/lib/product-images";
 import { requireAdmin } from "@/lib/require-admin";
 
 export const runtime = "nodejs";
@@ -31,14 +31,14 @@ export async function POST(request: NextRequest) {
     }
 
     const key = randomUUID() + "." + extension;
-    const store = getStore("velto-product-images");
-    await store.set(key, await file.arrayBuffer(), {
-      metadata: { contentType: file.type, originalName: file.name.slice(0, 180) },
+    await getProductImagesBucket().put(key, await file.arrayBuffer(), {
+      httpMetadata: { contentType: file.type },
+      customMetadata: { originalName: file.name.slice(0, 180) },
     });
 
     return NextResponse.json({ url: "/api/images/" + key });
   } catch (error) {
-    console.error("Netlify Blobs image upload failed", error);
-    return NextResponse.json({ error: "Не удалось сохранить изображение в Netlify Blobs" }, { status: 500 });
+    console.error("Cloudflare R2 image upload failed", error);
+    return NextResponse.json({ error: "Не удалось сохранить изображение в Cloudflare R2" }, { status: 500 });
   }
 }
