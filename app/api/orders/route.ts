@@ -18,12 +18,14 @@ export async function POST(request: NextRequest) {
   let orderNumber = Date.now();
   let customerName = "";
   let phone = "";
+  let address = "";
   let delivery = "air";
   let items: Item[] = [];
   try {
     const body = await request.json();
     customerName = String(body.customerName ?? "").trim().slice(0, 100);
     phone = String(body.phone ?? "").trim().slice(0, 40);
+    address = String(body.address ?? "").trim().slice(0, 300);
     delivery = body.delivery === "auto" ? "auto" : "air";
     const notes = String(body.comment ?? "").trim().slice(0, 1000);
     const promoCode = String(body.promo ?? "").trim().toUpperCase().slice(0, 40);
@@ -60,8 +62,8 @@ export async function POST(request: NextRequest) {
       await client.query("UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=$1", [promo.rows[0].id]);
     }
     const inserted = await client.query(
-      "INSERT INTO orders (order_number, customer_id, customer_name, phone, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,'new',$6,0,$7,$8,'cash_on_delivery','pending',$9,$10) RETURNING id",
-      [orderNumber, customer.rows[0].id, customerName, phone, delivery, subtotal, subtotal-discount, notes, promoCode || null, discount]
+      "INSERT INTO orders (order_number, customer_id, customer_name, phone, address, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,$6,'new',$7,0,$8,$9,'cash_on_delivery','pending',$10,$11) RETURNING id",
+      [orderNumber, customer.rows[0].id, customerName, phone, address, delivery, subtotal, subtotal-discount, notes, promoCode || null, discount]
     );
     for (const item of verifiedItems) {
       await client.query(
