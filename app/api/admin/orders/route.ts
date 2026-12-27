@@ -1,0 +1,11 @@
+import { NextRequest,NextResponse } from "next/server";
+import { pool } from "@/lib/db";
+import { requireAdmin } from "@/lib/require-admin";
+export const runtime="nodejs";
+export async function GET(request:NextRequest) {
+ const denied=requireAdmin(request); if(denied)return denied;
+ try {
+  const r=await pool.query(`SELECT o.id,o.order_number,o.customer_name,o.phone,o.delivery_method,o.status,o.subtotal_uzs,o.discount_uzs,o.total_uzs,o.notes,o.created_at,COALESCE(json_agg(json_build_object('name',i.product_name,'size',i.size_label,'quantity',i.quantity,'lineTotal',i.line_total_uzs)) FILTER (WHERE i.id IS NOT NULL),'[]') AS items FROM orders o LEFT JOIN order_items i ON i.order_id=o.id GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100`);
+  return NextResponse.json(r.rows);
+ } catch(e){console.error(e);return NextResponse.json({error:"Could not load orders"},{status:500});}
+}
