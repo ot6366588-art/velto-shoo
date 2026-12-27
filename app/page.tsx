@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDownRight, ArrowRight, Check, ChevronRight, Heart, Home, MessageCircle, Package, Plus, Search, ShoppingBag, SlidersHorizontal, UserRound, X, Calculator, LayoutGrid, Truck, Star, Copy, Sparkles } from "lucide-react";
 
 type Review={rating:number;review_text:string;created_at:string};
-type Product={id:string|number;name:string;category:string;price:number;oldPrice?:number;mode:"PREORDER"|"IN_STOCK";image:string;colors:string[];sizes:string[];weight:number;description:string;rating:number};
+type Product={id:string|number;name:string;category:string;price:number;oldPrice?:number;mode:"PREORDER"|"IN_STOCK";image:string;colors:string[];sizes:string[];weight:number;description:string;rating:number;reviewCount?:number};
 const products:Product[]=[
 {id:1,name:"Oversized washed hoodie",category:"Hoodies",price:289000,oldPrice:329000,mode:"PREORDER",image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85",colors:["Graphite","Ash"],sizes:["S","M","L","XL"],weight:650,description:"Плотный хлопковый футер, свободный силуэт и мягкая washed-фактура.",rating:4.9},
 {id:2,name:"Utility wide-leg denim",category:"Jeans",price:349000,mode:"IN_STOCK",image:"https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=85",colors:["Blue","Black"],sizes:["S","M","L","XL"],weight:720,description:"Широкие джинсы с акцентом на посадку и архитектуру силуэта.",rating:4.8},
