@@ -77,6 +77,25 @@ export async function POST(request: NextRequest) {
     await client.query("COMMIT");
     const token = process.env.TELEGRAM_BOT_TOKEN;
     const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID;
+
+    // Send an order-received confirmation to customers who linked Telegram.
+    if (token) {
+      try {
+        const linked = await pool.query("SELECT telegram_chat_id FROM customers WHERE id=$1 AND telegram_chat_id IS NOT NULL", [customer.rows[0].id]);
+        const customerChat = linked.rows[0]?.telegram_chat_id;
+        if (customerChat) {
+          const confirmation = "✅ Ваш заказ принят в VELTO.SHOP!\\n\\nЗаказ №" + orderNumber + "\\nСтатус: Новый\\nСумма: " + (subtotal-discount).toLocaleString("ru-RU") + " сум\\n\\nМы сообщим вам об изменении статуса заказа.";
+          const response = await fetch("https://api.telegram.org/bot"+token+"/sendMessage", {
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({chat_id:customerChat,text:confirmation})
+          });
+          if (!response.ok) console.error("Customer order confirmation failed", await response.text());
+        }
+      } catch (error) {
+        console.error("Customer Telegram order confirmation failed", error);
+      }
+    }
     if (token && adminChat) {
       const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+" × "+item.quantity).join("\n");
       const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум";
