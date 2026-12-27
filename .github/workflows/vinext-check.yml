@@ -24,8 +24,10 @@ jobs:
         run: npm install
       - name: Scan Next.js compatibility with vinext
         run: npx --yes vinext check
-      - name: Initialize Cloudflare Workers configuration in CI
-        run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none
+      - name: Verify committed Cloudflare configuration
+        run: |
+          test -f cloudflare.config.ts
+          test -f vite.config.ts
       - name: Show generated Cloudflare configuration for review
         run: |
           echo '--- cloudflare.config.ts ---'
