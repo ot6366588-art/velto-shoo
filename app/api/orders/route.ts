@@ -74,17 +74,18 @@ export async function POST(request: NextRequest) {
       );
     }
     await client.query("COMMIT");
-    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const token = process.env.TELEGRAM_BOT_TOKEN; // Administrative bot
+    const customerBotToken = process.env.TELEGRAM_REGISTER_BOT_TOKEN; // Customer registration bot
     const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID;
 
     // Send an order-received confirmation to customers who linked Telegram.
-    if (token) {
+    if (customerBotToken) {
       try {
         const linked = await pool.query("SELECT telegram_chat_id FROM customers WHERE id=$1 AND telegram_chat_id IS NOT NULL", [customer.rows[0].id]);
         const customerChat = linked.rows[0]?.telegram_chat_id;
         if (customerChat) {
           const confirmation = "✅ Ваш заказ принят в VELTO.SHOP!\\n\\nЗаказ №" + orderNumber + "\\nСтатус: Новый\\nСумма: " + (subtotal-discount).toLocaleString("ru-RU") + " сум\\n\\nМы сообщим вам об изменении статуса заказа.";
-          const response = await fetch("https://api.telegram.org/bot"+token+"/sendMessage", {
+          const response = await fetch("https://api.telegram.org/bot"+customerBotToken+"/sendMessage", {
             method:"POST",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({chat_id:customerChat,text:confirmation})
