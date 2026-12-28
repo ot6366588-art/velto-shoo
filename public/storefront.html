@@ -89,7 +89,7 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 <section id="weights" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Вес товаров</h1><p class="m">Примерный вес каждого товара указан в граммах.</p><div id="weightList" class="weight-list"><p class="m">Загружаем товары…</p></div></section>
 <section id="sizeguide" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Узнать свой размер</h1><div class="size-card"><p class="m">Укажите рост и вес — подскажем ориентировочный размер одежды.</p><label>Рост, см</label><input id="profileHeight" type="number" min="120" max="230" placeholder="Например, 180"><label>Вес, кг</label><input id="profileWeight" type="number" min="30" max="200" placeholder="Например, 75"><button class="main w" onclick="profileSize()">Подобрать размер</button><div id="sizeResult" class="size-result"></div><p class="m">Рекомендация ориентировочная. Для точного выбора сверяйтесь с размерной сеткой конкретного товара.</p></div></section>
 </main>
-<nav id="nav"></nav>
+<nav id="nav"><button data-p="catalog" onclick="go(\'catalog\')">Каталог</button><button data-p="favorites" onclick="go(\'favorites\')">Избранное</button><button data-p="cart" onclick="go(\'cart\')">Корзина</button><button data-p="profile" onclick="go(\'profile\')">Профиль</button></nav>
 <script>
 const SB='',KEY=''; // Supabase: Project URL и publishable key
 let cat='';const TG='';
@@ -310,5 +310,34 @@ function drawWallpaper(){
  gl.drawArrays(gl.TRIANGLES,0,3)}
 if(calm){drawWallpaper();addEventListener('resize',drawWallpaper)}
 else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;drawWallpaper()}})(100);
+})();
+</script>
+<script id="velto-catalog-safety-net">
+(()=>{ 
+ const nav=document.getElementById('nav');
+ if(nav&&!nav.children.length)nav.innerHTML='<button onclick="window.go&&go(\'catalog\')">Каталог</button><button onclick="window.go&&go(\'favorites\')">Избранное</button><button onclick="window.go&&go(\'cart\')">Корзина</button><button onclick="window.go&&go(\'profile\')">Профиль</button>';
+ const grid=document.getElementById('grid'),deck=document.getElementById('vDeck');
+ if(!grid)return;
+ const stillLoading=()=>/Загружаем товары/.test(grid.textContent||'')||/Загружаем товары в наличии/.test(deck?.textContent||'');
+ if(!stillLoading())return;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ fetch('/api/products',{cache:'no-store',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{
+  if(!Array.isArray(rows))return;
+  const products=rows.filter(p=>p&&p.is_active!==false&&p.is_published!==false);
+  if(!stillLoading())return;
+  grid.replaceChildren();
+  products.forEach(p=>{
+   const card=document.createElement('article');card.className='card see';
+   const pic=document.createElement('div');pic.className='pic';
+   const src=p.image_url||(Array.isArray(p.gallery)?p.gallery[0]:'');
+   if(src){const img=document.createElement('img');img.loading='lazy';img.src=src;img.alt=p.name||'Товар';pic.append(img)}else pic.textContent='👕';
+   const status=document.createElement('small');status.textContent=/IN_STOCK|STOCK/i.test(p.product_mode||p.mode||'')?'В наличии':'Под заказ';pic.append(status);
+   const name=document.createElement('p');name.textContent=p.name||'Товар';
+   const price=document.createElement('p');price.className='price';price.textContent=Math.round(Number(p.price_uzs||p.price||0)).toLocaleString('ru-RU')+' сум';
+   card.append(pic,name,price);grid.append(card);
+  });
+  if(!products.length)grid.textContent='Пока нет опубликованных товаров.';
+  if(deck&&/Загружаем товары/.test(deck.textContent||'')){const stock=products.filter(p=>/IN_STOCK|STOCK/i.test(p.product_mode||p.mode||'')&&Number(p.stock_quantity)>0);deck.textContent=stock.length?stock.map(p=>p.name).join(' · '):'Пока нет товаров в наличии.'}
+ }).catch(e=>console.error('VELTO catalog safety net:',e)).finally(()=>clearTimeout(timer));
 })();
 </script></body></html>
