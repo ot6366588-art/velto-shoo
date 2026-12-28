@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       let weightGrams = 0;
       let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;
       if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
-        const product = await client.query("SELECT id, name, price_uzs, weight_grams, product_mode, stock_quantity FROM products WHERE id=$1 AND is_active=true", [item.productId]);
+        const product = await client.query("SELECT id, name, price_uzs, weight_grams, product_mode, stock_quantity, image_url, color_images FROM products WHERE id=$1 AND is_active=true", [item.productId]);
         if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
         productId = product.rows[0].id;
         name = product.rows[0].name;
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
       }
       const lineTotal = price * item.quantity;
       subtotal += lineTotal;
-      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: verifiedMode, weightGrams, lineTotal });
+      const selectedColor = String(item.color ?? "").slice(0,40);\n      const colorImages = productId ? (product?.rows?.[0]?.color_images || {}) : {};\n      const imagePath = selectedColor && colorImages[selectedColor] ? colorImages[selectedColor] : (productId ? product?.rows?.[0]?.image_url : null);\n      const imageUrl = typeof imagePath === "string" ? (imagePath.startsWith("/") ? new URL(imagePath, request.url).toString() : imagePath) : null;\n      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: selectedColor, imageUrl, mode: verifiedMode, weightGrams, lineTotal });
     }
     let discount = 0;
     if (promoCode) {
@@ -115,10 +115,20 @@ export async function POST(request: NextRequest) {
       }
     }
     if (token && adminChat) {
-      const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+(item.color?" / "+item.color:"")+" × "+item.quantity).join("\n");
-      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nКарго: "+deliveryFee.toLocaleString("ru-RU")+" сум\nИтого: "+grandTotal.toLocaleString("ru-RU")+" сум\nОплата: перевод · чек загружен, ожидает проверки";
-      try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
-      catch (error) { console.error("Telegram notification failed",error); }
+      const rows = verifiedItems.map((item) => "• "+item.name+" / "+(item.size||"—")+(item.color?" / "+item.color:"")+" × "+item.quantity+" · "+(item.lineTotal).toLocaleString("ru-RU")+" сум").join("\\n");
+      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\\n\\nКлиент: "+customerName+"\\nТелефон: "+phone+"\\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\\n\\n"+rows+"\\n\\nКарго: "+deliveryFee.toLocaleString("ru-RU")+" сум\\nИтого: "+grandTotal.toLocaleString("ru-RU")+" сум\\nОплата: перевод · чек загружен, ожидает проверки";
+      try {
+        await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})});
+        const pictured = verifiedItems.filter(item => item.imageUrl).slice(0,10);
+        if (pictured.length === 1) {
+          const item = pictured[0];
+          const caption = "📦 "+item.name+"\\nРазмер: "+(item.size||"—")+"\\nЦвет: "+(item.color||"—")+"\\nКоличество: "+item.quantity;
+          await fetch("https://api.telegram.org/bot"+token+"/sendPhoto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,photo:item.imageUrl,caption})});
+        } else if (pictured.length > 1) {
+          const media = pictured.map((item,index)=>({type:"photo",media:item.imageUrl,caption:"📦 "+item.name+"\\nРазмер: "+(item.size||"—")+"\\nЦвет: "+(item.color||"—")+"\\nКоличество: "+item.quantity}));
+          await fetch("https://api.telegram.org/bot"+token+"/sendMediaGroup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,media})});
+        }
+      } catch (error) { console.error("Telegram order notification failed",error); }
     }
     return NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber, totalUzs:grandTotal, deliveryFeeUzs:deliveryFee, billableWeightGrams, discountUzs:discount }, { status:201 });
   } catch (error) {
