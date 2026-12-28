@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     customerName = String(body.customerName ?? "").trim().slice(0, 100);
     phone = String(body.phone ?? "").trim().slice(0, 40);
     address = String(body.address ?? "").trim().slice(0, 300);
-    delivery = body.delivery === "auto" ? "auto" : "air";
+    delivery = body.delivery === "same_day" ? "same_day" : body.delivery === "auto" ? "auto" : "air";
     const notes = String(body.comment ?? "").trim().slice(0, 1000);
     const promoCode = String(body.promo ?? "").trim().toUpperCase().slice(0, 40);
     items = body.items as Item[];
@@ -44,18 +44,26 @@ export async function POST(request: NextRequest) {
     const verifiedItems = [];
     for (const item of items) {
       let productId: string | null = null;
+      let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;
       let name = item.name.slice(0,180);
       let price = Math.round(item.unitPrice);
       if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
-        const product = await client.query("SELECT id, name, price_uzs FROM products WHERE id=$1 AND is_active=true", [item.productId]);
+        const product = await client.query("SELECT id, name, price_uzs, product_mode, stock_quantity, is_published FROM products WHERE id=$1 AND is_active=true FOR UPDATE", [item.productId]);
         if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
-        productId = product.rows[0].id;
-        name = product.rows[0].name;
-        price = Number(product.rows[0].price_uzs);
+        const dbProduct = product.rows[0];
+        verifiedMode = dbProduct.product_mode === "IN_STOCK" ? "IN_STOCK" : "PREORDER";
+        if (verifiedMode === "IN_STOCK") {
+          const available = Number(dbProduct.stock_quantity) || 0;
+          if (!dbProduct.is_published || available < item.quantity) throw new Error("STOCK_UNAVAILABLE");
+          await client.query("UPDATE products SET stock_quantity=stock_quantity-$2, updated_at=NOW() WHERE id=$1", [dbProduct.id, item.quantity]);
+        }
+        productId = dbProduct.id;
+        name = dbProduct.name;
+        price = Number(dbProduct.price_uzs);
       }
       const lineTotal = price * item.quantity;
       subtotal += lineTotal;
-      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: item.mode, lineTotal });
+      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: verifiedMode, lineTotal });
     }
     let discount = 0;
     if (promoCode) {
@@ -98,7 +106,7 @@ export async function POST(request: NextRequest) {
     }
     if (token && adminChat) {
       const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+" × "+item.quantity).join("\n");
-      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум";
+      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="same_day"?"Доставка за 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум";
       try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
       catch (error) { console.error("Telegram notification failed",error); }
     }
@@ -107,6 +115,7 @@ export async function POST(request: NextRequest) {
     await client.query("ROLLBACK").catch(()=>{});
     if (error instanceof Error && error.message==="PROMO_INVALID") return NextResponse.json({error:"Промокод недействителен или истёк"},{status:400});
     if (error instanceof Error && error.message==="PRODUCT_UNAVAILABLE") return NextResponse.json({error:"Один из товаров больше недоступен"},{status:409});
+    if (error instanceof Error && error.message==="STOCK_UNAVAILABLE") return NextResponse.json({error:"К сожалению, нужного количества товара уже нет в наличии"},{status:409});
     console.error("Order creation failed",error);
     return NextResponse.json({error:"Не удалось создать заказ"},{status:500});
   } finally { client.release(); }

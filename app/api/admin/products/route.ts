@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
     const name = String(body.name ?? "").trim().slice(0, 180);
     const category = String(body.category ?? "Clothing").trim().slice(0, 80);
     const price = Math.round(Number(body.priceUzs));
-    const mode = body.mode === "IN_STOCK" ? "IN_STOCK" : "PREORDER";
+    const mode = body.mode === "PREORDER" ? "PREORDER" : "IN_STOCK";
 
     if (!name || !Number.isFinite(price) || price < 0) {
       return NextResponse.json({ error: "Укажи название и корректную цену" }, { status: 400 });
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       [
         name, slug, String(body.description ?? ""), categoryResult.rows[0].id, price,
         body.compareAtPrice != null && body.compareAtPrice !== "" ? Math.round(Number(body.compareAtPrice)) : null,
-        mode, imageUrl, Math.max(0, Math.round(Number(body.stockQuantity) || 0)),
+        mode, imageUrl, body.stockQuantity == null ? 1 : Math.max(0, Math.round(Number(body.stockQuantity) || 0)),
         body.published !== false, Math.max(0, Math.round(Number(body.weightGrams) || 0)),
         JSON.stringify(Array.isArray(body.sizes) ? body.sizes : []),
         JSON.stringify(Array.isArray(body.colors) ? body.colors : []),
