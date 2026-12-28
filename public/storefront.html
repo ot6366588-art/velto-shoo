@@ -30,10 +30,10 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .mini{display:flex;gap:4px;margin:16px 0}.mini button,.mini button.on{flex:1;min-width:0;padding:0;border:0;background:none;font-size:11px}.mini i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;background:var(--card);border:1px solid #333;font:24px sans-serif;transition:.3s}.mini .on i{background:var(--acc);box-shadow:0 0 22px #4763ff99;transform:scale(1.1)}.mini svg{width:30px;height:30px;fill:var(--ink)}
 .pic,.card>p{cursor:pointer}.pic.big{height:320px;font-size:140px;border-radius:22px;margin:12px 0;animation:zoom .6s both}.pic.big svg{width:210px;height:210px}@keyframes zoom{from{opacity:0;transform:scale(.8);filter:blur(10px)}}#pg>*{animation:up .5s both}#pg>.pic{animation-name:zoom}#pg .price{font-size:24px}
 .pic span{display:contents}.pic img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:12px;display:block}.tile img{width:100%;height:80px;object-fit:cover;border-radius:10px}#admin .box{word-break:break-word}#admin a{color:var(--ink)}.product-gallery-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}.product-gallery-strip button{flex:0 0 66px;width:66px;height:82px;padding:3px;border:1px solid #41434d;border-radius:10px;background:#17191f;overflow:hidden}.product-gallery-strip img{width:100%;height:100%;object-fit:contain;display:block}.pic.big #detailHero{width:100%;height:100%;object-fit:contain;display:block;border-radius:22px}/* VELTO uploaded banner design */
-.banner{display:block;position:relative;width:min(100%,480px);aspect-ratio:1.22;margin:0 auto 14px;overflow:hidden;container-type:inline-size;border:1px solid #ffffff18;border-radius:22px;background:radial-gradient(90% 60% at 85% 0,#44695a,transparent 70%),linear-gradient(170deg,#17271f,#080f0c 70%);box-shadow:0 20px 40px #0008;touch-action:pan-y;user-select:none}
+.banner{display:block;position:relative;width:min(100%,480px);aspect-ratio:1.22;margin:0 auto 14px;overflow:hidden;container-type:inline-size;border:1px solid #ffffff18;border-radius:22px;background:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 9px),radial-gradient(75% 80% at 88% 0,#44695a,transparent 70%),linear-gradient(160deg,#17271f,#080f0c 72%);box-shadow:0 20px 40px #0008;touch-action:pan-y;user-select:none}
 .banner .mark{position:absolute;right:24%;top:-2%;writing-mode:vertical-rl;font:800 15cqw/1 Unbounded,system-ui,sans-serif;color:transparent;-webkit-text-stroke:1px #8cf0c41c;letter-spacing:2px;animation:veltoMark 70s linear infinite}
 @keyframes veltoMark{to{transform:translateY(-50%)}}
-.banner .ring{position:absolute;border-radius:50%;border:1px solid #ffffff12;width:62cqw;height:62cqw;right:-20cqw;top:-27cqw;pointer-events:none}
+.banner .ring{position:absolute;border-radius:50%;border:1px solid #ffffff12;width:62cqw;height:62cqw;right:-20cqw;top:-20cqw;pointer-events:none}
 .banner .ring+.ring{width:11cqw;height:11cqw;right:11cqw;top:38cqw;border:1.5px solid #8cf0c455}
 .banner .s{position:absolute;background:transparent;color:inherit;border-color:transparent;inset:0;padding:11cqw 7.5cqw;visibility:hidden;opacity:0;transform:translateX(22cqw);transition:opacity .55s,transform .65s cubic-bezier(.2,.8,.2,1),visibility .65s}
 .banner .s.left{transform:translateX(-22cqw)}
@@ -58,7 +58,7 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .banner .dots{position:absolute;left:0;right:0;bottom:7cqw;display:flex;justify-content:center;gap:2cqw;z-index:4}
 .banner .dots button{width:1.8cqw;height:1.8cqw;border-radius:9cqw;background:#ffffff38;padding:0}
 .banner .dots button.on{width:6.5cqw;background:#8cf0c4;box-shadow:0 0 3cqw #8cf0c4}
-.banner .bar{position:absolute;left:0;bottom:0;width:100%;height:2px;background:#8cf0c4;opacity:.7;transform-origin:left;animation:veltoBar 6.5s linear infinite}
+.banner .bar{position:absolute;left:0;bottom:0;width:100%;height:2px;background:#8cf0c4;opacity:.7;transform-origin:left;animation:veltoBar 7.5s linear infinite}
 @keyframes veltoBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .banner.paused .bar{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.banner .mark{animation:none}.banner .s,.banner .stock-card{transition:none!important}.banner .flame path{animation:none}}
@@ -152,7 +152,7 @@ function setStockSlide(n){
 $('stockPrev').onclick=()=>setStockSlide(stockSlideIndex-1);
 $('stockNext').onclick=()=>setStockSlide(stockSlideIndex+1);
 stockDots.addEventListener('click',e=>{const i=[...stockDots.children].indexOf(e.target);if(i>=0)setStockSlide(i)});
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setStockSlide(stockSlideIndex+1),6500);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setStockSlide(stockSlideIndex+1),7500);
 $('stockCatalogButton').onclick=()=>{filter('stock');$('grid').scrollIntoView({behavior:'smooth',block:'start'})};
 $('stockPhotoButton').onclick=openBannerPhoto;
 $('stockWeightButton').onclick=()=>go('cargo');
