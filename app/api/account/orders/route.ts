@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
          o.status,
          o.delivery_method,
          o.total_uzs,
+         o.payment_status,
          o.created_at,
          COALESCE(
            json_agg(
