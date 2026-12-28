@@ -486,7 +486,7 @@ function group(p){const s=String(p[5]||'').trim().toLowerCase();if(['обувь'
 function cats(){const base=[['','✦','Всё'],['Одежда',art('t'),'Одежда'],['Обувь','👟','Обувь'],['Аксессуары','🧦','Аксессуары'],['new','🔥','Новинки']];$('cats').innerHTML=base.map(a=>'<button class="'+(a[0]===cat?'on':'')+'" onclick="pick('+esc(JSON.stringify(a[0]))+')"><i>'+a[1]+'</i>'+esc(a[2])+'</button>').join('')}
 let back=0;
 function leave(){go('catalog');scrollTo(0,back)}
-function setSize(i,s,b){size[i]=s;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x==b))}
+function setSize(i,s,b){size[i]=s;[...b.parentNode.children].forEach(x=>{x.classList.remove('on','main');if(x===b)x.classList.add('main')})}
 function setColor(i,c,b){selectedColor[i]=c;[...b.parentNode.children].forEach(x=>x.classList.toggle('main',x===b))}
 function openItem(i){
  const p=P[i],colors=Array.isArray(p[13])?p[13].map(String):[],heart=()=>fav.includes(i)?'♥ В избранном':'♡ В избранное';
