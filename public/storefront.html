@@ -360,21 +360,15 @@ function profileSize(){
   {size:'2XL',h1:176,h2:181,w1:75,w2:77.5},
   {size:'3XL',h1:181,h2:187,w1:77.5,w2:87.5}
  ];
- const inRange=(v,a,b)=>v>=a&&v<=b;
- const byWeight=guide.find(x=>inRange(w,x.w1,x.w2));
- const byHeight=guide.find(x=>inRange(h,x.h1,x.h2));
- let chosen=byWeight||byHeight;
- if(!chosen){
-  const score=x=>Math.abs(w-(x.w1+x.w2)/2)/(x.w2-x.w1)*2+Math.abs(h-(x.h1+x.h2)/2)/(x.h2-x.h1);
-  chosen=guide.reduce((best,x)=>score(x)<score(best)?x:best,guide[0]);
- }
- const heightFits=inRange(h,chosen.h1,chosen.h2),weightFits=inRange(w,chosen.w1,chosen.w2);
- let note='Размер подобран по твоей таблице.';
- if(byWeight&&!heightFits)note='По весу подходит этот размер. Рост немного выходит за диапазон таблицы — учитывай посадку одежды.';
- else if(!byWeight&&byHeight&&!weightFits)note='По росту подходит этот размер, но вес выходит за диапазон. При выборе между размерами ориентируйся прежде всего на вес.';
- else if(!byWeight&&!byHeight)note='Твои параметры находятся за пределами таблицы. Это ближайший ориентир; лучше уточнить размер у продавца.';
- else if(byWeight&&byHeight&&byWeight.size!==byHeight.size)note='Рост и вес указывают на разные размеры. Рекомендация выбрана по весу, как указано в таблице.';
- out.innerHTML='Твой размер: <strong>'+chosen.size+'</strong><p class="m">'+note+'</p><p class="m">Диапазон: рост '+chosen.h1+'–'+chosen.h2+' см · вес '+chosen.w1+'–'+chosen.w2+' кг.</p>';
+ // Weight ranges are the deciding factor when the ranges overlap.
+ let chosen=guide.find(x=>w>=x.w1&&w<=x.w2);
+ if(!chosen)chosen=w<37.5?guide[0]:guide[guide.length-1];
+ const heightFits=h>=chosen.h1&&h<=chosen.h2;
+ const weightFits=w>=chosen.w1&&w<=chosen.w2;
+ let note='Размер подобран по весу согласно таблице.';
+ if(!heightFits&&weightFits)note='По весу подходит этот размер, но рост выходит за его диапазон. Учитывай желаемую посадку.';
+ if(!weightFits)note='Вес находится за пределами таблицы. Это ближайший ориентир — уточни размер у продавца.';
+ out.innerHTML='Твой размер: <strong>'+chosen.size+'</strong><p class="m">'+note+'</p><p class="m">Твои параметры: '+h+' см · '+w+' кг. Диапазон '+chosen.size+': '+chosen.h1+'–'+chosen.h2+' см и '+chosen.w1+'–'+chosen.w2+' кг.</p>';
 }
 function fit(b){b.nextElementSibling.hidden^=1}
 function calc(el){const[h,w,o]=el.parentNode.children,H=+h.value,K=+w.value;o.textContent=H>120&&K>30?'Ваш примерный размер: '+(K>85||H>188?'XL':K>73||H>180?'L':K>60||H>170?'M':'S'):''}
