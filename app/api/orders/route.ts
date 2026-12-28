@@ -44,13 +44,15 @@ export async function POST(request: NextRequest) {
     const verifiedItems = [];
     for (const item of items) {
       let productId: string | null = null;
+      let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;
       let name = item.name.slice(0,180);
       let price = Math.round(item.unitPrice);
       if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
         const product = await client.query("SELECT id, name, price_uzs, product_mode, stock_quantity, is_published FROM products WHERE id=$1 AND is_active=true FOR UPDATE", [item.productId]);
         if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
         const dbProduct = product.rows[0];
-        if (dbProduct.product_mode === "IN_STOCK") {
+        verifiedMode = dbProduct.product_mode === "IN_STOCK" ? "IN_STOCK" : "PREORDER";
+        if (verifiedMode === "IN_STOCK") {
           const available = Number(dbProduct.stock_quantity) || 0;
           if (!dbProduct.is_published || available < item.quantity) throw new Error("STOCK_UNAVAILABLE");
           await client.query("UPDATE products SET stock_quantity=stock_quantity-$2, updated_at=NOW() WHERE id=$1", [dbProduct.id, item.quantity]);
@@ -61,7 +63,7 @@ export async function POST(request: NextRequest) {
       }
       const lineTotal = price * item.quantity;
       subtotal += lineTotal;
-      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: productId && item.mode === "IN_STOCK" ? "IN_STOCK" : item.mode, lineTotal });
+      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: verifiedMode, lineTotal });
     }
     let discount = 0;
     if (promoCode) {
