@@ -8,7 +8,7 @@ export async function GET(request:NextRequest) {
   try {
     const url=new URL(request.url);const orderNumber=Number(url.searchParams.get("orderNumber"));const phone=String(url.searchParams.get("phone")??"").trim();
     if(!Number.isSafeInteger(orderNumber)||!phone)return NextResponse.json({error:"Укажи номер заказа и телефон"},{status:400});
-    const r=await pool.query(`SELECT o.order_number,o.status,o.delivery_method,o.total_uzs,o.created_at,COALESCE(json_agg(json_build_object('name',i.product_name,'size',i.size_label,'quantity',i.quantity)) FILTER(WHERE i.id IS NOT NULL),'[]') AS items FROM orders o LEFT JOIN order_items i ON i.order_id=o.id WHERE o.order_number=$1 AND regexp_replace(o.phone,'\\D','','g')=regexp_replace($2,'\\D','','g') GROUP BY o.id`,[orderNumber,phone]);
+    const r=await pool.query(`SELECT o.order_number,o.status,o.delivery_method,o.total_uzs,o.created_at,COALESCE(json_agg(json_build_object('name',i.product_name,'size',i.size_label,'color',i.color_label,'quantity',i.quantity)) FILTER(WHERE i.id IS NOT NULL),'[]') AS items FROM orders o LEFT JOIN order_items i ON i.order_id=o.id WHERE o.order_number=$1 AND regexp_replace(o.phone,'\\D','','g')=regexp_replace($2,'\\D','','g') GROUP BY o.id`,[orderNumber,phone]);
     if(!r.rowCount)return NextResponse.json({error:"Заказ не найден. Проверь номер и телефон."},{status:404});
     return NextResponse.json(r.rows[0]);
   } catch(e) { console.error(e);return NextResponse.json({error:"Не удалось найти заказ"},{status:500}); }
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
       }
     }
     if (token && adminChat) {
-      const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+" × "+item.quantity).join("\n");
+      const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+(item.color?" / "+item.color:"")+" × "+item.quantity).join("\n");
       const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nКарго: "+deliveryFee.toLocaleString("ru-RU")+" сум\nИтого: "+grandTotal.toLocaleString("ru-RU")+" сум\nОплата: перевод · чек загружен, ожидает проверки";
       try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
       catch (error) { console.error("Telegram notification failed",error); }
