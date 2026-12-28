@@ -77,6 +77,125 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .size-card{background:#141518;border-radius:22px;padding:20px;margin-top:16px}.size-card label{display:block;color:#bbb;margin:12px 0 4px}.size-card input{height:52px;border-radius:15px;background:#202124}.size-card .main{height:54px;border-radius:16px;margin:12px 0}.size-result{font-size:18px;font-weight:600;margin:12px 0;min-height:28px}.size-result strong{color:#8edaff;font-size:26px}
 #nav[style*="display: none"]{display:none!important}
 @media(max-width:420px){.account-hero{padding:20px 16px}.account-avatar{width:68px;height:68px}.account-head h2{font-size:19px}.account-actions button{font-size:16px}.quick-card{padding:20px 10px}.quick-grid button{font-size:11px}.quick-icon{font-size:28px}}
+/* Checkout mobile layout polish */
+.checkout-page{max-width:100%;overflow:hidden;padding:8px 0 30px}
+.checkout-card{padding:16px;border-radius:22px;min-width:0}
+.checkout-card h1,.checkout-card h2{font-size:20px;line-height:1.3;letter-spacing:-.35px;margin-bottom:12px}
+.checkout-card>.m{line-height:1.55;margin:0 0 12px}
+.checkout-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:14px;padding-top:14px}
+.checkout-total span{font-size:14px;color:#a0a2a9}
+.checkout-total strong{font:800 clamp(20px,5.6vw,25px)/1.2 Unbounded,sans-serif;white-space:nowrap;text-align:right;letter-spacing:-.6px}
+.checkout-delivery-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101b18;border:1px solid #244438;color:#8ce8bd;font-size:13px;line-height:1.45}
+.payment-line{padding:14px;gap:8px;min-width:0}
+.payment-line b{font-size:clamp(17px,4.7vw,20px);line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere}
+.payment-line button{min-height:44px;padding:9px 16px}
+.checkout-items>div{align-items:flex-start;line-height:1.45}
+.checkout-items>div span{overflow-wrap:anywhere}
+.receipt-picker{gap:10px;padding:15px;background:#101214}
+.receipt-picker span{font-size:16px}
+.receipt-picker input[type=file]{display:block;max-width:100%;font-size:13px;padding:8px;background:transparent;border:0}
+.receipt-picker small{line-height:1.45}
+.checkout-card .cart-checkout-btn{margin-top:8px;min-height:54px}
+@media(max-width:480px){.checkout-card{padding:15px;margin:10px 0}.checkout-card h1,.checkout-card h2{font-size:19px}.checkout-total strong{font-size:clamp(19px,5.2vw,23px)}.checkout-head{margin:10px 0 14px}}
+</style>`);
+const box=document.createElement('div');box.id='vbg';box.setAttribute('aria-hidden','true');
+box.innerHTML='<canvas></canvas><div class="m">'+'VELTO\u00a0·\u00a0'.repeat(4)+'</div>';
+document.body.prepend(box);
+const cv=box.firstChild,gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+if(!gl){cv.remove();return}
+const FS=`precision highp float;
+uniform vec2 R,M;uniform float T,S;uniform vec3 W;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+float ring(vec2 p,vec2 c,float r,float w){float d=abs(length(p-c)-r);return 1.-smoothstep(0.,w,d)+.3*exp(-d*70.);}
+void main(){
+ vec2 uv=gl_FragCoord.xy/R;float as=R.x/R.y,px=1./R.y,t=T;vec2 p=vec2(uv.x*as,uv.y);
+ vec3 glow=vec3(.27,.41,.35),mint=vec3(.55,.94,.77);
+ vec3 col=mix(vec3(.028,.055,.044),vec3(.085,.145,.115),uv.y*uv.y);
+ vec2 q=vec2(fbm(p*1.7+t*.06),fbm(p*1.7+vec2(5.2,1.3)-t*.05));
+ float f=fbm(p*1.3+2.4*q+vec2(0.,S*.25)+t*.035);
+ col=mix(col,glow,smoothstep(.45,.85,f)*.55);
+ col+=mint*pow(smoothstep(.4,.95,q.x*f*1.8),2.)*.17;
+ col+=glow*exp(-length((uv-vec2(.92,1.02))*vec2(1.,1.4))*2.6)*(.75+.18*sin(t*.6));
+ for(int k=0;k<2;k++){
+  float o=float(k);
+  float base=.27+o*.34+.05*sin(S*1.3+o*2.)+.085*sin(p.x*3.+t*.35+o*2.4)+.12*(n(vec2(p.x*1.8-t*.13,o*7.))-.5);
+  float tw=sin(p.x*3.6-t*.5+o*1.9);
+  float env=(.35+.65*smoothstep(-.3,.9,sin(p.x*2.+t*.25+o*3.)))*(.4+.6*abs(tw))*(1.-.45*o);
+  for(int i=0;i<14;i++){
+   float j=float(i)/13.-.5;
+   float d=abs(uv.y-base-j*.13*tw-.01*sin(p.x*9.+t+j*6.));
+   col+=mint*((1.-smoothstep(0.,px*1.7,d))*.25+.00014/(d+.004))*env*(1.-abs(j));
+  }
+ }
+ col+=mint*(ring(p,vec2(as*.98,.93)+.02*vec2(sin(t*.3),cos(t*.23)),.25,px*1.6)*.11
+  +ring(p,vec2(as*.8,.47)+.035*vec2(sin(t*.5),cos(t*.41)),.04,px*2.)*.3
+  +ring(p,vec2(as*.1,.12)+.03*vec2(cos(t*.33),sin(t*.37)),.1,px*1.6)*.14);
+ float sw=uv.x*.6+uv.y*.5-(fract(t/8.)*3.-.9);col+=mint*exp(-sw*sw*55.)*.075;
+ vec2 m=p-vec2(M.x*as,M.y);col+=mint*exp(-dot(m,m)*24.)*.11;
+ float age=t-W.z,rd=length(p-vec2(W.x*as,W.y))-age*.55;col+=mint*exp(-rd*rd*2600.)*exp(-age*1.9)*.4;
+ col+=step(.87,fract((gl_FragCoord.x+gl_FragCoord.y)/(R.y/90.)))*.012;
+ col*=1.-.3*pow(length(uv-.5)*1.25,2.);
+ gl_FragColor=vec4(col+(h(gl_FragCoord.xy)-.5)/180.,1.);
+}`;
+const pr=gl.createProgram();
+[[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([type,src])=>{
+ const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s))});
+gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
+gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const at=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+const U={};['R','M','T','S','W'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
+const time=()=>(performance.now()-t0)/1000+6;
+let mx=.75,my=.8,tx=.75,ty=.8,tap=[0,0,-99],last=0;
+const pos=e=>[e.clientX/innerWidth,1-e.clientY/cv.clientHeight];
+addEventListener('pointermove',e=>[tx,ty]=pos(e),{passive:true});
+addEventListener('pointerdown',e=>{[tx,ty]=pos(e);tap=[tx,ty,time()]},{passive:true});
+function drawWallpaper(){
+ const d=Math.min(devicePixelRatio||1,1.5),w=cv.clientWidth*d|0,hh=cv.clientHeight*d|0;
+ if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
+ mx+=(tx-mx)*.08;my+=(ty-my)*.08;
+ gl.uniform2f(U.R,w,hh);gl.uniform2f(U.M,mx,my);gl.uniform1f(U.T,calm?12:time());
+ gl.uniform1f(U.S,scrollY/innerHeight);gl.uniform3fv(U.W,tap);
+ gl.drawArrays(gl.TRIANGLES,0,3)}
+if(calm){drawWallpaper();addEventListener('resize',drawWallpaper)}
+else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;drawWallpaper()}})(100);
+})();
+</script>
+<script id="velto-catalog-safety-net">
+(()=>{ 
+ const nav=document.getElementById('nav');
+ if(nav&&!nav.dataset.veltoDelegated){nav.dataset.veltoDelegated='1';nav.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const id=b.dataset.p;if(typeof go==='function')go(id);else{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));nav.style.display='grid';scrollTo(0,0)}});}
+ const grid=document.getElementById('grid'),deck=document.getElementById('vDeck');
+ if(!grid)return;
+ const stillLoading=()=>!grid.querySelector('.card')&&!/Пока нет опубликованных товаров/.test(grid.textContent||'');
+ if(!stillLoading())return;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ fetch('/api/products',{cache:'no-store',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{
+  if(!Array.isArray(rows))return;
+  const products=rows.filter(p=>p&&p.is_active!==false&&p.is_published!==false);
+  if(!stillLoading())return;
+  grid.replaceChildren();
+  products.forEach(p=>{
+   const card=document.createElement('article');card.className='card see';
+   const pic=document.createElement('div');pic.className='pic';
+   const src=p.image_url||(Array.isArray(p.gallery)?p.gallery[0]:'');
+   if(src){const img=document.createElement('img');img.loading='lazy';img.src=src;img.alt=p.name||'Товар';pic.append(img)}else pic.textContent='👕';
+   const status=document.createElement('small');status.textContent=/IN_STOCK|STOCK/i.test(p.product_mode||p.mode||'')?'В наличии':'Под заказ';pic.append(status);
+   const name=document.createElement('p');name.textContent=p.name||'Товар';
+   const price=document.createElement('p');price.className='price';price.textContent=Math.round(Number(p.price_uzs||p.price||0)).toLocaleString('ru-RU')+' сум';
+   card.append(pic,name,price);grid.append(card);
+  });
+  if(!products.length)grid.textContent='Пока нет опубликованных товаров.';
+  if(deck&&/Загружаем товары/.test(deck.textContent||'')){const stock=products.filter(p=>/IN_STOCK|STOCK/i.test(p.product_mode||p.mode||'')&&Number(p.stock_quantity)>0);deck.textContent=stock.length?stock.map(p=>p.name).join(' · '):'Пока нет товаров в наличии.'}
+ }).catch(e=>console.error('VELTO catalog safety net:',e)).finally(()=>clearTimeout(timer));
+})();
+</script></body></html>
 </style><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
 </head><body>
 <div id="hi"><h1>VELTO.SHOP</h1><p>Добро пожаловать. Ваш стиль уже в пути.</p></div>
@@ -350,122 +469,3 @@ html{background:#080f0c}body{background:transparent!important}
 #vbg .m{position:absolute;right:-1vw;top:0;writing-mode:vertical-rl;white-space:nowrap;font:800 min(24vw,150px)/1 Unbounded,system-ui,sans-serif;color:transparent;-webkit-text-stroke:1px #8cf0c41c;animation:vbm 70s linear infinite}
 @keyframes vbm{to{transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){#vbg .m{animation:none}}
-/* Checkout mobile layout polish */
-.checkout-page{max-width:100%;overflow:hidden;padding:8px 0 30px}
-.checkout-card{padding:16px;border-radius:22px;min-width:0}
-.checkout-card h1,.checkout-card h2{font-size:20px;line-height:1.3;letter-spacing:-.35px;margin-bottom:12px}
-.checkout-card>.m{line-height:1.55;margin:0 0 12px}
-.checkout-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:14px;padding-top:14px}
-.checkout-total span{font-size:14px;color:#a0a2a9}
-.checkout-total strong{font:800 clamp(20px,5.6vw,25px)/1.2 Unbounded,sans-serif;white-space:nowrap;text-align:right;letter-spacing:-.6px}
-.checkout-delivery-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101b18;border:1px solid #244438;color:#8ce8bd;font-size:13px;line-height:1.45}
-.payment-line{padding:14px;gap:8px;min-width:0}
-.payment-line b{font-size:clamp(17px,4.7vw,20px);line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere}
-.payment-line button{min-height:44px;padding:9px 16px}
-.checkout-items>div{align-items:flex-start;line-height:1.45}
-.checkout-items>div span{overflow-wrap:anywhere}
-.receipt-picker{gap:10px;padding:15px;background:#101214}
-.receipt-picker span{font-size:16px}
-.receipt-picker input[type=file]{display:block;max-width:100%;font-size:13px;padding:8px;background:transparent;border:0}
-.receipt-picker small{line-height:1.45}
-.checkout-card .cart-checkout-btn{margin-top:8px;min-height:54px}
-@media(max-width:480px){.checkout-card{padding:15px;margin:10px 0}.checkout-card h1,.checkout-card h2{font-size:19px}.checkout-total strong{font-size:clamp(19px,5.2vw,23px)}.checkout-head{margin:10px 0 14px}}
-</style>`);
-const box=document.createElement('div');box.id='vbg';box.setAttribute('aria-hidden','true');
-box.innerHTML='<canvas></canvas><div class="m">'+'VELTO\u00a0·\u00a0'.repeat(4)+'</div>';
-document.body.prepend(box);
-const cv=box.firstChild,gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
-if(!gl){cv.remove();return}
-const FS=`precision highp float;
-uniform vec2 R,M;uniform float T,S;uniform vec3 W;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
-float ring(vec2 p,vec2 c,float r,float w){float d=abs(length(p-c)-r);return 1.-smoothstep(0.,w,d)+.3*exp(-d*70.);}
-void main(){
- vec2 uv=gl_FragCoord.xy/R;float as=R.x/R.y,px=1./R.y,t=T;vec2 p=vec2(uv.x*as,uv.y);
- vec3 glow=vec3(.27,.41,.35),mint=vec3(.55,.94,.77);
- vec3 col=mix(vec3(.028,.055,.044),vec3(.085,.145,.115),uv.y*uv.y);
- vec2 q=vec2(fbm(p*1.7+t*.06),fbm(p*1.7+vec2(5.2,1.3)-t*.05));
- float f=fbm(p*1.3+2.4*q+vec2(0.,S*.25)+t*.035);
- col=mix(col,glow,smoothstep(.45,.85,f)*.55);
- col+=mint*pow(smoothstep(.4,.95,q.x*f*1.8),2.)*.17;
- col+=glow*exp(-length((uv-vec2(.92,1.02))*vec2(1.,1.4))*2.6)*(.75+.18*sin(t*.6));
- for(int k=0;k<2;k++){
-  float o=float(k);
-  float base=.27+o*.34+.05*sin(S*1.3+o*2.)+.085*sin(p.x*3.+t*.35+o*2.4)+.12*(n(vec2(p.x*1.8-t*.13,o*7.))-.5);
-  float tw=sin(p.x*3.6-t*.5+o*1.9);
-  float env=(.35+.65*smoothstep(-.3,.9,sin(p.x*2.+t*.25+o*3.)))*(.4+.6*abs(tw))*(1.-.45*o);
-  for(int i=0;i<14;i++){
-   float j=float(i)/13.-.5;
-   float d=abs(uv.y-base-j*.13*tw-.01*sin(p.x*9.+t+j*6.));
-   col+=mint*((1.-smoothstep(0.,px*1.7,d))*.25+.00014/(d+.004))*env*(1.-abs(j));
-  }
- }
- col+=mint*(ring(p,vec2(as*.98,.93)+.02*vec2(sin(t*.3),cos(t*.23)),.25,px*1.6)*.11
-  +ring(p,vec2(as*.8,.47)+.035*vec2(sin(t*.5),cos(t*.41)),.04,px*2.)*.3
-  +ring(p,vec2(as*.1,.12)+.03*vec2(cos(t*.33),sin(t*.37)),.1,px*1.6)*.14);
- float sw=uv.x*.6+uv.y*.5-(fract(t/8.)*3.-.9);col+=mint*exp(-sw*sw*55.)*.075;
- vec2 m=p-vec2(M.x*as,M.y);col+=mint*exp(-dot(m,m)*24.)*.11;
- float age=t-W.z,rd=length(p-vec2(W.x*as,W.y))-age*.55;col+=mint*exp(-rd*rd*2600.)*exp(-age*1.9)*.4;
- col+=step(.87,fract((gl_FragCoord.x+gl_FragCoord.y)/(R.y/90.)))*.012;
- col*=1.-.3*pow(length(uv-.5)*1.25,2.);
- gl_FragColor=vec4(col+(h(gl_FragCoord.xy)-.5)/180.,1.);
-}`;
-const pr=gl.createProgram();
-[[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([type,src])=>{
- const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s);
- if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s))});
-gl.linkProgram(pr);
-if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
-gl.useProgram(pr);
-gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-const at=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
-const U={};['R','M','T','S','W'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
-const time=()=>(performance.now()-t0)/1000+6;
-let mx=.75,my=.8,tx=.75,ty=.8,tap=[0,0,-99],last=0;
-const pos=e=>[e.clientX/innerWidth,1-e.clientY/cv.clientHeight];
-addEventListener('pointermove',e=>[tx,ty]=pos(e),{passive:true});
-addEventListener('pointerdown',e=>{[tx,ty]=pos(e);tap=[tx,ty,time()]},{passive:true});
-function drawWallpaper(){
- const d=Math.min(devicePixelRatio||1,1.5),w=cv.clientWidth*d|0,hh=cv.clientHeight*d|0;
- if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
- mx+=(tx-mx)*.08;my+=(ty-my)*.08;
- gl.uniform2f(U.R,w,hh);gl.uniform2f(U.M,mx,my);gl.uniform1f(U.T,calm?12:time());
- gl.uniform1f(U.S,scrollY/innerHeight);gl.uniform3fv(U.W,tap);
- gl.drawArrays(gl.TRIANGLES,0,3)}
-if(calm){drawWallpaper();addEventListener('resize',drawWallpaper)}
-else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;drawWallpaper()}})(100);
-})();
-</script>
-<script id="velto-catalog-safety-net">
-(()=>{ 
- const nav=document.getElementById('nav');
- if(nav&&!nav.dataset.veltoDelegated){nav.dataset.veltoDelegated='1';nav.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const id=b.dataset.p;if(typeof go==='function')go(id);else{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));nav.style.display='grid';scrollTo(0,0)}});}
- const grid=document.getElementById('grid'),deck=document.getElementById('vDeck');
- if(!grid)return;
- const stillLoading=()=>!grid.querySelector('.card')&&!/Пока нет опубликованных товаров/.test(grid.textContent||'');
- if(!stillLoading())return;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
- fetch('/api/products',{cache:'no-store',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{
-  if(!Array.isArray(rows))return;
-  const products=rows.filter(p=>p&&p.is_active!==false&&p.is_published!==false);
-  if(!stillLoading())return;
-  grid.replaceChildren();
-  products.forEach(p=>{
-   const card=document.createElement('article');card.className='card see';
-   const pic=document.createElement('div');pic.className='pic';
-   const src=p.image_url||(Array.isArray(p.gallery)?p.gallery[0]:'');
-   if(src){const img=document.createElement('img');img.loading='lazy';img.src=src;img.alt=p.name||'Товар';pic.append(img)}else pic.textContent='👕';
-   const status=document.createElement('small');status.textContent=/IN_STOCK|STOCK/i.test(p.product_mode||p.mode||'')?'В наличии':'Под заказ';pic.append(status);
-   const name=document.createElement('p');name.textContent=p.name||'Товар';
-   const price=document.createElement('p');price.className='price';price.textContent=Math.round(Number(p.price_uzs||p.price||0)).toLocaleString('ru-RU')+' сум';
-   card.append(pic,name,price);grid.append(card);
-  });
-  if(!products.length)grid.textContent='Пока нет опубликованных товаров.';
-  if(deck&&/Загружаем товары/.test(deck.textContent||'')){const stock=products.filter(p=>/IN_STOCK|STOCK/i.test(p.product_mode||p.mode||'')&&Number(p.stock_quantity)>0);deck.textContent=stock.length?stock.map(p=>p.name).join(' · '):'Пока нет товаров в наличии.'}
- }).catch(e=>console.error('VELTO catalog safety net:',e)).finally(()=>clearTimeout(timer));
-})();
-</script></body></html>
