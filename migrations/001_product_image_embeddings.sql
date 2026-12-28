@@ -14,3 +14,7 @@ CREATE INDEX IF NOT EXISTS product_image_embeddings_product_model_idx
 
 CREATE INDEX IF NOT EXISTS product_image_embeddings_model_idx
   ON product_image_embeddings (model);
+
+-- Approximate nearest-neighbor index for cosine-distance lookups.
+CREATE INDEX IF NOT EXISTS product_image_embeddings_hnsw_idx
+  ON product_image_embeddings USING hnsw (embedding vector_cosine_ops);
