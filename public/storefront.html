@@ -338,7 +338,7 @@ const setStatus=(id,status)=>send('/rest/v1/orders?id=eq.'+id,'PATCH',{status}).
 const hide=k=>send('/rest/v1/products?id=eq.'+rows[k].id,'PATCH',{active:!rows[k].active}).then(()=>adm('p'),e=>alertBox(e.message));
 async function saveP(b){b.disabled=true;try{const v={name:$('f1').value.trim(),price:+$('f2').value,category:$('f3').value,sizes:$('f4').value.split(',').map(s=>s.trim()).filter(Boolean),weight:+$('f5').value,stock:+$('f6').value,preorder:$('f7').checked},f=$('f8').files[0];if(!v.name||!v.price||!v.sizes.length)throw Error('Заполните название, цену и размеры');if(f){const n=Date.now()+'.'+f.name.split('.').pop().toLowerCase();await api('/storage/v1/object/photos/'+n,{method:'POST',body:f,headers:{'Content-Type':f.type}});v.image=SB+'/storage/v1/object/public/photos/'+n}await send('/rest/v1/products'+(edit?'?id=eq.'+edit.id:''),edit?'PATCH':'POST',v);alertBox('Товар сохранён');adm('p')}catch(e){alertBox(e.message);b.disabled=false}}
 const route=()=>location.hash=='#admin'&&adm('o');addEventListener('hashchange',route);
-P.length=0;draw();loadDb();setInterval(()=>{if(document.visibilityState==='visible')loadDb()},60000);document.querySelector('#co .main').textContent='Оформить заказ';
+P.length=0;draw();loadDb();setInterval(()=>{if(document.visibilityState==='visible')loadDb()},60000);
 route();
 </script><script id="velto-wallpaper">
 /* VELTO — анимированный фон. Вставьте этот <script> в конец <body>. */
