@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS products (
  weight_grams integer NOT NULL DEFAULT 0 CHECK(weight_grams>=0),
  sizes jsonb NOT NULL DEFAULT '[]'::jsonb,
  colors jsonb NOT NULL DEFAULT '[]'::jsonb,
+ color_images jsonb NOT NULL DEFAULT '{}'::jsonb,
  material text NOT NULL DEFAULT '',
  fit_notes text NOT NULL DEFAULT '',
  is_active boolean NOT NULL DEFAULT true,
