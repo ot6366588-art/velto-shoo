@@ -29,22 +29,41 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 #fx{position:fixed;inset:0;z-index:-1;pointer-events:none}.fly{position:fixed;width:18px;height:18px;border-radius:50%;background:var(--acc);box-shadow:0 0 20px var(--acc);z-index:8;transition:.75s cubic-bezier(.5,-.4,.7,1)}
 .mini{display:flex;gap:4px;margin:16px 0}.mini button,.mini button.on{flex:1;min-width:0;padding:0;border:0;background:none;font-size:11px}.mini i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;background:var(--card);border:1px solid #333;font:24px sans-serif;transition:.3s}.mini .on i{background:var(--acc);box-shadow:0 0 22px #4763ff99;transform:scale(1.1)}.mini svg{width:30px;height:30px;fill:var(--ink)}
 .pic,.card>p{cursor:pointer}.pic.big{height:320px;font-size:140px;border-radius:22px;margin:12px 0;animation:zoom .6s both}.pic.big svg{width:210px;height:210px}@keyframes zoom{from{opacity:0;transform:scale(.8);filter:blur(10px)}}#pg>*{animation:up .5s both}#pg>.pic{animation-name:zoom}#pg .price{font-size:24px}
-.pic span{display:contents}.pic img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:12px;display:block}.tile img{width:100%;height:80px;object-fit:cover;border-radius:10px}#admin .box{word-break:break-word}#admin a{color:var(--ink)}.product-gallery-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}.product-gallery-strip button{flex:0 0 66px;width:66px;height:82px;padding:3px;border:1px solid #41434d;border-radius:10px;background:#17191f;overflow:hidden}.product-gallery-strip img{width:100%;height:100%;object-fit:contain;display:block}.pic.big #detailHero{width:100%;height:100%;object-fit:contain;display:block;border-radius:22px}/* VELTO STOCK BANNER */
-.v-banner{position:relative;width:min(100%,680px);aspect-ratio:1.22;margin:0 auto 14px;overflow:hidden;border-radius:22px;border:1px solid #ffffff1c;background:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 9px),radial-gradient(75% 80% at 88% 0,#44695a,transparent 70%),linear-gradient(160deg,#17271f,#080f0c 72%);box-shadow:0 20px 40px #0008;touch-action:pan-y;user-select:none}
-.v-banner:before,.v-banner:after{content:"";position:absolute;border:1px solid #ffffff12;border-radius:50%;pointer-events:none}.v-banner:before{width:65%;aspect-ratio:1;right:-22%;top:-35%}.v-banner:after{width:12%;aspect-ratio:1;right:12%;top:39%;border-color:#8cf0c455}
-.v-mark{position:absolute;right:3%;top:5%;writing-mode:vertical-rl;font:800 clamp(13px,3vw,20px) Unbounded,sans-serif;color:transparent;-webkit-text-stroke:1px #ffffff20;letter-spacing:3px}
-.v-slides{position:absolute;inset:0}.v-slide{position:absolute;inset:0;display:flex;align-items:center;padding:8% 6%;opacity:0;visibility:hidden;transform:translateX(10%);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1),visibility .55s}.v-slide.active{opacity:1;visibility:visible;transform:none}
-.v-copy{position:relative;z-index:2;width:58%;max-width:390px}.v-kicker{display:inline-block;color:#8cf0c4;font-size:clamp(8px,1.5vw,11px);letter-spacing:2px;text-transform:uppercase;font-weight:800;margin-bottom:12px}.v-copy h1{font:800 clamp(22px,5.5vw,44px)/1.12 Unbounded,sans-serif;letter-spacing:-.04em;margin:0 0 12px}.v-copy p{font-size:clamp(10px,1.8vw,14px);line-height:1.5;color:#a3adb3;max-width:290px;margin:0}
-.v-cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:12px 15px;border-radius:12px;background:#fff;color:#0a0e10;font-weight:800;font-size:clamp(9px,1.6vw,12px);text-transform:uppercase;letter-spacing:.5px;box-shadow:0 0 28px #ffffff24}
-.v-deck{position:absolute;right:6%;top:15%;width:34%;height:72%;z-index:1}.v-stock-card{position:absolute;inset:0;background:linear-gradient(165deg,#222b2a,#121817);border:1px solid #ffffff25;border-radius:16px;padding:8px;box-shadow:0 12px 28px #0009;display:flex;flex-direction:column;transition:transform .55s,opacity .45s;transform:translate(calc(var(--stack)*3px),calc(var(--stack)*-5px)) rotate(calc(var(--stack)*-3deg));z-index:calc(8 - var(--stack))}.v-stock-card:nth-child(n+5){opacity:0}
-.v-stock-pic{position:relative;aspect-ratio:1;border-radius:11px;overflow:hidden;background:#202a26;display:grid;place-items:center;flex:none}.v-stock-pic img{width:100%;height:100%;object-fit:cover;display:block}.v-stock-pic>span{position:absolute;left:5px;top:5px;background:#000d;color:#8cf0c4;border-radius:20px;padding:4px 6px;font-size:clamp(7px,1.1vw,9px);font-weight:800}
-.v-stock-card>b{font-size:clamp(8px,1.4vw,11px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:8px 2px 2px}.v-stock-card>strong{font-size:clamp(9px,1.6vw,13px);margin:0 2px}.v-stock-card>small{font-size:clamp(7px,1.1vw,9px);color:#8cf0c4;margin:5px 2px}
-.v-empty{position:absolute;inset:8px;display:grid;place-items:center;text-align:center;padding:12px;color:#c4d0ca;font-size:12px;line-height:1.5;border:1px dashed #ffffff35;border-radius:13px}
-.v-banner-controls{position:absolute;left:6%;right:6%;bottom:5%;display:flex;align-items:center;justify-content:center;gap:9px;z-index:4}.v-banner-controls button{width:28px;height:28px;border-radius:50%;border:1px solid #ffffff35;background:#ffffff12;padding:0;font-size:17px;line-height:1}
-.v-banner-dots{display:flex;gap:6px;align-items:center}.v-banner-dots button{width:6px;height:6px;padding:0;border:0;background:#ffffff55;border-radius:20px}.v-banner-dots button.active{width:20px;background:#8cf0c4}
-.v-delivery-note{color:#8cf0c4!important;border:1px solid #8cf0c433;background:#8cf0c40c;border-radius:10px;padding:11px 13px;margin:10px 0;font-size:12px}
-@media(max-width:480px){.v-banner{border-radius:16px;aspect-ratio:1.12}.v-slide{padding:8% 5%}.v-copy{width:58%}.v-copy h1{font-size:clamp(19px,6vw,28px)}.v-copy p{font-size:10px}.v-cta{padding:10px 11px;font-size:8px}.v-deck{right:4%;width:36%;height:70%;top:16%}.v-stock-card{padding:5px;border-radius:11px}.v-stock-pic{border-radius:8px}.v-stock-card>b{font-size:8px;margin-top:5px}.v-stock-card>strong{font-size:9px}.v-stock-card>small{font-size:7px}}
-@media(prefers-reduced-motion:reduce){.v-slide,.v-stock-card{transition:none!important}}
+.pic span{display:contents}.pic img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:12px;display:block}.tile img{width:100%;height:80px;object-fit:cover;border-radius:10px}#admin .box{word-break:break-word}#admin a{color:var(--ink)}.product-gallery-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}.product-gallery-strip button{flex:0 0 66px;width:66px;height:82px;padding:3px;border:1px solid #41434d;border-radius:10px;background:#17191f;overflow:hidden}.product-gallery-strip img{width:100%;height:100%;object-fit:contain;display:block}.pic.big #detailHero{width:100%;height:100%;object-fit:contain;display:block;border-radius:22px}/* VELTO uploaded banner design */
+.banner{position:relative;width:min(100%,480px);aspect-ratio:1.22;margin:0 auto 14px;overflow:hidden;container-type:inline-size;border:1px solid #ffffff18;border-radius:22px;background:radial-gradient(90% 60% at 85% 0,#44695a,transparent 70%),linear-gradient(170deg,#17271f,#080f0c 70%);box-shadow:0 20px 40px #0008;touch-action:pan-y;user-select:none}
+.banner .mark{position:absolute;right:24%;top:-2%;writing-mode:vertical-rl;font:800 15cqw/1 Unbounded,system-ui,sans-serif;color:transparent;-webkit-text-stroke:1px #8cf0c41c;letter-spacing:2px;animation:veltoMark 70s linear infinite}
+@keyframes veltoMark{to{transform:translateY(-50%)}}
+.banner .ring{position:absolute;border-radius:50%;border:1px solid #ffffff12;width:62cqw;height:62cqw;right:-20cqw;top:-27cqw;pointer-events:none}
+.banner .ring+.ring{width:11cqw;height:11cqw;right:11cqw;top:38cqw;border:1.5px solid #8cf0c455}
+.banner .s{position:absolute;inset:0;padding:11cqw 7.5cqw;visibility:hidden;opacity:0;transform:translateX(22cqw);transition:opacity .55s,transform .65s cubic-bezier(.2,.8,.2,1),visibility .65s}
+.banner .s.left{transform:translateX(-22cqw)}
+.banner .s.on{visibility:visible;opacity:1;transform:none}
+.banner h2{font:800 6.9cqw/1.14 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.banner h2 svg{display:inline;width:6cqw;height:6cqw;vertical-align:-.6cqw;margin-left:2cqw;fill:none;stroke:#8cf0c4;stroke-width:1.7}
+.banner .s p{margin-top:3cqw;color:#a3adb3;font-size:3.7cqw;line-height:1.45;max-width:70cqw}
+.banner .flame{width:4.6cqw;vertical-align:-1cqw;margin-left:1.5cqw;overflow:visible;fill:#8cf0c4;filter:drop-shadow(0 0 1.5cqw #8cf0c4)}
+.banner .flame path{transform-origin:50% 100%;animation:veltoFlame .6s ease-in-out infinite alternate}
+@keyframes veltoFlame{from{transform:skewX(-5deg)}to{transform:skewX(5deg) scale(.92,1.14)}}
+.banner .cta{display:inline-block;margin-top:4.5cqw;padding:3.4cqw 4cqw;border-radius:3.2cqw;background:#fff;color:#101713;font-weight:800;font-size:3.2cqw;box-shadow:0 0 4cqw #ffffff24}
+.banner .cta:active{transform:scale(.95)}
+.banner .deck{position:absolute;left:61.5cqw;top:11cqw;width:32cqw;height:50cqw}
+.banner .stock-card{position:absolute;inset:0;background:linear-gradient(165deg,#22272b,#15181b);border:1px solid #ffffff1f;border-radius:3cqw;padding:1.5cqw;box-shadow:0 3cqw 7cqw #000a;will-change:transform,opacity;transition:transform .55s,opacity .45s;display:flex;flex-direction:column}
+.banner .stock-pic{position:relative;aspect-ratio:1;border-radius:2.6cqw;overflow:hidden;flex:none;background:#202a26}
+.banner .stock-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.banner .stock-pic b{position:absolute;left:1.6cqw;top:1.6cqw;padding:.8cqw 2cqw;border-radius:9cqw;background:#000d;color:#8cf0c4;font-size:2.4cqw}
+.banner .stock-card h4,.banner .stock-card strong,.banner .stock-card small{display:block;margin:1.4cqw .6cqw 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner .stock-card h4{font-size:3.5cqw;font-weight:600}.banner .stock-card strong{font-size:3.9cqw;font-weight:800;margin-top:1cqw}.banner .stock-card small{font-size:2.9cqw;color:#99a2a8;margin-top:.8cqw}
+.banner .arrow{position:absolute;bottom:3.5cqw;width:9cqw;height:9cqw;border-radius:50%;border:1px solid #ffffff38;background:#ffffff12;color:#fff;font-size:6cqw;display:grid;place-items:center;z-index:5;padding:0}
+.banner #stockPrev{left:4.5cqw}.banner #stockNext{right:4.5cqw}
+.banner .dots{position:absolute;left:0;right:0;bottom:7cqw;display:flex;justify-content:center;gap:2cqw;z-index:4}
+.banner .dots button{width:1.8cqw;height:1.8cqw;border-radius:9cqw;background:#ffffff38;padding:0}
+.banner .dots button.on{width:6.5cqw;background:#8cf0c4;box-shadow:0 0 3cqw #8cf0c4}
+.banner .bar{position:absolute;left:0;bottom:0;width:100%;height:2px;background:#8cf0c4;opacity:.7;transform-origin:left;animation:veltoBar 6.5s linear infinite}
+@keyframes veltoBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.banner.paused .bar{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.banner .mark{animation:none}.banner .s,.banner .stock-card{transition:none!important}.banner .flame path{animation:none}}
+@media(max-width:480px){.banner{border-radius:16px}}
+
 /* VELTO.SHOP profile refresh */
 .profile-title{font-size:30px;margin:28px 0 24px;letter-spacing:-1px}
 .account-hero{padding:24px 20px;border:1px solid #30363b;border-radius:28px;background:radial-gradient(ellipse at 90% 0%,#23323a 0%,#17191c 45%,#0d0e10 100%);box-shadow:0 12px 35px #0005;margin-bottom:18px}
@@ -57,15 +76,32 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .size-card{background:#141518;border-radius:22px;padding:20px;margin-top:16px}.size-card label{display:block;color:#bbb;margin:12px 0 4px}.size-card input{height:52px;border-radius:15px;background:#202124}.size-card .main{height:54px;border-radius:16px;margin:12px 0}.size-result{font-size:18px;font-weight:600;margin:12px 0;min-height:28px}.size-result strong{color:#8edaff;font-size:26px}
 #nav[style*="display: none"]{display:none!important}
 @media(max-width:420px){.account-hero{padding:20px 16px}.account-avatar{width:68px;height:68px}.account-head h2{font-size:19px}.account-actions button{font-size:16px}.quick-card{padding:20px 10px}.quick-grid button{font-size:11px}.quick-icon{font-size:28px}}
-</style></head><body>
+</style><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
+</head><body>
 <div id="hi"><h1>VELTO.SHOP</h1><p>Добро пожаловать. Ваш стиль уже в пути.</p></div>
 <main><div class="logo">VELTO<i>.</i>SHOP</div>
 <section id="catalog" class="on">
-<div class="v-banner" id="vBanner"><div class="v-mark">VELTO</div><div class="v-slides">
-<div class="v-slide active"><div class="v-copy"><span class="v-kicker">VELTO · STOCK</span><h1>Товары<br>в наличии</h1><p>Доставка за 1 день. Карго — бесплатно, 0 сум.</p><button class="v-cta" onclick="filter('stock');see()">Смотреть каталог →</button></div><div class="v-deck" id="vDeck"><div class="v-empty">Загружаем товары в наличии…</div></div></div>
-<div class="v-slide"><div class="v-copy"><span class="v-kicker">ПОИСК ПО ФОТО</span><h1>Не нашли<br>товар?</h1><p>Загрузите фотографию — поможем найти похожий товар.</p><button class="v-cta" onclick="openBannerPhoto()">Загрузить фото →</button></div></div>
-<div class="v-slide"><div class="v-copy"><span class="v-kicker">БЫСТРЫЙ РАСЧЁТ</span><h1>Узнайте<br>вес товара</h1><p>Посчитайте примерный вес посылки за пару секунд.</p><button class="v-cta" onclick="go('profile')">Посчитать вес →</button></div></div>
-</div><div class="v-banner-controls"><button id="vPrev" aria-label="Назад">‹</button><div class="v-banner-dots" id="vDots"></div><button id="vNext" aria-label="Вперёд">›</button></div></div><input type="file" id="bannerPhotoInput" accept="image/*" hidden><div class="strip rv"><button onclick="$('rev').scrollIntoView()">★ Отзывы</button><button onclick="go('profile')">💬 Чат с поддержкой</button><button onclick="go('profile')">✓ Доставка 1 день для наличия</button></div><div class="mini" id="cats"></div><div class="row" id="tabs"></div><select id="so" onchange="draw()" aria-label="Сортировка"><option value="0">Сначала новые</option><option value="1">Дешевле</option><option value="-1">Дороже</option></select><input id="q" placeholder="Поиск товара" oninput="draw()"><div class="grid" id="grid"></div><div class="box rv" id="why"><h2>Почему VELTO?</h2><p>Товары в наличии и под заказ.<br>Для наличия — доставка за 1 день.<br>Карго для товаров в наличии — 0 сум.<br>Помогаем с выбором размера.</p></div><div class="box rv" id="how"><h2>Как заказать</h2><p>01 Выберите товар<br>02 Выберите размер<br>03 Добавьте в корзину<br>04 Оформите заказ<br>05 Получите посылку</p></div><div class="box rv" id="about"><h2>О нас</h2><p>VELTO.SHOP привозит одежду, обувь и аксессуары из Китая.</p></div><div class="box rv" id="pay"><h2>Доставка и оплата</h2><p>Для товаров в наличии: доставка — 1 день, карго — бесплатно (0 сум). Для товаров под заказ сроки и стоимость доставки согласуются отдельно.</p></div><div class="box rv" id="rev"><h2>Отзывы покупателей</h2><p class="m">Отзыв к товару открывается после его получения.</p></div><div class="box rv" id="con"><h2>Контакты</h2><button class="main w" onclick="tg('Здравствуйте!')">Написать в Telegram</button></div></section>
+<section class="banner" id="stockBanner">
+<div class="mark">VELTO</div><div class="ring"></div><div class="ring"></div>
+<div class="s">
+ <h2>Товары<br>в наличии</h2>
+ <p>С доставкой 1 день<svg class="flame" viewBox="0 0 24 30" aria-hidden="true"><path d="M13 0c2 8 10 10 10 19a11 11 0 01-22 0c0-5 3-8 5-10 0 3 1 5 3 5 3-4 1-9 4-14z"/></svg></p>
+ <button class="cta" id="stockCatalogButton">Смотреть каталог →</button>
+ <div class="deck" id="stockDeck"></div>
+</div>
+<div class="s">
+ <h2>Не нашли<br>товар?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></h2>
+ <p>Загрузите фото — мы найдём</p>
+ <button class="cta" id="stockPhotoButton">Поиск по фото →</button>
+</div>
+<div class="s">
+ <h2>Хотите узнать<br>вес товара?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16M4 7l-3 7a3 3 0 006 0zm16 0l-3 7a3 3 0 006 0z"/></svg></h2>
+ <p>Посчитайте примерный вес посылки за пару секунд</p>
+ <button class="cta" id="stockWeightButton">Посчитать вес товара →</button>
+</div>
+<button class="arrow" id="stockPrev" aria-label="Назад">‹</button><div class="dots" id="stockDots"></div><button class="arrow" id="stockNext" aria-label="Вперёд">›</button>
+<div class="bar" id="stockBar"></div>
+</section><input type="file" id="bannerPhotoInput" accept="image/*" hidden><div class="strip rv"><button onclick="$('rev').scrollIntoView()">★ Отзывы</button><button onclick="go('profile')">💬 Чат с поддержкой</button><button onclick="go('profile')">✓ Доставка 1 день для наличия</button></div><div class="mini" id="cats"></div><div class="row" id="tabs"></div><select id="so" onchange="draw()" aria-label="Сортировка"><option value="0">Сначала новые</option><option value="1">Дешевле</option><option value="-1">Дороже</option></select><input id="q" placeholder="Поиск товара" oninput="draw()"><div class="grid" id="grid"></div><div class="box rv" id="why"><h2>Почему VELTO?</h2><p>Товары в наличии и под заказ.<br>Для наличия — доставка за 1 день.<br>Карго для товаров в наличии — 0 сум.<br>Помогаем с выбором размера.</p></div><div class="box rv" id="how"><h2>Как заказать</h2><p>01 Выберите товар<br>02 Выберите размер<br>03 Добавьте в корзину<br>04 Оформите заказ<br>05 Получите посылку</p></div><div class="box rv" id="about"><h2>О нас</h2><p>VELTO.SHOP привозит одежду, обувь и аксессуары из Китая.</p></div><div class="box rv" id="pay"><h2>Доставка и оплата</h2><p>Для товаров в наличии: доставка — 1 день, карго — бесплатно (0 сум). Для товаров под заказ сроки и стоимость доставки согласуются отдельно.</p></div><div class="box rv" id="rev"><h2>Отзывы покупателей</h2><p class="m">Отзыв к товару открывается после его получения.</p></div><div class="box rv" id="con"><h2>Контакты</h2><button class="main w" onclick="tg('Здравствуйте!')">Написать в Telegram</button></div></section>
 <section id="favorites"><h2>Избранное</h2><p class="m" id="favoritesHint">Сохранённые товары будут здесь.</p><div class="grid" id="favoriteGrid"></div></section>
 <section id="item"><div id="pg"></div></section>
 <section id="admin"></section>
@@ -101,19 +137,62 @@ let cart=load('vc',[]),orders=load('vo',[]),fav=load('vf',[]),reviews=load('vr',
 function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.p==id));$('nav').style.display=['myorders','socials','weights','sizeguide'].includes(id)?'none':'grid';scrollTo(0,0);if(id=='cart')lines();if(id=='myorders')mine();if(id=='weights')renderWeights();if(id=='profile')loadAccount();if(id=='favorites')drawFavorites();if(id=='catalog')draw()}
 $('nav').innerHTML=[['catalog','Каталог'],['favorites','Избранное'],['cart','Корзина'],['profile','Профиль']].map(a=>`<button type="button" data-p="${a[0]}">${a[1]}</button>`).join('');
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)go(b.dataset.p)});
-let vSlideIndex=0;
-function setVSlide(n){const slides=[...document.querySelectorAll('.v-slide')],dots=[...$('vDots').children];if(!slides.length)return;vSlideIndex=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===vSlideIndex));dots.forEach((d,i)=>d.classList.toggle('active',i===vSlideIndex))}
-$('vDots').innerHTML=[0,1,2].map(i=>'<button aria-label="Слайд '+(i+1)+'" onclick="setVSlide('+i+')"></button>').join('');
-$('vPrev').onclick=()=>setVSlide(vSlideIndex-1);$('vNext').onclick=()=>setVSlide(vSlideIndex+1);
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setVSlide(vSlideIndex+1),6500);
-// The hero banner intentionally contains no product cards or placeholder content.
-let vDeckTimer=null;
-function positionVDeck(){}
+let stockSlideIndex=0,stockDeckTimer=null,stockCards=[],stockCardTimers=[];
+const stockSlides=[...document.querySelectorAll('#stockBanner .s')],stockDots=$('stockDots');
+stockDots.innerHTML=stockSlides.map((_,i)=>'<button type="button" aria-label="Слайд '+(i+1)+'"></button>').join('');
+function setStockSlide(n){
+ stockSlideIndex=(n+stockSlides.length)%stockSlides.length;
+ stockSlides.forEach((slide,i)=>{slide.classList.toggle('on',i===stockSlideIndex);slide.classList.toggle('left',i<stockSlideIndex)});
+ [...stockDots.children].forEach((dot,i)=>dot.classList.toggle('on',i===stockSlideIndex));
+ const bar=$('stockBar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+ if(stockDeckTimer){clearInterval(stockDeckTimer);stockDeckTimer=null}
+ stockCardTimers.forEach(clearTimeout);stockCardTimers=[];
+ if(stockSlideIndex===0)animateStockDeck();
+}
+$('stockPrev').onclick=()=>setStockSlide(stockSlideIndex-1);
+$('stockNext').onclick=()=>setStockSlide(stockSlideIndex+1);
+stockDots.addEventListener('click',e=>{const i=[...stockDots.children].indexOf(e.target);if(i>=0)setStockSlide(i)});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setStockSlide(stockSlideIndex+1),6500);
+$('stockCatalogButton').onclick=()=>{filter('stock');$('grid').scrollIntoView({behavior:'smooth',block:'start'})};
+$('stockPhotoButton').onclick=openBannerPhoto;
+$('stockWeightButton').onclick=()=>go('cargo');
+const stockPositions=['rotate(-5deg)','translate(5%,-3%) rotate(3deg)','translate(2%,-5%) rotate(-9deg)','translate(9%,-4%) rotate(8deg)'];
+function placeStockCard(card,index){card.style.transform=stockPositions[Math.min(index,3)];card.style.opacity=index<4?'1':'0';card.style.zIndex=String(20-index)}
+function animateStockDeck(){
+ if(stockDeckTimer){clearInterval(stockDeckTimer);stockDeckTimer=null}
+ stockCardTimers.forEach(clearTimeout);stockCardTimers=[];
+ if(!stockCards.length)return;
+ stockCards.forEach((card,index)=>{card.style.transition='none';card.style.opacity='0';card.style.transform='translate(75%,60%) rotate(16deg)'});
+ void $('stockDeck').offsetWidth;
+ stockCards.forEach((card,index)=>stockCardTimers.push(setTimeout(()=>{card.style.transition='';placeStockCard(card,index)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:220+(stockCards.length-1-index)*190)));
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)stockDeckTimer=setInterval(()=>{
+  if(stockSlideIndex!==0||!stockCards.length)return;
+  const card=stockCards.shift();stockCards.push(card);
+  stockCards.slice(0,-1).forEach(placeStockCard);
+  card.style.zIndex='30';card.style.transform='translate(62%,-6%) rotate(9deg)';card.style.opacity='0';
+  stockCardTimers.push(setTimeout(()=>{card.style.transition='none';placeStockCard(card,stockCards.length-1);void card.offsetWidth;card.style.transition=''},600));
+ },2600);
+}
 function renderVBannerProducts(){
- const deck=$('vDeck');
- if(!deck)return;
- if(vDeckTimer){clearInterval(vDeckTimer);vDeckTimer=null;}
- deck.replaceChildren();
+ const deck=$('stockDeck');if(!deck)return;
+ if(stockDeckTimer){clearInterval(stockDeckTimer);stockDeckTimer=null}
+ stockCardTimers.forEach(clearTimeout);stockCardTimers=[];
+ deck.replaceChildren();stockCards=[];
+ const available=P.filter(p=>p[3]==='stock'&&Number(p[9])>0);
+ available.forEach(product=>{
+  const card=document.createElement('article');card.className='stock-card';
+  const pic=document.createElement('div');pic.className='stock-pic';
+  const image=Array.isArray(product[12])&&product[12].length?product[12][0]:product[1];
+  if(typeof image==='string'&&(/^(https?:|\/)/.test(image))){
+   const img=document.createElement('img');img.src=image;img.alt=String(product[0]||'Товар');img.loading='lazy';pic.append(img);
+  }
+  const label=document.createElement('b');label.textContent='В НАЛИЧИИ';pic.append(label);
+  const name=document.createElement('h4');name.textContent=String(product[0]||'Товар');
+  const price=document.createElement('strong');price.textContent=som(Number(product[2]||0));
+  const stock=document.createElement('small');stock.textContent='Осталось: '+Number(product[9])+' шт.';
+  card.append(pic,name,price,stock);deck.append(card);stockCards.push(card);
+ });
+ animateStockDeck();
 }
 function openBannerPhoto(){$('bannerPhotoInput').click()}
 $('bannerPhotoInput').addEventListener('change',async()=>{const file=$('bannerPhotoInput').files?.[0];if(!file)return;if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Поиск товара VELTO',text:'Помогите найти такой товар'});return}catch(e){if(e.name==='AbortError')return}}alertBox('Ваш браузер не поддерживает отправку фотографии. Попробуйте открыть сайт на телефоне и использовать «Поделиться».')});
