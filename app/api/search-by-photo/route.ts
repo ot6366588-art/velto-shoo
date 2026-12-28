@@ -88,25 +88,28 @@ export async function POST(request: Request) {
       return imageUrl ? imageDataUri(imageUrl, request.url) : null;
     }));
 
+    // Compare the uploaded image directly with product photos. Keep text metadata
+    // out of the visual vector so product names cannot distort image similarity.
     const conversations: Array<Array<{ role: "user"; content: string | Array<Record<string, unknown>> }>> = [
       [{ role: "user", content: [
-        { type: "text", text: "task: search result | query: find visually similar clothing, footwear or fashion accessories in an online shop catalog" },
+        { type: "text", text: "task: search result | query: visually similar fashion product photo" },
         { type: "image_url", image_url: { url: queryImage } },
       ] }],
     ];
-    result.rows.forEach((product, index) => {
-      const description = [
-        product.name,
-        product.category,
-        product.description,
-        product.material,
-        product.fit_notes,
-      ].filter(Boolean).join(" | ");
-      const image = productImages[index];
-      conversations.push([{ role: "user", content: image ? [
-        { type: "text", text: `task: search result | document: ${description}` },
-        { type: "image_url", image_url: { url: image } },
-      ] : `task: search result | document: ${description}` }]);
+
+    const candidates = result.rows
+      .map((product, index) => ({ product, index, image: productImages[index] }))
+      .filter(item => Boolean(item.image));
+
+    if (!candidates.length) {
+      return NextResponse.json({ products: [], message: "В каталоге пока нет фотографий товаров для сравнения." });
+    }
+
+    candidates.forEach(({ image }) => {
+      conversations.push([{ role: "user", content: [
+        { type: "text", text: "task: search result | query: visually similar fashion product photo" },
+        { type: "image_url", image_url: { url: image as string } },
+      ] }]);
     });
 
     const ai = (env as unknown as { AI: WorkersAI }).AI;
@@ -117,12 +120,16 @@ export async function POST(request: Request) {
       throw new Error("Модель поиска не вернула вектор фотографии.");
     }
 
-    const ranked = result.rows.map((product, index) => ({
+    // Reject weak matches instead of always showing unrelated products.
+    // A cosine score below this value is not presented as a visual match.
+    const MIN_VISUAL_SIMILARITY = 0.50;
+    const ranked = candidates.map(({ product }, index) => ({
       id: product.id,
       score: cosine(queryVector, vectors[index + 1]?.embedding || []),
-    })).filter(item => item.score >= 0)
+    }))
+      .filter(item => item.score >= MIN_VISUAL_SIMILARITY)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 8);
+      .slice(0, 6);
 
     return NextResponse.json({
       products: ranked.map(item => ({ id: item.id, similarity: Math.round(item.score * 100) })),
