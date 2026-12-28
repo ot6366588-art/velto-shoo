@@ -1,6 +1,9 @@
 name: Deploy VELTO.SHOP to Cloudflare Workers
 
 on:
+  push:
+    branches:
+      - cloudflare-migration
   workflow_dispatch:
 
 permissions:
@@ -23,7 +26,7 @@ jobs:
         run: npm install
       - name: Build Cloudflare Worker
         run: npm run build:vinext
-      - name: Deploy preview Worker
+      - name: Deploy VELTO.SH Worker
         run: npm run deploy:vinext
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
