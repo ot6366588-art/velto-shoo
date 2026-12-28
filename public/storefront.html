@@ -149,18 +149,6 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 @keyframes veltoReviewMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.review-ticker-track.is-moving{animation:none}}
 @media(max-width:380px){.review-ticker{padding:10px}.review-ticker-head>b{font-size:10px}.review-ticker-score>strong{font-size:22px}.review-ticker-card{width:228px}}
-
-/* VELTO minimal product cards: image, favorite, price and cart only */
-.grid .card{padding:10px 10px 12px;background:linear-gradient(155deg,#191a1d,#111214);border:1px solid #ffffff0d;border-radius:20px;overflow:hidden}
-.grid .card .pic{position:relative;aspect-ratio:3/4;height:auto;border-radius:14px;background:#202124;overflow:hidden}
-.grid .card .pic img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
-.grid .card .pic>small{position:absolute;left:8px;top:8px;z-index:1;font-size:11px}
-.grid .card .pic .card-favorite{position:absolute;right:8px;top:8px;z-index:2;width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#111a;border:1px solid #ffffff35;color:#fff;font:24px/1 Arial,sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.grid .card .pic .card-favorite.is-favorite{color:#ff6685;border-color:#ff668566}
-.grid .card .card-name{margin:10px 2px 2px;font-size:15px;font-weight:600;line-height:1.3;min-height:0}
-.grid .card .price{margin:4px 2px 10px;font-size:15px;font-weight:800}
-.grid .card .card-actions{display:block;margin:0}
-.grid .card .card-add{width:100%;min-height:42px;border-radius:13px;font-size:14px;font-weight:700}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
 </head><body>
@@ -322,15 +310,18 @@ function draw(){
   const card=document.createElement('article');card.className='card see';card.dataset.id=String(i);
   const pic=document.createElement('div');pic.className='pic';
   if(Array.isArray(p[12])&&p[12].length){const img=document.createElement('img');img.loading='lazy';img.src=p[12][0];img.alt=String(p[0]||'Товар');pic.append(img)}
-  else if(typeof p[1]==='string'&&/^https?:|^\\//.test(p[1])){const img=document.createElement('img');img.loading='lazy';img.src=p[1];img.alt=String(p[0]||'Товар');pic.append(img)}
+  else if(typeof p[1]==='string'&&/^https?:|^\//.test(p[1])){const img=document.createElement('img');img.loading='lazy';img.src=p[1];img.alt=String(p[0]||'Товар');pic.append(img)}
   else{const artNode=document.createElement('span');artNode.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';pic.append(artNode)}
-  const status=document.createElement('small');status.textContent=p[3]==='stock'?'В наличии':'Под заказ';pic.append(status);
-  const favBtn=document.createElement('button');favBtn.className='card-favorite'+(fav.includes(i)?' is-favorite':'');favBtn.textContent=fav.includes(i)?'♥':'♡';favBtn.setAttribute('aria-label',fav.includes(i)?'Убрать из избранного':'Добавить в избранное');favBtn.onclick=e=>{e.stopPropagation();like(i)};pic.append(favBtn);
-  card.append(pic);
-  const name=document.createElement('p');name.className='card-name';name.textContent=String(p[0]||'Товар');card.append(name);
+  const status=document.createElement('small');status.textContent=p[3]==='stock'?'В наличии':'Под заказ';pic.append(status);card.append(pic);
+  const name=document.createElement('p');name.textContent=String(p[0]||'Товар');card.append(name);
+  const rating=document.createElement('p');rating.className='m';rating.textContent=p[11]?'★ '+Number(p[10]||0).toFixed(1)+' · '+p[11]+' отзывов':'Пока без отзывов';card.append(rating);
   const price=document.createElement('p');price.className='price';price.textContent=som(p[2]);card.append(price);
-  const actions=document.createElement('div');actions.className='card-actions';
-  const addBtn=document.createElement('button');addBtn.className='main card-add';addBtn.textContent='В корзину';addBtn.onclick=()=>add(i);actions.append(addBtn);card.append(actions);
+  const sizes=document.createElement('div');sizes.className='row';const choices=Array.isArray(p[7])&&p[7].length?p[7]:(p[1]==='👟'?[40,41,42,43]:p[1]==='🧦'?['Единый размер']:['S','M','L','XL']);
+  choices.forEach(s=>{const btn=document.createElement('button');btn.textContent=String(s);if(size[i]===s)btn.classList.add('on');btn.onclick=()=>{size[i]=s;draw()};sizes.append(btn)});card.append(sizes);
+  const actions=document.createElement('div');actions.className='row';
+  const addBtn=document.createElement('button');addBtn.className='main';addBtn.textContent='В корзину';addBtn.onclick=()=>add(i);actions.append(addBtn);
+  const favBtn=document.createElement('button');favBtn.textContent=fav.includes(i)?'♥':'♡';favBtn.setAttribute('aria-label','Избранное');favBtn.onclick=()=>like(i);actions.append(favBtn);
+  const reviewBtn=document.createElement('button');reviewBtn.textContent='Отзыв';reviewBtn.onclick=()=>review(i);actions.append(reviewBtn);card.append(actions);
   card.addEventListener('click',e=>{if(!e.target.closest('button'))openItem(i)});
   grid.append(card);
  });
@@ -350,7 +341,7 @@ async function loadProfileWeightRates(){try{const r=await fetch('/api/store-sett
 function profileSize(){const h=+$('profileHeight').value,w=+$('profileWeight').value,out=$('sizeResult');if(h<120||h>230||w<30||w>200){out.textContent='Введите корректные рост (120–230 см) и вес (30–200 кг).';return}const s=(w>85||h>188)?'XL':(w>73||h>180)?'L':(w>60||h>170)?'M':'S';out.innerHTML='Ваш примерный размер: <strong>'+s+'</strong>'}
 function fit(b){b.nextElementSibling.hidden^=1}
 function calc(el){const[h,w,o]=el.parentNode.children,H=+h.value,K=+w.value;o.textContent=H>120&&K>30?'Ваш примерный размер: '+(K>85||H>188?'XL':K>73||H>180?'L':K>60||H>170?'M':'S'):''}
-function cartKey(l){return String(l.i)+'|'+String(l.s)}function selectedLines(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);return cart.filter(l=>selectedCart.includes(cartKey(l)))}function saveCartSelection(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);selectedCart=selectedCart.filter(k=>cart.some(l=>cartKey(l)===k));save('vcs',selectedCart)}function add(i){const s=P[i][7]?.length==1?P[i][7][0]:P[i][1]=='🧦'?'Единый размер':'Без размера';const l=cart.find(x=>x.i==i&&x.s==s);if(P[i][3]==='stock'&&P[i][9]>0&&(l?.n||0)+1>P[i][9])return alertBox('На складе осталось '+P[i][9]+' шт.');l?l.n++:cart.push({i,s,n:1,id:P[i][8]});if(!Array.isArray(selectedCart))selectedCart=cart.filter(v=>v!==l).map(cartKey);if(!selectedCart.includes(String(i)+'|'+String(s)))selectedCart.push(String(i)+'|'+String(s));save('vc',cart);save('vcs',selectedCart);alertBox('Добавлено в корзину');fly();badge()}
+function cartKey(l){return String(l.i)+'|'+String(l.s)}function selectedLines(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);return cart.filter(l=>selectedCart.includes(cartKey(l)))}function saveCartSelection(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);selectedCart=selectedCart.filter(k=>cart.some(l=>cartKey(l)===k));save('vcs',selectedCart)}function add(i){const s=P[i][7]?.length==1?P[i][7][0]:P[i][1]=='🧦'?'Единый размер':size[i];if(!s)return alertBox('Сначала выберите размер');const l=cart.find(x=>x.i==i&&x.s==s);if(P[i][3]==='stock'&&P[i][9]>0&&(l?.n||0)+1>P[i][9])return alertBox('На складе осталось '+P[i][9]+' шт.');l?l.n++:cart.push({i,s,n:1,id:P[i][8]});if(!Array.isArray(selectedCart))selectedCart=cart.filter(v=>v!==l).map(cartKey);if(!selectedCart.includes(String(i)+'|'+String(s)))selectedCart.push(String(i)+'|'+String(s));save('vc',cart);save('vcs',selectedCart);alertBox('Добавлено в корзину');fly();badge()}
 function like(i){fav=fav.includes(i)?fav.filter(x=>x!=i):[...fav,i];save('vf',fav.map(j=>P[j]?.[8]??j));draw();drawFavorites();badge()}
 function alertBox(t){const d=document.createElement('div');d.className='msg me';d.style.cssText='position:fixed;bottom:85px;right:12px;z-index:6';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 async function review(i){const orderNumber=prompt('Введите номер доставленного заказа:');if(!orderNumber)return;const phone=prompt('Введите телефон, указанный в заказе:');if(!phone)return;const rating=Number(prompt('Оценка товара от 1 до 5 звёзд:','5'));if(!Number.isInteger(rating)||rating<1||rating>5)return alertBox('Оценка должна быть от 1 до 5');const reviewText=prompt('Напишите отзыв о товаре:');if(!reviewText||reviewText.trim().length<3)return alertBox('Добавьте комментарий минимум из 3 символов');try{const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderNumber,phone,productId:P[i][8],rating,reviewText})});const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось отправить отзыв');alertBox('Спасибо! Ваш отзыв опубликован.');await loadDb()}catch(e){alertBox(e.message||'Ошибка отправки отзыва')}}
