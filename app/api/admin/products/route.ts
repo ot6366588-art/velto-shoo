@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { pool } from "@/lib/db";
 import { requireAdmin } from "@/lib/require-admin";
+import { indexProductImages } from "@/lib/visual-search";
 
 export const runtime = "nodejs";
 
@@ -62,6 +63,8 @@ export async function POST(request: NextRequest) {
         String(body.material ?? ""), String(body.fitNotes ?? ""), body.featured === true
       ]
     );
+    try { await indexProductImages(String(result.rows[0].id)); }
+    catch (indexError) { console.error("Product saved but visual indexing failed", indexError); }
     return NextResponse.json(result.rows[0], { status: 201 });
   } catch (error) {
     console.error(error);
