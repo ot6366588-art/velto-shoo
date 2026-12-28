@@ -99,7 +99,8 @@ const $=id=>document.getElementById(id),som=n=>Math.round(n).toLocaleString('ru-
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let cart=load('vc',[]),orders=load('vo',[]),fav=load('vf',[]),reviews=load('vr',{}),kind='all',way='auto',size={};
 function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.p==id));$('nav').style.display=['myorders','socials','weights','sizeguide'].includes(id)?'none':'grid';scrollTo(0,0);if(id=='cart')lines();if(id=='myorders')mine();if(id=='weights')renderWeights();if(id=='profile')loadAccount();if(id=='favorites')drawFavorites();if(id=='catalog')draw()}
-$('nav').innerHTML=[['catalog','Каталог'],['favorites','Избранное'],['cart','Корзина'],['profile','Профиль']].map(a=>`<button data-p="${a[0]}" onclick="go('${a[0]}')">${a[1]}</button>`).join('');
+$('nav').innerHTML=[['catalog','Каталог'],['favorites','Избранное'],['cart','Корзина'],['profile','Профиль']].map(a=>`<button type="button" data-p="${a[0]}">${a[1]}</button>`).join('');
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)go(b.dataset.p)});
 let vSlideIndex=0;
 function setVSlide(n){const slides=[...document.querySelectorAll('.v-slide')],dots=[...$('vDots').children];if(!slides.length)return;vSlideIndex=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.classList.toggle('active',i===vSlideIndex));dots.forEach((d,i)=>d.classList.toggle('active',i===vSlideIndex))}
 $('vDots').innerHTML=[0,1,2].map(i=>'<button aria-label="Слайд '+(i+1)+'" onclick="setVSlide('+i+')"></button>').join('');
@@ -315,7 +316,7 @@ else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;dra
 <script id="velto-catalog-safety-net">
 (()=>{ 
  const nav=document.getElementById('nav');
- if(nav){nav.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{if(typeof window.go==='function')window.go(b.dataset.p)}));}
+ if(nav&&!nav.dataset.veltoDelegated){nav.dataset.veltoDelegated='1';nav.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const id=b.dataset.p;if(typeof go==='function')go(id);else{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));nav.style.display='grid';scrollTo(0,0)}});}
  const grid=document.getElementById('grid'),deck=document.getElementById('vDeck');
  if(!grid)return;
  const stillLoading=()=>!grid.querySelector('.card')&&!/Пока нет опубликованных товаров/.test(grid.textContent||'');
