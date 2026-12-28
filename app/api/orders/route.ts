@@ -28,6 +28,8 @@ export async function POST(request: NextRequest) {
     delivery = body.delivery === "one_day" ? "one_day" : body.delivery === "auto" ? "auto" : "air";
     const notes = String(body.comment ?? "").trim().slice(0, 1000);
     const promoCode = String(body.promo ?? "").trim().toUpperCase().slice(0, 40);
+    const receiptUrl = String(body.receiptUrl ?? "").trim();
+    if (!/^\/api\/images\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(receiptUrl)) return NextResponse.json({ error: "Загрузи корректную фотографию чека" }, { status: 400 });
     items = body.items as Item[];
     if (!customerName || !phone || !Array.isArray(items) || items.length < 1 || items.length > 30) {
       return NextResponse.json({ error: "Invalid order details" }, { status: 400 });
@@ -64,8 +66,8 @@ export async function POST(request: NextRequest) {
       await client.query("UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=$1", [promo.rows[0].id]);
     }
     const inserted = await client.query(
-      "INSERT INTO orders (order_number, customer_id, customer_name, phone, address, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,$6,'new',$7,0,$8,$9,'cash_on_delivery','pending',$10,$11) RETURNING id",
-      [orderNumber, customer.rows[0].id, customerName, phone, address, delivery, subtotal, subtotal-discount, notes, promoCode || null, discount]
+      "INSERT INTO orders (order_number, customer_id, customer_name, phone, address, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, payment_receipt_url, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,$6,'new',$7,0,$8,$9,'bank_transfer','pending_review',$10,$11,$12) RETURNING id",
+      [orderNumber, customer.rows[0].id, customerName, phone, address, delivery, subtotal, subtotal-discount, notes, receiptUrl, promoCode || null, discount]
     );
     for (const item of verifiedItems) {
       await client.query(
@@ -98,7 +100,7 @@ export async function POST(request: NextRequest) {
     }
     if (token && adminChat) {
       const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+" × "+item.quantity).join("\n");
-      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум";
+      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум\nОплата: перевод · чек загружен, ожидает проверки";
       try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
       catch (error) { console.error("Telegram notification failed",error); }
     }
