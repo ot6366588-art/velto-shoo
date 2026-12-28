@@ -18,14 +18,14 @@ export async function POST(request: NextRequest) {
   let customerName = "";
   let phone = "";
   let address = "";
-  let delivery = "air";
+  let delivery = "one_day";
   let items: Item[] = [];
   try {
     const body = await request.json();
     customerName = String(body.customerName ?? "").trim().slice(0, 100);
     phone = String(body.phone ?? "").trim().slice(0, 40);
     address = String(body.address ?? "").trim().slice(0, 300);
-    delivery = body.delivery === "auto" ? "auto" : "air";
+    delivery = body.delivery === "one_day" ? "one_day" : body.delivery === "auto" ? "auto" : "air";
     const notes = String(body.comment ?? "").trim().slice(0, 1000);
     const promoCode = String(body.promo ?? "").trim().toUpperCase().slice(0, 40);
     items = body.items as Item[];
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     }
     if (token && adminChat) {
       const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+" × "+item.quantity).join("\n");
-      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум";
+      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+(subtotal-discount).toLocaleString("ru-RU")+" сум";
       try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
       catch (error) { console.error("Telegram notification failed",error); }
     }
