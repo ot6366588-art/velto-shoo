@@ -324,18 +324,34 @@ function renderPhotoSearchResults(items){
   card.append(pic,name,price,actions);card.addEventListener('click',()=>openItem(index));grid.append(card);
  });
 }
+async function prepareSearchPhoto(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const scale=Math.min(1,768/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Не удалось обработать фотографию.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Не удалось подготовить фотографию.')),'image/jpeg',0.86));
+ }finally{URL.revokeObjectURL(url)}
+}
 $('bannerPhotoInput').addEventListener('change',async()=>{
  const file=$('bannerPhotoInput').files?.[0];if(!file)return;
  if(!file.type.startsWith('image/')){alertBox('Выберите файл изображения.');return}
- if(file.size>8*1024*1024){alertBox('Размер фотографии не должен превышать 8 МБ.');return}
- go('photoresults');$('photoSearchStatus').textContent='Анализируем фотографию и ищем похожие товары…';$('photoSearchGrid').replaceChildren();
- const loading=document.createElement('p');loading.className='m';loading.textContent='Пожалуйста, подождите…';$('photoSearchGrid').append(loading);
+ if(file.size>20*1024*1024){alertBox('Размер исходной фотографии не должен превышать 20 МБ.');return}
+ go('photoresults');$('photoSearchStatus').textContent='AI анализирует фотографию…';$('photoSearchGrid').replaceChildren();
+ const loading=document.createElement('p');loading.className='m';loading.textContent='Подготавливаем фото и ищем визуально похожие товары…';$('photoSearchGrid').append(loading);
  try{
-  const form=new FormData();form.append('image',file,file.name||'search-image');
+  const prepared=await prepareSearchPhoto(file);
+  const form=new FormData();form.append('image',prepared,'search.jpg');
   const response=await fetch('/api/search-by-photo',{method:'POST',body:form});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось выполнить поиск по фото.');
   renderPhotoSearchResults(data.products||[]);
- }catch(error){$('photoSearchGrid').replaceChildren();$('photoSearchStatus').textContent=error.message||'Ошибка поиска. Попробуйте ещё раз.'}
+  if(!(data.products||[]).length&&data.message)$('photoSearchStatus').textContent=data.message;
+ }catch(error){$('photoSearchGrid').replaceChildren();$('photoSearchStatus').textContent=error instanceof Error?error.message:'Ошибка поиска. Попробуйте ещё раз.'}
 });
 function filter(k){kind=k;$('tabs').innerHTML=[['all','Все'],['stock','В наличии'],['order','Под заказ']].map(a=>`<button class="${a[0]==k?'on':''}" onclick="filter('${a[0]}')">${a[1]}</button>`).join('');draw()}
 const io=new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('see',x.isIntersecting)),{threshold:.08});
