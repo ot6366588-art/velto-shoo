@@ -121,5 +121,6 @@ CREATE TABLE IF NOT EXISTS product_reviews (
 CREATE INDEX IF NOT EXISTS products_active_created_idx ON products(is_active,created_at DESC);
 CREATE INDEX IF NOT EXISTS products_published_idx ON products(is_published,is_active,created_at DESC);
 CREATE INDEX IF NOT EXISTS orders_status_created_idx ON orders(status,created_at DESC);
+CREATE INDEX IF NOT EXISTS orders_payment_status_created_idx ON orders(payment_status,created_at DESC);
 CREATE INDEX IF NOT EXISTS order_items_order_id_idx ON order_items(order_id);
 CREATE INDEX IF NOT EXISTS product_reviews_product_created_idx ON product_reviews(product_id,created_at DESC);
