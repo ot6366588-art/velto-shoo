@@ -301,14 +301,14 @@ let mx=.75,my=.8,tx=.75,ty=.8,tap=[0,0,-99],last=0;
 const pos=e=>[e.clientX/innerWidth,1-e.clientY/cv.clientHeight];
 addEventListener('pointermove',e=>[tx,ty]=pos(e),{passive:true});
 addEventListener('pointerdown',e=>{[tx,ty]=pos(e);tap=[tx,ty,time()]},{passive:true});
-function draw(){
+function drawWallpaper(){
  const d=Math.min(devicePixelRatio||1,1.5),w=cv.clientWidth*d|0,hh=cv.clientHeight*d|0;
  if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
  mx+=(tx-mx)*.08;my+=(ty-my)*.08;
  gl.uniform2f(U.R,w,hh);gl.uniform2f(U.M,mx,my);gl.uniform1f(U.T,calm?12:time());
  gl.uniform1f(U.S,scrollY/innerHeight);gl.uniform3fv(U.W,tap);
  gl.drawArrays(gl.TRIANGLES,0,3)}
-if(calm){draw();addEventListener('resize',draw)}
-else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;draw()}})(100);
+if(calm){drawWallpaper();addEventListener('resize',drawWallpaper)}
+else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;drawWallpaper()}})(100);
 })();
 </script></body></html>
