@@ -51,16 +51,20 @@ export async function POST(request: NextRequest) {
       let productId: string | null = null;
       let name = item.name.slice(0,180);
       let price = Math.round(item.unitPrice);
+      let weightGrams = 0;
+      let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;
       if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
-        const product = await client.query("SELECT id, name, price_uzs FROM products WHERE id=$1 AND is_active=true", [item.productId]);
+        const product = await client.query("SELECT id, name, price_uzs, weight_grams, product_mode, stock_quantity FROM products WHERE id=$1 AND is_active=true", [item.productId]);
         if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
         productId = product.rows[0].id;
         name = product.rows[0].name;
         price = Number(product.rows[0].price_uzs);
+        weightGrams = Math.max(0, Number(product.rows[0].weight_grams || 0));
+        verifiedMode = product.rows[0].product_mode === "IN_STOCK" && Number(product.rows[0].stock_quantity) > 0 ? "IN_STOCK" : "PREORDER";
       }
       const lineTotal = price * item.quantity;
       subtotal += lineTotal;
-      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: item.mode, lineTotal });
+      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: String(item.color ?? "").slice(0,40), mode: verifiedMode, weightGrams, lineTotal });
     }
     let discount = 0;
     if (promoCode) {
@@ -69,9 +73,17 @@ export async function POST(request: NextRequest) {
       discount = Math.round(subtotal * Number(promo.rows[0].discount_percent) / 100);
       await client.query("UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=$1", [promo.rows[0].id]);
     }
+    if (delivery === "one_day" && verifiedItems.some(item => item.mode !== "IN_STOCK")) delivery = "auto";
+    const deliverySettingsResult = await client.query("SELECT value FROM store_settings WHERE key='delivery'");
+    const deliverySettings = deliverySettingsResult.rows[0]?.value || {};
+    const cargoWeightGrams = verifiedItems.filter(item => item.mode === "PREORDER").reduce((sum, item) => sum + item.weightGrams * item.quantity, 0);
+    const billableWeightGrams = cargoWeightGrams > 0 ? Math.ceil(cargoWeightGrams / 100) * 100 : 0;
+    const ratePer100g = delivery === "one_day" ? 0 : Math.max(0, Number(delivery === "auto" ? deliverySettings.autoRatePer100g ?? 11000 : deliverySettings.airRatePer100g ?? 14000));
+    const deliveryFee = delivery === "one_day" ? 0 : billableWeightGrams / 100 * ratePer100g;
+    const grandTotal = subtotal - discount + deliveryFee;
     const inserted = await client.query(
-      "INSERT INTO orders (order_number, customer_id, customer_name, phone, address, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, payment_receipt_url, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,$6,'new',$7,0,$8,$9,'bank_transfer','pending_review',$10,$11,$12) RETURNING id",
-      [orderNumber, customer.rows[0].id, customerName, phone, address, delivery, subtotal, subtotal-discount, notes, receiptUrl, promoCode || null, discount]
+      "INSERT INTO orders (order_number, customer_id, customer_name, phone, address, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, payment_receipt_url, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,$6,'new',$7,$8,$9,$10,'bank_transfer','pending_review',$11,$12,$13) RETURNING id",
+      [orderNumber, customer.rows[0].id, customerName, phone, address, delivery, subtotal, deliveryFee, grandTotal, notes, receiptUrl, promoCode || null, discount]
     );
     for (const item of verifiedItems) {
       await client.query(
@@ -108,7 +120,7 @@ export async function POST(request: NextRequest) {
       try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
       catch (error) { console.error("Telegram notification failed",error); }
     }
-    return NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber, totalUzs:subtotal-discount, discountUzs:discount }, { status:201 });
+    return NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber, totalUzs:grandTotal, deliveryFeeUzs:deliveryFee, billableWeightGrams, discountUzs:discount }, { status:201 });
   } catch (error) {
     await client.query("ROLLBACK").catch(()=>{});
     if (error instanceof Error && error.message==="PROMO_INVALID") return NextResponse.json({error:"Промокод недействителен или истёк"},{status:400});
