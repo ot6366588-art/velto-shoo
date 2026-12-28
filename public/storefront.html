@@ -97,6 +97,16 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .receipt-picker small{line-height:1.45}
 .checkout-card .cart-checkout-btn{margin-top:8px;min-height:54px}
 @media(max-width:480px){.checkout-card{padding:15px;margin:10px 0}.checkout-card h1,.checkout-card h2{font-size:19px}.checkout-total strong{font-size:clamp(19px,5.2vw,23px)}.checkout-head{margin:10px 0 14px}}
+/* Checkout selected product thumbnails */
+.checkout-items{display:grid;gap:10px;margin:12px 0 16px}
+.checkout-items>.checkout-item{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #2b2d31}
+.checkout-item-thumb{width:62px;height:72px;border-radius:12px;overflow:hidden;background:#242629;display:grid;place-items:center;font-size:25px;color:#aaa}
+.checkout-item-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.checkout-item-info{min-width:0;display:grid;gap:5px}
+.checkout-item-name{font-size:14px;line-height:1.35;color:#f2f2f2;overflow-wrap:anywhere}
+.checkout-item-meta{font-size:12px;color:#a0a2a9}
+.checkout-item-price{font-size:14px;white-space:nowrap;color:#f2f2f2}
+@media(max-width:380px){.checkout-items>.checkout-item{grid-template-columns:54px minmax(0,1fr) auto;gap:9px}.checkout-item-thumb{width:54px;height:64px}.checkout-item-price{font-size:12px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
 </head><body>
@@ -281,7 +291,26 @@ function toggleAllCart(checked){selectedCart=checked?cart.map(cartKey):[];save('
 function removeCartItem(k){const key=cartKey(cart[k]);cart.splice(k,1);selectedCart=(selectedCart||[]).filter(x=>x!==key);save('vc',cart);save('vcs',selectedCart);lines()}
 function qty(k,d){const p=P[cart[k].i];if(d>0&&p[3]==='stock'&&p[9]>0&&cart[k].n+1>p[9])return alertBox('На складе осталось '+p[9]+' шт.');cart[k].n+=d;if(cart[k].n<1){const key=cartKey(cart[k]);cart.splice(k,1);if(Array.isArray(selectedCart))selectedCart=selectedCart.filter(x=>x!==key)}save('vc',cart);saveCartSelection();lines()}
 function sum(){const list=selectedLines(),s=list.reduce((a,l)=>a+P[l.i][2]*l.n,0),fast=allCartInStock(list),delivery=fast?'Доставка 1 день · Карго бесплатно':'Доставка '+(way==='air'?'авиа 3–7 дней':'авто 12–15 дней')+' · Карго уточняется';if($('tot'))$('tot').textContent=som(s);if($('checkoutDeliveryNote'))$('checkoutDeliveryNote').textContent=delivery;return s}
-function updateCheckoutSummary(){updateDeliveryChoice();sum();const el=$('checkoutItems');if(el)el.innerHTML=selectedLines().map(l=>'<div><span>'+esc(P[l.i][0])+' · '+esc(l.s||'')+' × '+l.n+'</span><b>'+som(P[l.i][2]*l.n)+'</b></div>').join('')}
+function updateCheckoutSummary(){
+ updateDeliveryChoice();sum();
+ const el=$('checkoutItems');if(!el)return;
+ const rows=selectedLines().map(l=>{
+  const p=P[l.i]||[],row=document.createElement('div');
+  row.className='checkout-item';
+  const thumb=document.createElement('div');thumb.className='checkout-item-thumb';
+  const src=Array.isArray(p[12])&&p[12].length?p[12][0]:(typeof p[1]==='string'&&/^https?:|^\\//.test(p[1])?p[1]:'');
+  if(src){const img=document.createElement('img');img.src=src;img.alt=String(p[0]||'Товар');img.loading='lazy';img.onerror=()=>{img.remove();thumb.textContent='👕'};thumb.append(img)}
+  else thumb.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';
+  const info=document.createElement('div');info.className='checkout-item-info';
+  const name=document.createElement('b');name.className='checkout-item-name';name.textContent=String(p[0]||'Товар');
+  const meta=document.createElement('small');meta.className='checkout-item-meta';meta.textContent=(l.s?'Размер '+l.s+' · ':'')+'× '+l.n;
+  info.append(name,meta);
+  const price=document.createElement('strong');price.className='checkout-item-price';price.textContent=som(Number(p[2]||0)*l.n);
+  row.append(thumb,info,price);return row;
+ });
+ el.replaceChildren(...rows);
+ if(!rows.length){const empty=document.createElement('p');empty.className='m';empty.textContent='Выберите товары в корзине.';el.append(empty)}
+}
 async function loadCheckoutSettings(){try{const r=await fetch('/api/store-settings',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось загрузить реквизиты');checkoutPayment=d.payment||{};const el=$('paymentDetails');const card=String(checkoutPayment.cardNumber||'').trim(),recipient=String(checkoutPayment.recipient||'').trim(),note=String(checkoutPayment.note||'').trim();el.innerHTML=card?'<div class="payment-line"><small>Номер карты / счёта</small><b>'+esc(card)+'</b><button type="button" onclick="copyPayment(\'card\')">Копировать</button></div>'+(recipient?'<div class="payment-line"><small>Получатель</small><b>'+esc(recipient)+'</b></div>':'')+(note?'<p class="m">'+esc(note)+'</p>':''):'<p class="payment-warning">Реквизиты оплаты ещё не настроены. Магазин не может принять оплату онлайн.</p>';const btn=$('placeOrderButton');if(btn)btn.disabled=!card;}catch(e){$('paymentDetails').innerHTML='<p class="payment-warning">Не удалось загрузить реквизиты. Обновите страницу.</p>';console.error(e)}}
 function copyPayment(kind){const value=kind==='card'?checkoutPayment?.cardNumber||'':'';if(value)navigator.clipboard?.writeText(value).then(()=>alertBox('Реквизиты скопированы')).catch(()=>alertBox(value))}
 function previewReceipt(input){const file=input.files?.[0],out=$('receiptPreview');if(!file){out.innerHTML='';return}if(file.size>5*1024*1024){input.value='';out.innerHTML='';return alertBox('Чек должен быть не больше 5 МБ')}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){input.value='';out.innerHTML='';return alertBox('Поддерживаются JPG, PNG и WEBP')}const url=URL.createObjectURL(file);out.innerHTML='<img class="receipt-preview-img" src="'+url+'" alt="Предпросмотр чека"><button type="button" onclick="clearReceipt()">Удалить чек</button>'}
