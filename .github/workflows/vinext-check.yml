@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - name: Install existing project dependencies
         run: npm install
+      - name: Validate inline storefront JavaScript
+        run: node scripts/check-storefront-inline.mjs
       - name: Scan Next.js compatibility with vinext
         run: npx --yes vinext check
       - name: Verify committed Cloudflare configuration
