@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
     }
     if (token && adminChat) {
       const rows = verifiedItems.map((item) => "• "+item.name+" / "+item.size+" × "+item.quantity).join("\n");
-      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nИтого: "+deliveryFee.toLocaleString("ru-RU")+" сум\nКарго · Итого: "+grandTotal.toLocaleString("ru-RU")+" сум\nОплата: перевод · чек загружен, ожидает проверки";
+      const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nКарго: "+deliveryFee.toLocaleString("ru-RU")+" сум\nИтого: "+grandTotal.toLocaleString("ru-RU")+" сум\nОплата: перевод · чек загружен, ожидает проверки";
       try { await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})}); }
       catch (error) { console.error("Telegram notification failed",error); }
     }
