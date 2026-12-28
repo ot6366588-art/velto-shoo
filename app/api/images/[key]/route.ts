@@ -32,7 +32,9 @@ export async function GET(
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
     headers.set("X-Content-Type-Options", "nosniff");
 
-    return new Response(image.body, { headers });
+    const bytes = await image.arrayBuffer();
+    headers.set("Content-Length", String(bytes.byteLength));
+    return new Response(bytes, { status: 200, headers });
   } catch (error) {
     console.error("Cloudflare R2 image read failed", error);
     return NextResponse.json({ error: "Не удалось получить изображение" }, { status: 500 });
