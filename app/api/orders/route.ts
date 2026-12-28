@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { getProductImagesBucket } from "@/lib/product-images";
 export const runtime = "nodejs";
 type Item = { productId: string | number; name: string; size: string; color?: string; quantity: number; unitPrice: number; mode: "PREORDER" | "IN_STOCK" };
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -30,6 +31,9 @@ export async function POST(request: NextRequest) {
     const promoCode = String(body.promo ?? "").trim().toUpperCase().slice(0, 40);
     const receiptUrl = String(body.receiptUrl ?? "").trim();
     if (!/^\/api\/images\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(receiptUrl)) return NextResponse.json({ error: "Загрузи корректную фотографию чека" }, { status: 400 });
+    const receiptKey = receiptUrl.slice("/api/images/".length);
+    const receiptObject = await getProductImagesBucket().get(receiptKey);
+    if (!receiptObject) return NextResponse.json({ error: "Фотография чека не найдена. Загрузи её ещё раз." }, { status: 400 });
     items = body.items as Item[];
     if (!customerName || !phone || !Array.isArray(items) || items.length < 1 || items.length > 30) {
       return NextResponse.json({ error: "Invalid order details" }, { status: 400 });
