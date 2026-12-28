@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       let name = item.name.slice(0,180);
       let price = Math.round(item.unitPrice);
       let weightGrams = 0;
-      let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;
+      let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;\n      let productData: any = null;
       if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
         const product = await client.query("SELECT id, name, price_uzs, weight_grams, product_mode, stock_quantity, image_url, color_images FROM products WHERE id=$1 AND is_active=true", [item.productId]);
         if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
