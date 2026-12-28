@@ -31,7 +31,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Укажи название и корректную цену" }, { status: 400 });
     }
 
-    const gallery = Array.isArray(body.gallery) ? body.gallery.filter((x: unknown) => typeof x === "string" && (x.startsWith("/api/images/") || x.startsWith("https://"))).slice(0, 8) : [];\n    const imageUrl = String(body.imageUrl ?? gallery[0] ?? "");
+    const gallery = Array.isArray(body.gallery) ? body.gallery.filter((x: unknown) => typeof x === "string" && (x.startsWith("/api/images/") || x.startsWith("https://"))).slice(0, 8) : [];
+    const imageUrl = String(body.imageUrl ?? gallery[0] ?? "");
     const localImage = imageUrl.startsWith("/api/images/") &&
       /^[0-9a-f-]{36}\.(jpg|png|webp|avif)$/i.test(imageUrl.slice("/api/images/".length));
     if (!imageUrl.startsWith("https://") && !localImage) {
