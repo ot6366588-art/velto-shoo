@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     const from = message.from;
 
     if (message.text?.startsWith("/start")) {
-      const payload = message.text.trim().split(/\\s+/)[1] || "";
+      const payload = message.text.trim().split(/\s+/)[1] || "";
       if (!payload.startsWith("link_")) {
         await send(chatId,
           "Здравствуйте! Это официальный бот регистрации VELTO.SHOP. Чтобы создать аккаунт, откройте профиль на сайте и нажмите «Создать аккаунт»."
@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
         }
 
         const existing = await client.query(
-          "SELECT id,telegram_chat_id FROM customers WHERE regexp_replace(phone,'\\\\D','','g')=regexp_replace($1,'\\\\D','','g') LIMIT 1 FOR UPDATE",
+          "SELECT id,telegram_chat_id FROM customers WHERE regexp_replace(phone,'\\D','','g')=regexp_replace($1,'\\D','','g') LIMIT 1 FOR UPDATE",
           [phone]
         );
         if (existing.rowCount && existing.rows[0].telegram_chat_id && existing.rows[0].telegram_chat_id !== String(chatId)) {
