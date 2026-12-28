@@ -298,7 +298,7 @@ function updateCheckoutSummary(){
   const p=P[l.i]||[],row=document.createElement('div');
   row.className='checkout-item';
   const thumb=document.createElement('div');thumb.className='checkout-item-thumb';
-  const src=Array.isArray(p[12])&&p[12].length?p[12][0]:(typeof p[1]==='string'&&/^https?:|^\\//.test(p[1])?p[1]:'');
+  const src=Array.isArray(p[12])&&p[12].length?p[12][0]:(typeof p[1]==='string'&&/^https?:|^\//.test(p[1])?p[1]:'');
   if(src){const img=document.createElement('img');img.src=src;img.alt=String(p[0]||'Товар');img.loading='lazy';img.onerror=()=>{img.remove();thumb.textContent='👕'};thumb.append(img)}
   else thumb.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';
   const info=document.createElement('div');info.className='checkout-item-info';
