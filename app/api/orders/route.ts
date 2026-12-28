@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
       if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
         const product = await client.query("SELECT id, name, price_uzs, weight_grams, product_mode, stock_quantity, image_url, color_images FROM products WHERE id=$1 AND is_active=true", [item.productId]);
         if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
+        productData = product.rows[0];
         productId = product.rows[0].id;
         name = product.rows[0].name;
         price = Number(product.rows[0].price_uzs);
@@ -66,8 +67,8 @@ export async function POST(request: NextRequest) {
       const lineTotal = price * item.quantity;
       subtotal += lineTotal;
       const selectedColor = String(item.color ?? "").slice(0,40);
-      const colorImages = productId ? (product?.rows?.[0]?.color_images || {}) : {};
-      const imagePath = selectedColor && colorImages[selectedColor] ? colorImages[selectedColor] : (productId ? product?.rows?.[0]?.image_url : null);
+      const colorImages = productData?.color_images || {};
+      const imagePath = selectedColor && colorImages[selectedColor] ? colorImages[selectedColor] : productData?.image_url;
       const imageUrl = typeof imagePath === "string" ? (imagePath.startsWith("/") ? new URL(imagePath, request.url).toString() : imagePath) : null;
       verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: selectedColor, imageUrl, mode: verifiedMode, weightGrams, lineTotal });
     }
