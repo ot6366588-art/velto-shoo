@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const denied = requireAdmin(request);
   if (denied) return denied;
   try {
-    const result = await pool.query(`SELECT p.id,p.name,p.slug,p.description,p.price_uzs,p.compare_at_price_uzs,p.product_mode,p.image_url,p.gallery,p.sizes,p.colors,p.weight_grams,p.material,p.fit_notes,p.is_active,p.is_published,p.is_featured,p.stock_quantity,c.name AS category FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC`);
+    const result = await pool.query(`SELECT p.id,p.name,p.slug,p.description,p.price_uzs,p.compare_at_price_uzs,p.product_mode,p.image_url,p.gallery,p.sizes,p.colors,p.color_images,p.weight_grams,p.material,p.fit_notes,p.is_active,p.is_published,p.is_featured,p.stock_quantity,c.name AS category FROM products p LEFT JOIN categories c ON c.id=p.category_id ORDER BY p.created_at DESC`);
     return NextResponse.json(result.rows);
   } catch (error) {
     console.error(error);
@@ -50,16 +50,17 @@ export async function POST(request: NextRequest) {
       [category, categorySlug]
     );
 
+    const colorImages = body.colorImages && typeof body.colorImages === "object" && !Array.isArray(body.colorImages) ? Object.fromEntries(Object.entries(body.colorImages).filter(([k,v]) => typeof k === "string" && typeof v === "string" && (v.startsWith("/api/images/") || v.startsWith("https://"))).slice(0,20)) : {};
     const result = await pool.query(
-      `INSERT INTO products(name,slug,description,category_id,price_uzs,compare_at_price_uzs,product_mode,image_url,gallery,stock_quantity,is_active,is_published,weight_grams,sizes,colors,material,fit_notes,is_featured)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,true,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
+      `INSERT INTO products(name,slug,description,category_id,price_uzs,compare_at_price_uzs,product_mode,image_url,gallery,stock_quantity,is_active,is_published,weight_grams,sizes,colors,color_images,material,fit_notes,is_featured)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,true,$11,$12,$13,$14,$15::jsonb,$16,$17,$18) RETURNING *`,
       [
         name, slug, String(body.description ?? ""), categoryResult.rows[0].id, price,
         body.compareAtPrice != null && body.compareAtPrice !== "" ? Math.round(Number(body.compareAtPrice)) : null,
         mode, imageUrl, JSON.stringify(gallery.length ? gallery : [imageUrl]), Math.max(0, Math.round(Number(body.stockQuantity) || 0)),
         body.published !== false, Math.max(0, Math.round(Number(body.weightGrams) || 0)),
         JSON.stringify(Array.isArray(body.sizes) ? body.sizes : []),
-        JSON.stringify(Array.isArray(body.colors) ? body.colors : []),
+        JSON.stringify(Array.isArray(body.colors) ? body.colors : []), JSON.stringify(colorImages),
         String(body.material ?? ""), String(body.fitNotes ?? ""), body.featured === true
       ]
     );
