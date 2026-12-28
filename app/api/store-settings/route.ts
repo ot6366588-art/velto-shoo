@@ -13,7 +13,7 @@ export async function GET() {
     const payment = values.payment && typeof values.payment === "object" ? values.payment : {};
     return NextResponse.json({
       store: values.store || {},
-      delivery: values.delivery || {},
+      delivery: { ...(values.delivery || {}), autoRatePer100g: Number(values.delivery?.autoRatePer100g ?? 11000), airRatePer100g: Number(values.delivery?.airRatePer100g ?? 14000) },
       payment: {
         cardNumber: String(payment.cardNumber || ""),
         recipient: String(payment.recipient || ""),
