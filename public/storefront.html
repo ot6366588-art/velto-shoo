@@ -238,6 +238,7 @@ function setStockSlide(n){
 $('stockPrev').onclick=()=>setStockSlide(stockSlideIndex-1);
 $('stockNext').onclick=()=>setStockSlide(stockSlideIndex+1);
 stockDots.addEventListener('click',e=>{const i=[...stockDots.children].indexOf(e.target);if(i>=0)setStockSlide(i)});
+setStockSlide(0); // Show the first banner slide immediately on initial page load.
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setStockSlide(stockSlideIndex+1),7500);
 $('stockCatalogButton').onclick=()=>{filter('stock');$('grid').scrollIntoView({behavior:'smooth',block:'start'})};
 $('stockPhotoButton').onclick=openBannerPhoto;
