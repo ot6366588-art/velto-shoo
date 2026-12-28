@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS orders (
  notes text NOT NULL DEFAULT '',
  payment_method text NOT NULL DEFAULT 'cash_on_delivery',
  payment_status text NOT NULL DEFAULT 'pending',
+ payment_receipt_url text,
  promo_code text,
  discount_uzs integer NOT NULL DEFAULT 0 CHECK(discount_uzs>=0),
  created_at timestamptz NOT NULL DEFAULT now(),
