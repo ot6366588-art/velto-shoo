@@ -30,3 +30,21 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   return NextResponse.json({id:order.id,order_number:order.order_number,status:order.status,payment_status:order.payment_status,customer_id:order.customer_id});
  }catch(e){console.error(e);return NextResponse.json({error:"Could not update order"},{status:500});}
 }
+export async function DELETE(_request:NextRequest,{params}:{params:Promise<{id:string}>}) {
+ const denied=requireAdmin(_request);if(denied)return denied;
+ const client=await pool.connect();
+ try {
+  const {id}=await params;
+  await client.query("BEGIN");
+  const found=await client.query("SELECT id,order_number FROM orders WHERE id=$1 FOR UPDATE",[id]);
+  if(!found.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Order not found"},{status:404});}
+  await client.query("DELETE FROM order_items WHERE order_id=$1",[id]);
+  await client.query("DELETE FROM orders WHERE id=$1",[id]);
+  await client.query("COMMIT");
+  return NextResponse.json({ok:true,orderNumber:found.rows[0].order_number});
+ } catch(e) {
+  await client.query("ROLLBACK").catch(()=>{});
+  console.error("Order deletion failed",e);
+  return NextResponse.json({error:"Не удалось удалить заказ"},{status:500});
+ } finally {client.release();}
+}
