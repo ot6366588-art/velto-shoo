@@ -7,22 +7,26 @@ export const runtime="nodejs";
 export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:string}>}) {
  const denied=requireAdmin(request);if(denied)return denied;
  try {
-  const {id}=await params;const {status}=await request.json();
-  if(!statuses.includes(status))return NextResponse.json({error:"Invalid status"},{status:400});
+  const {id}=await params;const body=await request.json();
+  const status=body.status==null?null:String(body.status);
+  const paymentStatus=body.paymentStatus==null?null:String(body.paymentStatus);
+  if(status!==null&&!statuses.includes(status))return NextResponse.json({error:"Invalid status"},{status:400});
+  if(paymentStatus!==null&&!["pending_review","paid","rejected"].includes(paymentStatus))return NextResponse.json({error:"Invalid payment status"},{status:400});
+  if(status===null&&paymentStatus===null)return NextResponse.json({error:"No changes supplied"},{status:400});
   const r=await pool.query(
-   `UPDATE orders o SET status=$1,updated_at=NOW()
-    WHERE o.id=$2
-    RETURNING o.id,o.order_number,o.status,o.customer_id,o.customer_name,o.phone,
+   `UPDATE orders o SET status=COALESCE($1,o.status),payment_status=COALESCE($2,o.payment_status),updated_at=NOW()
+    WHERE o.id=$3
+    RETURNING o.id,o.order_number,o.status,o.payment_status,o.customer_id,o.customer_name,o.phone,
       (SELECT c.telegram_chat_id FROM customers c WHERE c.id=o.customer_id) AS telegram_chat_id`,
-   [status,id]
+   [status,paymentStatus,id]
   );
   if(!r.rowCount)return NextResponse.json({error:"Order not found"},{status:404});
   const order=r.rows[0],token=process.env.TELEGRAM_BOT_TOKEN;
-  if(token&&order.telegram_chat_id){
-   const message="📦 Обновление заказа VELTO.SHOP\n\nЗаказ №"+order.order_number+"\nНовый статус: "+(labels[status]||status)+"\n\nСпасибо, что выбираете VELTO.SHOP!";
+  if(status!==null&&token&&order.telegram_chat_id){
+   const message="📦 Обновление заказа VELTO.SHOP\\n\\nЗаказ №"+order.order_number+"\\nНовый статус: "+(labels[status]||status)+"\\n\\nСпасибо, что выбираете VELTO.SHOP!";
    try{await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:order.telegram_chat_id,text:message})});}
    catch(error){console.error("Customer Telegram notification failed",error);}
   }
-  return NextResponse.json({id:order.id,order_number:order.order_number,status:order.status,customer_id:order.customer_id});
+  return NextResponse.json({id:order.id,order_number:order.order_number,status:order.status,payment_status:order.payment_status,customer_id:order.customer_id});
  }catch(e){console.error(e);return NextResponse.json({error:"Could not update order"},{status:500});}
 }
