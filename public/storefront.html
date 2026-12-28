@@ -350,6 +350,26 @@ html{background:#080f0c}body{background:transparent!important}
 #vbg .m{position:absolute;right:-1vw;top:0;writing-mode:vertical-rl;white-space:nowrap;font:800 min(24vw,150px)/1 Unbounded,system-ui,sans-serif;color:transparent;-webkit-text-stroke:1px #8cf0c41c;animation:vbm 70s linear infinite}
 @keyframes vbm{to{transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){#vbg .m{animation:none}}
+/* Checkout mobile layout polish */
+.checkout-page{max-width:100%;overflow:hidden;padding:8px 0 30px}
+.checkout-card{padding:16px;border-radius:22px;min-width:0}
+.checkout-card h1,.checkout-card h2{font-size:20px;line-height:1.3;letter-spacing:-.35px;margin-bottom:12px}
+.checkout-card>.m{line-height:1.55;margin:0 0 12px}
+.checkout-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:14px;padding-top:14px}
+.checkout-total span{font-size:14px;color:#a0a2a9}
+.checkout-total strong{font:800 clamp(20px,5.6vw,25px)/1.2 Unbounded,sans-serif;white-space:nowrap;text-align:right;letter-spacing:-.6px}
+.checkout-delivery-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101b18;border:1px solid #244438;color:#8ce8bd;font-size:13px;line-height:1.45}
+.payment-line{padding:14px;gap:8px;min-width:0}
+.payment-line b{font-size:clamp(17px,4.7vw,20px);line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere}
+.payment-line button{min-height:44px;padding:9px 16px}
+.checkout-items>div{align-items:flex-start;line-height:1.45}
+.checkout-items>div span{overflow-wrap:anywhere}
+.receipt-picker{gap:10px;padding:15px;background:#101214}
+.receipt-picker span{font-size:16px}
+.receipt-picker input[type=file]{display:block;max-width:100%;font-size:13px;padding:8px;background:transparent;border:0}
+.receipt-picker small{line-height:1.45}
+.checkout-card .cart-checkout-btn{margin-top:8px;min-height:54px}
+@media(max-width:480px){.checkout-card{padding:15px;margin:10px 0}.checkout-card h1,.checkout-card h2{font-size:19px}.checkout-total strong{font-size:clamp(19px,5.2vw,23px)}.checkout-head{margin:10px 0 14px}}
 </style>`);
 const box=document.createElement('div');box.id='vbg';box.setAttribute('aria-hidden','true');
 box.innerHTML='<canvas></canvas><div class="m">'+'VELTO\u00a0·\u00a0'.repeat(4)+'</div>';
@@ -449,23 +469,3 @@ else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;dra
  }).catch(e=>console.error('VELTO catalog safety net:',e)).finally(()=>clearTimeout(timer));
 })();
 </script></body></html>
-/* Checkout mobile layout polish */
-.checkout-page{max-width:100%;overflow:hidden;padding:8px 0 30px}
-.checkout-card{padding:16px;border-radius:22px;min-width:0}
-.checkout-card h1,.checkout-card h2{font-size:20px;line-height:1.3;letter-spacing:-.35px;margin-bottom:12px}
-.checkout-card>.m{line-height:1.55;margin:0 0 12px}
-.checkout-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:14px;padding-top:14px}
-.checkout-total span{font-size:14px;color:#a0a2a9}
-.checkout-total strong{font:800 clamp(20px,5.6vw,25px)/1.2 Unbounded,sans-serif;white-space:nowrap;text-align:right;letter-spacing:-.6px}
-.checkout-delivery-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101b18;border:1px solid #244438;color:#8ce8bd;font-size:13px;line-height:1.45}
-.payment-line{padding:14px;gap:8px;min-width:0}
-.payment-line b{font-size:clamp(17px,4.7vw,20px);line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere}
-.payment-line button{min-height:44px;padding:9px 16px}
-.checkout-items>div{align-items:flex-start;line-height:1.45}
-.checkout-items>div span{overflow-wrap:anywhere}
-.receipt-picker{gap:10px;padding:15px;background:#101214}
-.receipt-picker span{font-size:16px}
-.receipt-picker input[type=file]{display:block;max-width:100%;font-size:13px;padding:8px;background:transparent;border:0}
-.receipt-picker small{line-height:1.45}
-.checkout-card .cart-checkout-btn{margin-top:8px;min-height:54px}
-@media(max-width:480px){.checkout-card{padding:15px;margin:10px 0}.checkout-card h1,.checkout-card h2{font-size:19px}.checkout-total strong{font-size:clamp(19px,5.2vw,23px)}.checkout-head{margin:10px 0 14px}}
