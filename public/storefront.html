@@ -112,21 +112,36 @@ function filter(k){kind=k;$('tabs').innerHTML=[['all','Все'],['stock','В н�
 const io=new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('see',x.isIntersecting)),{threshold:.08});
 function draw(){
  const grid=$('grid');if(!grid)return;
- const query=($('q')?.value||'').toLowerCase();
+ const query=String($('q')?.value||'').trim().toLowerCase();
  const sort=Number($('so')?.value||0);
- const visible=P.map((p,i)=>({p,i})).filter(({p,i})=>{
+ const visible=P.map((p,i)=>({p,i})).filter(({p})=>{
   const stock=p[3]==='stock'&&Number(p[9])>0;
-  const mode=kind==='all'||(kind==='stock'?stock:kind==='order'?p[3]==='order':kind==='fav'?fav.includes(i):false);
+  const mode=kind==='all'||(kind==='stock'?stock:kind==='order'?p[3]==='order':kind==='fav'?fav.includes(P.indexOf(p)):false);
   const category=!cat||(cat==='new'?!!p[6]:group(p)===cat||p[5]===cat);
   return mode&&String(p[0]||'').toLowerCase().includes(query)&&category;
  }).sort((a,b)=>sort*(Number(a.p[2]||0)-Number(b.p[2]||0)));
- grid.innerHTML=visible.map(({p,i})=>{
-  const shoe=p[1]==='👟',sock=p[1]==='🧦';
-  const photo=typeof p[1]==='string'&&p[1].trim().startsWith('<img')?p[1]:art(p[1]);
-  const sizes=p[7]||(shoe?[40,41,42,43]:sock?['Единый размер']:['S','M','L','XL']);
-  return '<article class="card see" data-id="'+i+'"><div class="pic">'+photo+'<small>'+(p[3]==='stock'?'В наличии':'Под заказ')+'</small></div><p>'+esc(p[0])+'</p><p class="m">'+(p[11]?('★ '+Number(p[10]||0).toFixed(1)+' · '+p[11]+' отзывов'):'Пока без отзывов')+'</p><p class="price">'+som(p[2])+'</p><div class="row">'+sizes.map(s=>'<button class="'+(size[i]===s?'on':'')+'" onclick="size['+i+']='+JSON.stringify(s)+';draw()">'+esc(s)+'</button>').join('')+'</div>'+(!(sizes||['M']).includes('M')||shoe||sock?'':'<button class="w" onclick="fit(this)">Узнать свой размер</button><div hidden><input type="number" placeholder="Рост, см" oninput="calc(this)"><input type="number" placeholder="Вес, кг" oninput="calc(this)"><p class="m"></p></div>')+'<div class="row"><button class="main" onclick="add('+i+')">В корзину</button><button aria-label="Избранное" onclick="like('+i+')">'+(fav.includes(i)?'♥':'♡')+'</button><button onclick="review('+i+')">Отзыв</button></div>'+(reviews[i]||[]).map(r=>'<p class="m">«'+esc(r)+'»</p>').join('')+'</article>';
- }).join('')||'<p class="m">Здесь пока пусто.</p>';
- grid.querySelectorAll('.card').forEach(c=>{try{tilt(c)}catch(e){}});
+ grid.replaceChildren();
+ if(!visible.length){const empty=document.createElement('p');empty.className='m';empty.textContent='Здесь пока пусто.';grid.append(empty);return}
+ visible.forEach(({p,i})=>{
+  const card=document.createElement('article');card.className='card see';card.dataset.id=String(i);
+  const pic=document.createElement('div');pic.className='pic';
+  if(Array.isArray(p[12])&&p[12].length){const img=document.createElement('img');img.loading='lazy';img.src=p[12][0];img.alt=String(p[0]||'Товар');pic.append(img)}
+  else if(typeof p[1]==='string'&&/^https?:|^\//.test(p[1])){const img=document.createElement('img');img.loading='lazy';img.src=p[1];img.alt=String(p[0]||'Товар');pic.append(img)}
+  else{const artNode=document.createElement('span');artNode.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';pic.append(artNode)}
+  const status=document.createElement('small');status.textContent=p[3]==='stock'?'В наличии':'Под заказ';pic.append(status);card.append(pic);
+  const name=document.createElement('p');name.textContent=String(p[0]||'Товар');card.append(name);
+  const rating=document.createElement('p');rating.className='m';rating.textContent=p[11]?'★ '+Number(p[10]||0).toFixed(1)+' · '+p[11]+' отзывов':'Пока без отзывов';card.append(rating);
+  const price=document.createElement('p');price.className='price';price.textContent=som(p[2]);card.append(price);
+  const sizes=document.createElement('div');sizes.className='row';const choices=Array.isArray(p[7])&&p[7].length?p[7]:(p[1]==='👟'?[40,41,42,43]:p[1]==='🧦'?['Единый размер']:['S','M','L','XL']);
+  choices.forEach(s=>{const btn=document.createElement('button');btn.textContent=String(s);if(size[i]===s)btn.classList.add('on');btn.onclick=()=>{size[i]=s;draw()};sizes.append(btn)});card.append(sizes);
+  const actions=document.createElement('div');actions.className='row';
+  const addBtn=document.createElement('button');addBtn.className='main';addBtn.textContent='В корзину';addBtn.onclick=()=>add(i);actions.append(addBtn);
+  const favBtn=document.createElement('button');favBtn.textContent=fav.includes(i)?'♥':'♡';favBtn.setAttribute('aria-label','Избранное');favBtn.onclick=()=>like(i);actions.append(favBtn);
+  const reviewBtn=document.createElement('button');reviewBtn.textContent='Отзыв';reviewBtn.onclick=()=>review(i);actions.append(reviewBtn);card.append(actions);
+  card.addEventListener('click',e=>{if(!e.target.closest('button'))openItem(i)});
+  grid.append(card);
+ });
+ grid.querySelectorAll('.card').forEach(el=>{try{tilt(el)}catch(e){}});
 }function drawFavorites(){if(!$('favoriteGrid'))return;const oldKind=kind,oldCat=cat,oldQuery=$('q').value;kind='fav';cat='';$('q').value='';draw();const markup=$('grid').innerHTML;$('favoriteGrid').innerHTML=fav.length?markup:'<p class="m">Здесь пока нет избранных товаров. Нажмите ♡ на карточке товара, чтобы добавить его.</p>';$('favoritesHint').textContent=fav.length?'Ваши сохранённые товары. Нажмите ♥, чтобы убрать товар из избранного.':'';$('favoriteGrid').querySelectorAll('.card').forEach((c,n)=>{c.classList.add('see');c.style.transitionDelay=n%2*90+'ms';tilt(c)});kind=oldKind;cat=oldCat;$('q').value=oldQuery;draw()}
 function renderWeights(){const el=$('weightList');if(!el)return;const rows=P.filter(p=>p[0]).map(p=>'<div class="weight-row"><span>'+esc(p[0])+'</span><b>'+(p[4]>0?Math.round(p[4])+' г':'Вес уточняется')+'</b></div>');el.innerHTML=rows.join('')||'<p class="m">Пока нет товаров в каталоге.</p>'}
 function profileSize(){const h=+$('profileHeight').value,w=+$('profileWeight').value,out=$('sizeResult');if(h<120||h>230||w<30||w>200){out.textContent='Введите корректные рост (120–230 см) и вес (30–200 кг).';return}const s=(w>85||h>188)?'XL':(w>73||h>180)?'L':(w>60||h>170)?'M':'S';out.innerHTML='Ваш примерный размер: <strong>'+s+'</strong>'}
@@ -181,37 +196,28 @@ let tok='',edit=null,rows=[];try{tok=sessionStorage.vt||''}catch{}
 async function api(path,o={}){const r=await fetch(SB+path,{...o,headers:{apikey:KEY,...(tok&&{Authorization:'Bearer '+tok}),'Content-Type':'application/json',...o.headers}}),d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||d?.msg||d?.error_description||'Ошибка '+r.status);return d}
 const send=(path,method,body)=>api(path,{method,body:JSON.stringify(body)});
 async function loadDb(){
- const grid=$('grid'),catsEl=$('cats');
- if(grid)grid.innerHTML='<p class="m">Загружаем товары…</p>';
+ const grid=$('grid');
+ if(grid)grid.textContent='Загружаем товары…';
+ let list;
  try{
   const response=await fetch('/api/products',{cache:'no-store'});
   if(!response.ok)throw Error('Каталог временно недоступен ('+response.status+')');
   const payload=await response.json();
-  const list=Array.isArray(payload)?payload:(Array.isArray(payload.products)?payload.products:Array.isArray(payload.data)?payload.data:[]);
-  P.splice(0,P.length,...list.map(r=>{
-   const image=typeof r.image_url==='string'&&r.image_url?r.image_url:(Array.isArray(r.gallery)?r.gallery[0]:'');
-   const mode=String(r.product_mode||r.mode||'').toUpperCase();
-   const available=mode==='IN_STOCK'||mode==='STOCK'||mode==='IN STOCK';
-   return [String(r.name||'Товар'),image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(r.name||'Товар')+'">':r.category==='Обувь'?'👟':r.category==='Аксессуары'?'🧦':'t',Number(r.price_uzs||r.price||0),available?'stock':'order',Number(r.weight_grams||r.weight||0),String(r.category||'Одежда'),!!r.is_featured,Array.isArray(r.sizes)?r.sizes.map(x=>String(x)):[],r.id,Number(r.stock_quantity||0),Number(r.rating||0),Number(r.review_count||0),Array.isArray(r.gallery)?r.gallery:[]];
-  }));
-  const at=id=>P.findIndex(p=>p[8]===id);
-  cart=cart.map(x=>({...x,i:at(x.id)})).filter(x=>x.i>=0);
-  fav=fav.map(x=>typeof x==='string'?at(x):x).filter(i=>i>=0);
-  save('vf',fav.map(i=>P[i]?.[8]).filter(Boolean));
-  cats();
-  draw();
-  drawFavorites();
-  badge();
-  try{renderVBannerProducts()}catch(err){console.error('V stock banner:',err)}
-  if(!P.length&&grid)grid.innerHTML='<p class="m">Пока нет опубликованных товаров.</p>';
- }catch(e){
-  console.error('VELTO catalog load:',e);
-  if(grid)grid.innerHTML='<p class="m">Не удалось загрузить каталог. Обновите страницу чуть позже.</p>';
-  if(catsEl)catsEl.innerHTML='';
-  alertBox(e.message||'Не удалось загрузить товары');
- }
-}
-async function orderDb(){if(!cart.length)return alertBox('Корзина пуста');const orderTotal=cart.reduce((a,l)=>a+P[l.i][2]*l.n,0);if(![$('nm'),$('ph'),$('ad')].every(x=>x.value.trim()))return alertBox('Заполните имя, телефон и адрес');const b=document.querySelector('#co .main');b.disabled=true;try{const deliveryMethod=allCartInStock()?'one_day':way;const payload={customerName:$('nm').value.trim(),phone:$('ph').value.trim(),address:$('ad').value.trim(),delivery:deliveryMethod,comment:$('cm').value,promo:$('pr').value,items:cart.map(x=>({productId:P[x.i][8],name:P[x.i][0],size:x.s,quantity:x.n,unitPrice:P[x.i][2],mode:P[x.i][3]==='stock'?'IN_STOCK':'PREORDER'}))};const o=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось оформить заказ');return d});orders.unshift({id:o.orderId,orderNumber:o.orderNumber,total:Number(o.totalUzs??orderTotal),way:deliveryMethod,got:false});save('vo',orders);cart=[];save('vc',cart);badge();go('profile');alertBox('Заказ №'+o.orderNumber+' принят. Спасибо за покупку!')}catch(e){alertBox(e.message||'Ошибка оформления заказа')}finally{b.disabled=false}}
+  list=Array.isArray(payload)?payload:(Array.isArray(payload.products)?payload.products:Array.isArray(payload.data)?payload.data:[]);
+ }catch(e){console.error('VELTO API:',e);if(grid)grid.textContent='Не удалось загрузить каталог. Обновите страницу чуть позже.';return}
+ P.splice(0,P.length,...list.map(r=>{
+  const image=typeof r.image_url==='string'&&r.image_url?r.image_url:(Array.isArray(r.gallery)?r.gallery[0]:'');
+  const mode=String(r.product_mode||r.mode||'').toUpperCase();
+  const available=mode==='IN_STOCK'||mode==='STOCK'||mode==='IN STOCK';
+  return [String(r.name||'Товар'),image|| (r.category==='Обувь'?'👟':r.category==='Аксессуары'?'🧦':'t'),Number(r.price_uzs||r.price||0),available?'stock':'order',Number(r.weight_grams||r.weight||0),String(r.category||'Одежда'),!!r.is_featured,Array.isArray(r.sizes)?r.sizes.map(x=>String(x)):[],r.id,Number(r.stock_quantity||0),Number(r.rating||0),Number(r.review_count||r.reviewCount||0),Array.isArray(r.gallery)?r.gallery:(image?[image]:[])];
+ }));
+ try{cats()}catch(e){console.error('VELTO categories:',e)}
+ try{draw()}catch(e){console.error('VELTO product cards:',e);if(grid)grid.textContent='Не удалось отобразить карточки. Проверьте консоль.'}
+ try{drawFavorites()}catch(e){console.error('VELTO favorites:',e)}
+ try{badge()}catch(e){console.error('VELTO cart badge:',e)}
+ try{renderVBannerProducts()}catch(e){console.error('VELTO stock banner:',e)}
+ if(!P.length&&grid)grid.textContent='Пока нет опубликованных товаров.';
+}async function orderDb(){if(!cart.length)return alertBox('Корзина пуста');const orderTotal=cart.reduce((a,l)=>a+P[l.i][2]*l.n,0);if(![$('nm'),$('ph'),$('ad')].every(x=>x.value.trim()))return alertBox('Заполните имя, телефон и адрес');const b=document.querySelector('#co .main');b.disabled=true;try{const deliveryMethod=allCartInStock()?'one_day':way;const payload={customerName:$('nm').value.trim(),phone:$('ph').value.trim(),address:$('ad').value.trim(),delivery:deliveryMethod,comment:$('cm').value,promo:$('pr').value,items:cart.map(x=>({productId:P[x.i][8],name:P[x.i][0],size:x.s,quantity:x.n,unitPrice:P[x.i][2],mode:P[x.i][3]==='stock'?'IN_STOCK':'PREORDER'}))};const o=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось оформить заказ');return d});orders.unshift({id:o.orderId,orderNumber:o.orderNumber,total:Number(o.totalUzs??orderTotal),way:deliveryMethod,got:false});save('vo',orders);cart=[];save('vc',cart);badge();go('profile');alertBox('Заказ №'+o.orderNumber+' принят. Спасибо за покупку!')}catch(e){alertBox(e.message||'Ошибка оформления заказа')}finally{b.disabled=false}}
 async function mineDb(){const ids=orders.map(o=>o.id).filter(Boolean),l=ids.length?await send('/rest/v1/rpc/order_status','POST',{p_ids:ids}).catch(()=>[]):[];$('orders').innerHTML=l.map(o=>`<div class="box">Заказ №${o.number}, ${som(o.total)}<br><span class="m">${esc(o.status)}</span></div>`).join('')||'<p class="m">Заказов пока нет.</p>'}
 async function login(){try{tok=(await send('/auth/v1/token?grant_type=password','POST',{email:$('em').value,password:$('pw').value})).access_token;try{sessionStorage.vt=tok}catch{}adm('o')}catch(e){alertBox(e.message)}}
 function out(){try{sessionStorage.removeItem('vt')}catch{}location.hash='';location.reload()}
