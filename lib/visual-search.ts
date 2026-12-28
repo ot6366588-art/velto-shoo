@@ -104,13 +104,13 @@ export async function indexMissingProducts(limit = 5): Promise<{ processed: numb
   const products = await pool.query(
     `SELECT p.id FROM products p
      WHERE p.is_active=true AND p.is_published=true
-       AND EXISTS (
-         SELECT 1 FROM unnest(ARRAY(SELECT jsonb_array_elements_text(COALESCE(p.gallery,'[]'::jsonb))) || ARRAY[p.image_url]) u(url)
-         WHERE u.url LIKE '/api/images/%'
-       )
+       AND (p.image_url LIKE '/api/images/%' OR EXISTS (
+         SELECT 1 FROM jsonb_array_elements_text(COALESCE(p.gallery,'[]'::jsonb)) AS g(url)
+         WHERE g.url LIKE '/api/images/%'
+       ))
        AND NOT EXISTS (
          SELECT 1 FROM product_image_embeddings e
-         WHERE e.product_id=p.id AND e.model=$1
+         WHERE e.product_id=p.id::text AND e.model=$1
        )
      ORDER BY p.created_at DESC LIMIT $2`,
     [MODEL, Math.max(1, Math.min(20, limit))],
