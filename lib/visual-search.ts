@@ -54,7 +54,6 @@ export async function embedImage(bytes: Uint8Array): Promise<number[]> {
   if (!mime) throw new SearchError(415, "Поддерживаются JPEG, PNG и WebP.");
   const result = await ai().run(MODEL, {
     messages: [[{ role: "user", content: [{ type: "image_url", image_url: { url: dataUri(bytes, mime) } }] }]],
-    dimensions: DIMS,
   });
   const vector = result.data?.[0]?.embedding;
   if (!vector || vector.length !== DIMS || vector.some(v => !Number.isFinite(v))) {
