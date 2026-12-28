@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   let customerName = "";
   let phone = "";
   let address = "";
-  let delivery = "one_day";
+  let delivery = "air";
   let items: Item[] = [];
   try {
     const body = await request.json();
