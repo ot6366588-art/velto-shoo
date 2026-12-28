@@ -89,7 +89,7 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 <section id="weights" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Вес товаров</h1><p class="m">Примерный вес каждого товара указан в граммах.</p><div id="weightList" class="weight-list"><p class="m">Загружаем товары…</p></div></section>
 <section id="sizeguide" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Узнать свой размер</h1><div class="size-card"><p class="m">Укажите рост и вес — подскажем ориентировочный размер одежды.</p><label>Рост, см</label><input id="profileHeight" type="number" min="120" max="230" placeholder="Например, 180"><label>Вес, кг</label><input id="profileWeight" type="number" min="30" max="200" placeholder="Например, 75"><button class="main w" onclick="profileSize()">Подобрать размер</button><div id="sizeResult" class="size-result"></div><p class="m">Рекомендация ориентировочная. Для точного выбора сверяйтесь с размерной сеткой конкретного товара.</p></div></section>
 </main>
-<nav id="nav"><button data-p="catalog" onclick="go(\'catalog\')">Каталог</button><button data-p="favorites" onclick="go(\'favorites\')">Избранное</button><button data-p="cart" onclick="go(\'cart\')">Корзина</button><button data-p="profile" onclick="go(\'profile\')">Профиль</button></nav>
+<nav id="nav"><button data-p="catalog">Каталог</button><button data-p="favorites">Избранное</button><button data-p="cart">Корзина</button><button data-p="profile">Профиль</button></nav>
 <script>
 const SB='',KEY=''; // Supabase: Project URL и publishable key
 let cat='';const TG='';
@@ -315,10 +315,10 @@ else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;dra
 <script id="velto-catalog-safety-net">
 (()=>{ 
  const nav=document.getElementById('nav');
- if(nav&&!nav.children.length)nav.innerHTML='<button onclick="window.go&&go(\'catalog\')">Каталог</button><button onclick="window.go&&go(\'favorites\')">Избранное</button><button onclick="window.go&&go(\'cart\')">Корзина</button><button onclick="window.go&&go(\'profile\')">Профиль</button>';
+ if(nav){nav.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{if(typeof window.go==='function')window.go(b.dataset.p)}));}
  const grid=document.getElementById('grid'),deck=document.getElementById('vDeck');
  if(!grid)return;
- const stillLoading=()=>/Загружаем товары/.test(grid.textContent||'')||/Загружаем товары в наличии/.test(deck?.textContent||'');
+ const stillLoading=()=>!grid.querySelector('.card')&&!/Пока нет опубликованных товаров/.test(grid.textContent||'');
  if(!stillLoading())return;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
  fetch('/api/products',{cache:'no-store',signal:controller.signal}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(rows=>{
