@@ -52,7 +52,8 @@ export async function POST(request: NextRequest) {
       let name = item.name.slice(0,180);
       let price = Math.round(item.unitPrice);
       let weightGrams = 0;
-      let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;\n      let productData: any = null;
+      let verifiedMode: "PREORDER" | "IN_STOCK" = item.mode;
+      let productData: any = null;
       if (typeof item.productId === "string" && uuidPattern.test(item.productId)) {
         const product = await client.query("SELECT id, name, price_uzs, weight_grams, product_mode, stock_quantity, image_url, color_images FROM products WHERE id=$1 AND is_active=true", [item.productId]);
         if (!product.rowCount) throw new Error("PRODUCT_UNAVAILABLE");
@@ -64,7 +65,11 @@ export async function POST(request: NextRequest) {
       }
       const lineTotal = price * item.quantity;
       subtotal += lineTotal;
-      const selectedColor = String(item.color ?? "").slice(0,40);\n      const colorImages = productId ? (product?.rows?.[0]?.color_images || {}) : {};\n      const imagePath = selectedColor && colorImages[selectedColor] ? colorImages[selectedColor] : (productId ? product?.rows?.[0]?.image_url : null);\n      const imageUrl = typeof imagePath === "string" ? (imagePath.startsWith("/") ? new URL(imagePath, request.url).toString() : imagePath) : null;\n      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: selectedColor, imageUrl, mode: verifiedMode, weightGrams, lineTotal });
+      const selectedColor = String(item.color ?? "").slice(0,40);
+      const colorImages = productId ? (product?.rows?.[0]?.color_images || {}) : {};
+      const imagePath = selectedColor && colorImages[selectedColor] ? colorImages[selectedColor] : (productId ? product?.rows?.[0]?.image_url : null);
+      const imageUrl = typeof imagePath === "string" ? (imagePath.startsWith("/") ? new URL(imagePath, request.url).toString() : imagePath) : null;
+      verifiedItems.push({ productId, name, price, quantity: item.quantity, size: item.size.slice(0,24), color: selectedColor, imageUrl, mode: verifiedMode, weightGrams, lineTotal });
     }
     let discount = 0;
     if (promoCode) {
