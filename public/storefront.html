@@ -167,10 +167,12 @@ async function loadProducts(){
     if(!response.ok)throw new Error('Не удалось загрузить каталог');
     const items=await response.json();
     PRODUCTS=Array.isArray(items)?items.filter(p=>p.mode==='IN_STOCK'&&Number(p.stock_quantity)>0):[];
-    $('deck').innerHTML=PRODUCTS.slice(0,4).map(stackCard).join('');
-    cards=[...$('deck').children];
-    if(!PRODUCTS.length){$('deck').innerHTML='<p class="note">Скоро здесь появятся новые товары.</p>';cards=[];}
-    else deal();
+    // Hero banner stays visually empty: product cards belong only to the real catalog.
+    $('deck').replaceChildren();
+    cards=[];
+    clearInterval(loop);
+    timers.forEach(clearTimeout);
+    timers=[];
     grid.innerHTML=PRODUCTS.map(card).join('')||'<p class="note">Пока нет товаров в наличии. Новые опубликованные товары появятся здесь автоматически.</p>';
     if(!productsBound){grid.addEventListener('click',onCatalogClick);productsBound=true;}
   }catch(error){grid.innerHTML='<p class="note">Не удалось обновить каталог. Обновите страницу чуть позже.</p>';console.error('VELTO catalog error',error)}
@@ -189,6 +191,7 @@ function flip(){if(banner.classList.contains('paused')||!cards.length)return;
  c.classList.remove('top');c.style.zIndex=30;c.style.transform='translate(62%,-6%) rotate(9deg)';c.style.opacity=0;
  later(()=>{c.style.transition='none';place(c,cards.length-1);void c.offsetWidth;c.style.transition=''},600)}
 function deal(){
+ if(!cards.length)return;
  cards.forEach(c=>{c.style.transition='none';c.style.opacity=0;c.style.transform='translate(75%,60%) rotate(16deg)';c.classList.remove('top')});
  void banner.offsetWidth;
  cards.forEach((c,k)=>{c.style.transition='';later(()=>place(c,k),calm?0:220+(cards.length-1-k)*190)});
