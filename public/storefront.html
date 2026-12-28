@@ -349,7 +349,33 @@ function renderWeights(){const el=$('weightList');if(!el)return;el.innerHTML=WEI
 function formatWeightRange(g){return g>=1000?(g/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':g.toLocaleString('ru-RU')+' г'}
 function renderWeightSelection(){const summary=$('weightSummary');if(!summary)return;const chosen=WEIGHT_GUIDE.map((item,i)=>({item,index:i,qty:Number(weightSelection[i])||0})).filter(x=>x.qty>0);document.querySelectorAll('#weightList .weight-tile').forEach((tile,i)=>{const count=Number(weightSelection[i])||0;tile.classList.toggle('selected',count>0);tile.setAttribute('aria-pressed',count?'true':'false');let badge=tile.querySelector('.weight-tile-count');if(count&&!badge){badge=document.createElement('span');badge.className='weight-tile-count';tile.appendChild(badge)}if(badge){if(count)badge.textContent=count;else badge.remove()}let minus=tile.querySelector('.weight-tile-minus');if(count&&!minus){minus=document.createElement('button');minus.type='button';minus.className='weight-tile-minus';minus.textContent='−';minus.setAttribute('aria-label','Уменьшить количество '+WEIGHT_GUIDE[i][0]);minus.onclick=e=>{e.stopPropagation();changeWeightQuantity(i,-1)};tile.prepend(minus)}if(minus&&!count)minus.remove()});if(!chosen.length){summary.innerHTML='<div class="weight-summary-empty"><span class="weight-summary-cube">◇</span><span>Нажмите на вещи выше — здесь появится вес посылки и цена карго</span></div>';return}let min=0,max=0,count=0;chosen.forEach(({item,qty})=>{min+=item[1]*qty;max+=item[2]*qty;count+=qty});const minBill=billableWeight(min),maxBill=billableWeight(max),autoMin=cargoCost(min,'auto'),autoMax=cargoCost(max,'auto'),airMin=cargoCost(min,'air'),airMax=cargoCost(max,'air');summary.innerHTML='<div class="weight-summary-head"><span>ВАША ПОСЫЛКА · <b>'+count+' '+(count===1?'ВЕЩЬ':count<5?'ВЕЩИ':'ВЕЩЕЙ')+'</b></span><button type="button" class="weight-clear" onclick="clearWeightSelection()">Очистить</button></div><div class="weight-summary-total">'+formatWeightRange(min)+' – '+formatWeightRange(max)+'</div><div class="weight-summary-line"><span>♧ Авто · 12–15 дней</span><b>'+som(autoMin)+' – '+som(autoMax)+'</b></div><div class="weight-summary-line"><span>✈ Авиа · 3–7 дней</span><b>'+som(airMin)+' – '+som(airMax)+'</b></div><p class="weight-summary-note">Примерный расчёт: к оплате округляется вверх до 100 г. Итоговый вес определяет склад.</p>'; }
 async function loadProfileWeightRates(){try{const r=await fetch('/api/store-settings',{cache:'no-store'}),d=await r.json();if(r.ok&&d.delivery){RATE={auto:Number(d.delivery.autoRatePer100g??11000),air:Number(d.delivery.airRatePer100g??14000)};const note=document.querySelector('.weight-rounding');if(note)note.textContent='Расчёт примерный. Минимальный и максимальный вес округляются вверх до ближайших 100 г. Авто: '+som(RATE.auto)+' / 100 г. Авиа: '+som(RATE.air)+' / 100 г.';renderWeightSelection()}}catch(e){console.warn('Weight calculator rates:',e)}}
-function profileSize(){const h=+$('profileHeight').value,w=+$('profileWeight').value,out=$('sizeResult');if(h<120||h>230||w<30||w>200){out.textContent='Введите корректные рост (120–230 см) и вес (30–200 кг).';return}const s=(w>85||h>188)?'XL':(w>73||h>180)?'L':(w>60||h>170)?'M':'S';out.innerHTML='Ваш примерный размер: <strong>'+s+'</strong>'}
+function profileSize(){
+ const h=Number($('profileHeight').value),w=Number($('profileWeight').value),out=$('sizeResult');
+ if(!Number.isFinite(h)||!Number.isFinite(w)||h<120||h>230||w<30||w>200){out.textContent='Введите корректные значения: рост 120–230 см и вес 30–200 кг.';return}
+ const guide=[
+  {size:'S',h1:155,h2:160,w1:37.5,w2:47.5},
+  {size:'M',h1:160,h2:165,w1:47.5,w2:57.5},
+  {size:'L',h1:165,h2:170,w1:57.5,w2:65},
+  {size:'XL',h1:170,h2:176,w1:65,w2:75},
+  {size:'2XL',h1:176,h2:181,w1:75,w2:77.5},
+  {size:'3XL',h1:181,h2:187,w1:77.5,w2:87.5}
+ ];
+ const inRange=(v,a,b)=>v>=a&&v<=b;
+ const byWeight=guide.find(x=>inRange(w,x.w1,x.w2));
+ const byHeight=guide.find(x=>inRange(h,x.h1,x.h2));
+ let chosen=byWeight||byHeight;
+ if(!chosen){
+  const score=x=>Math.abs(w-(x.w1+x.w2)/2)/(x.w2-x.w1)*2+Math.abs(h-(x.h1+x.h2)/2)/(x.h2-x.h1);
+  chosen=guide.reduce((best,x)=>score(x)<score(best)?x:best,guide[0]);
+ }
+ const heightFits=inRange(h,chosen.h1,chosen.h2),weightFits=inRange(w,chosen.w1,chosen.w2);
+ let note='Размер подобран по твоей таблице.';
+ if(byWeight&&!heightFits)note='По весу подходит этот размер. Рост немного выходит за диапазон таблицы — учитывай посадку одежды.';
+ else if(!byWeight&&byHeight&&!weightFits)note='По росту подходит этот размер, но вес выходит за диапазон. При выборе между размерами ориентируйся прежде всего на вес.';
+ else if(!byWeight&&!byHeight)note='Твои параметры находятся за пределами таблицы. Это ближайший ориентир; лучше уточнить размер у продавца.';
+ else if(byWeight&&byHeight&&byWeight.size!==byHeight.size)note='Рост и вес указывают на разные размеры. Рекомендация выбрана по весу, как указано в таблице.';
+ out.innerHTML='Твой размер: <strong>'+chosen.size+'</strong><p class="m">'+note+'</p><p class="m">Диапазон: рост '+chosen.h1+'–'+chosen.h2+' см · вес '+chosen.w1+'–'+chosen.w2+' кг.</p>';
+}
 function fit(b){b.nextElementSibling.hidden^=1}
 function calc(el){const[h,w,o]=el.parentNode.children,H=+h.value,K=+w.value;o.textContent=H>120&&K>30?'Ваш примерный размер: '+(K>85||H>188?'XL':K>73||H>180?'L':K>60||H>170?'M':'S'):''}
 function cartKey(l){return String(l.i)+'|'+String(l.s)}function selectedLines(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);return cart.filter(l=>selectedCart.includes(cartKey(l)))}function saveCartSelection(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);selectedCart=selectedCart.filter(k=>cart.some(l=>cartKey(l)===k));save('vcs',selectedCart)}function add(i){const s=P[i][7]?.length==1?P[i][7][0]:P[i][1]=='🧦'?'Единый размер':size[i];if(!s)return alertBox('Сначала выберите размер');const l=cart.find(x=>x.i==i&&x.s==s);if(P[i][3]==='stock'&&P[i][9]>0&&(l?.n||0)+1>P[i][9])return alertBox('На складе осталось '+P[i][9]+' шт.');l?l.n++:cart.push({i,s,n:1,id:P[i][8]});if(!Array.isArray(selectedCart))selectedCart=cart.filter(v=>v!==l).map(cartKey);if(!selectedCart.includes(String(i)+'|'+String(s)))selectedCart.push(String(i)+'|'+String(s));save('vc',cart);save('vcs',selectedCart);alertBox('Добавлено в корзину');fly();badge()}
