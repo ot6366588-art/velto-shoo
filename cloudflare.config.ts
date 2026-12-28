@@ -14,6 +14,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       HYPERDRIVE: bindings.hyperdrive({ id: "8b11f06ecb5443adaf1299a4e8038d4f" }),
       VELTO_IMAGES: bindings.r2({ name: "velto-product-images" }),
+      AI: bindings.ai({}),
     },
   }),
 });
