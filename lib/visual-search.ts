@@ -136,11 +136,18 @@ export async function indexMissingProducts(limit = 5): Promise<{ processed: numb
 export async function findSimilar(photo: Uint8Array) {
   const vector = await embedImage(photo);
   const keys = await pool.query(
-    `SELECT e.product_id, MAX(1 - (e.embedding <=> $1::vector)) AS score
-     FROM product_image_embeddings e
-     JOIN products p ON p.id::text=e.product_id
-     WHERE e.model=$2 AND p.is_active=true AND p.is_published=true
-     GROUP BY e.product_id
+    `WITH nearest_images AS (
+       SELECT product_id, 1 - (embedding <=> $1::vector) AS score
+       FROM product_image_embeddings
+       WHERE model=$2
+       ORDER BY embedding <=> $1::vector
+       LIMIT 120
+     )
+     SELECT n.product_id, MAX(n.score) AS score
+     FROM nearest_images n
+     JOIN products p ON p.id::text=n.product_id
+     WHERE p.is_active=true AND p.is_published=true
+     GROUP BY n.product_id
      ORDER BY score DESC
      LIMIT $3`,
     [JSON.stringify(vector), MODEL, MAX_RESULTS],
