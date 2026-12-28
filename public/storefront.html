@@ -106,7 +106,15 @@ function setVSlide(n){const slides=[...document.querySelectorAll('.v-slide')],do
 $('vDots').innerHTML=[0,1,2].map(i=>'<button aria-label="Слайд '+(i+1)+'" onclick="setVSlide('+i+')"></button>').join('');
 $('vPrev').onclick=()=>setVSlide(vSlideIndex-1);$('vNext').onclick=()=>setVSlide(vSlideIndex+1);
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setVSlide(vSlideIndex+1),6500);
-let vDeckTimer=null;function positionVDeck(){const deck=$('vDeck');if(!deck)return;[...deck.children].forEach((card,i)=>{card.style.setProperty('--stack',i);card.style.opacity=i<4?'1':'0';card.style.zIndex=String(8-i)})}function renderVBannerProducts(){const deck=$('vDeck');if(!deck)return;const available=P.filter(p=>p[3]==='stock'&&Number(p[9])>0);if(vDeckTimer)clearInterval(vDeckTimer);deck.innerHTML=available.length?available.map((p,i)=>{const image=Array.isArray(p[12])&&p[12].length?p[12][0]:(typeof p[1]==='string'&&/^https?:|^\\//.test(p[1])?p[1]:'');const visual=image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(p[0])+'">':(p[1]==='👟'?'👟':'👕');return '<article class="v-stock-card" style="--stack:'+i+'"><div class="v-stock-pic">'+visual+'<span>Карго 0 сум</span></div><b>'+esc(p[0])+'</b><strong>'+som(p[2])+'</strong><small>В наличии · '+p[9]+' шт.</small></article>'}).join(''):'<div class="v-empty">Пока нет товаров в наличии. Каждый новый опубликованный товар появится здесь автоматически.</div>';positionVDeck();if(available.length>1)vDeckTimer=setInterval(()=>{const first=deck.firstElementChild;if(!first||!first.classList.contains('v-stock-card'))return;deck.appendChild(first);positionVDeck()},2600)}
+// The hero banner intentionally contains no product cards or placeholder content.
+let vDeckTimer=null;
+function positionVDeck(){}
+function renderVBannerProducts(){
+ const deck=$('vDeck');
+ if(!deck)return;
+ if(vDeckTimer){clearInterval(vDeckTimer);vDeckTimer=null;}
+ deck.replaceChildren();
+}
 function openBannerPhoto(){$('bannerPhotoInput').click()}
 $('bannerPhotoInput').addEventListener('change',async()=>{const file=$('bannerPhotoInput').files?.[0];if(!file)return;if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Поиск товара VELTO',text:'Помогите найти такой товар'});return}catch(e){if(e.name==='AbortError')return}}alertBox('Ваш браузер не поддерживает отправку фотографии. Попробуйте открыть сайт на телефоне и использовать «Поделиться».')});
 function filter(k){kind=k;$('tabs').innerHTML=[['all','Все'],['stock','В наличии'],['order','Под заказ']].map(a=>`<button class="${a[0]==k?'on':''}" onclick="filter('${a[0]}')">${a[1]}</button>`).join('');draw()}
