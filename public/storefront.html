@@ -263,7 +263,7 @@ setStockSlide(0); // Show the first banner slide immediately on initial page loa
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setStockSlide(stockSlideIndex+1),7500);
 $('stockCatalogButton').onclick=()=>{filter('stock');$('grid').scrollIntoView({behavior:'smooth',block:'start'})};
 $('stockPhotoButton').onclick=openBannerPhoto;
-$('stockWeightButton').onclick=()=>go('cargo');
+$('stockWeightButton').onclick=()=>go('weights');
 const stockPositions=['rotate(-5deg)','translate(5%,-3%) rotate(3deg)','translate(2%,-5%) rotate(-9deg)','translate(9%,-4%) rotate(8deg)'];
 function placeStockCard(card,index){card.style.transform=stockPositions[Math.min(index,3)];card.style.opacity=index<4?'1':'0';card.style.zIndex=String(20-index)}
 function animateStockDeck(){
