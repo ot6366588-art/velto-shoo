@@ -441,7 +441,7 @@ function toggleCartItem(k,checked){const key=cartKey(cart[k]);if(!Array.isArray(
 function toggleAllCart(checked){selectedCart=checked?cart.map(cartKey):[];save('vcs',selectedCart);lines()}
 function removeCartItem(k){const key=cartKey(cart[k]);cart.splice(k,1);selectedCart=(selectedCart||[]).filter(x=>x!==key);save('vc',cart);save('vcs',selectedCart);lines()}
 function qty(k,d){const p=P[cart[k].i];if(d>0&&p[3]==='stock'&&p[9]>0&&cart[k].n+1>p[9])return alertBox('На складе осталось '+p[9]+' шт.');cart[k].n+=d;if(cart[k].n<1){const key=cartKey(cart[k]);cart.splice(k,1);if(Array.isArray(selectedCart))selectedCart=selectedCart.filter(x=>x!==key)}save('vc',cart);saveCartSelection();lines()}
-function sum(){const list=selectedLines(),subtotal=list.reduce((a,l)=>a+P[l.i][2]*l.n,0),fast=allCartInStock(list),delivery=fast?'Доставка 1 день · Карго бесплатно':('Доставка '+(way==='air'?'авиа 3–7 дней':'авто 12–15 дней')+' · стоимость карго администратор рассчитает после оформления и вы оплатите её отдельно в разделе «Мои заказы»');if($('tot'))$('tot').textContent=som(subtotal);if($('checkoutDeliveryNote'))$('checkoutDeliveryNote').textContent=delivery;return subtotal}
+function sum(){const list=selectedLines(),subtotal=list.reduce((a,l)=>a+P[l.i][2]*l.n,0),fast=allCartInStock(list),delivery=fast?'Доставка 1 день · Карго 0 сум':'Цена за карго выясняется через пару дней после заказа';if($('tot'))$('tot').textContent=som(subtotal);if($('checkoutDeliveryNote'))$('checkoutDeliveryNote').textContent=delivery;return subtotal}
 function updateCheckoutSummary(){
  updateDeliveryChoice();sum();
  const el=$('checkoutItems');if(!el)return;
