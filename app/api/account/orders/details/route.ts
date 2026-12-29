@@ -18,8 +18,9 @@ export async function GET(request: NextRequest) {
     );
     const ids = result.rows.map((order: { id: string }) => order.id);
     const itemResult = ids.length ? await pool.query(
-      `SELECT order_id, product_name, size_label, color_label, quantity, line_total_uzs
-       FROM order_items WHERE order_id = ANY($1::uuid[]) ORDER BY id`,
+      `SELECT i.order_id, i.product_id, i.product_name, i.size_label, i.color_label, i.quantity, i.line_total_uzs,
+              EXISTS(SELECT 1 FROM product_reviews r WHERE r.order_id=i.order_id AND r.product_id=i.product_id) AS has_review
+       FROM order_items i WHERE i.order_id = ANY($1::uuid[]) ORDER BY i.id`,
       [ids]
     ) : { rows: [] as Array<{ order_id: string; product_name: string; size_label: string; color_label: string; quantity: number; line_total_uzs: number }> };
     const itemsByOrder = new Map<string, typeof itemResult.rows>();
