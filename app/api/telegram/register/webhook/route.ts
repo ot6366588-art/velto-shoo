@@ -58,6 +58,53 @@ export async function POST(request: NextRequest) {
       }
 
       const parts = String(callback.data || "").split(":");
+      const cargoAction = parts[0], cargoOrderId = parts[1];
+      if (["cargo_approve", "cargo_reject"].includes(cargoAction)) {
+        if (!/^[0-9a-f-]{36}$/i.test(cargoOrderId || "")) {
+          await answerCallback("Некорректный номер заказа.");
+          return NextResponse.json({ ok: true });
+        }
+        const cargoPaid = cargoAction === "cargo_approve";
+        const cargoStatus = cargoPaid ? "paid" : "rejected";
+        const cargoResult = await pool.query(
+          "UPDATE orders SET cargo_payment_status=$1,updated_at=NOW() WHERE id=$2 AND cargo_fee_uzs>0 AND cargo_payment_status='pending_review' RETURNING order_number,customer_id,cargo_fee_uzs",
+          [cargoStatus, cargoOrderId]
+        );
+        if (!cargoResult.rowCount) {
+          const existingCargo = await pool.query(
+            "SELECT order_number,cargo_payment_status FROM orders WHERE id=$1",
+            [cargoOrderId]
+          );
+          await answerCallback(existingCargo.rowCount
+            ? "Чек за карго уже обработан или заказ не ожидает проверки."
+            : "Заказ не найден.");
+          return NextResponse.json({ ok: true });
+        }
+        const cargoOrder = cargoResult.rows[0];
+        await answerCallback(cargoPaid
+          ? "Оплата карго подтверждена."
+          : "Оплата карго отклонена.");
+        if (callback.message?.message_id) {
+          const edit = await fetch("https://api.telegram.org/bot" + token + "/editMessageReplyMarkup", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: chatId, message_id: callback.message.message_id, reply_markup: { inline_keyboard: [] } })
+          });
+          if (!edit.ok) console.error("Telegram remove cargo buttons failed", await edit.text());
+        }
+        await send(adminChat!, cargoPaid
+          ? "✅ Оплата карго по заказу №" + cargoOrder.order_number + " подтверждена."
+          : "❌ Оплата карго по заказу №" + cargoOrder.order_number + " отклонена.");
+        const cargoCustomer = await pool.query(
+          "SELECT telegram_chat_id FROM customers WHERE id=$1 AND telegram_chat_id IS NOT NULL",
+          [cargoOrder.customer_id]
+        );
+        if (cargoCustomer.rows[0]?.telegram_chat_id) {
+          await send(cargoCustomer.rows[0].telegram_chat_id, cargoPaid
+            ? "✅ Оплата карго по заказу №" + cargoOrder.order_number + " подтверждена. Спасибо!"
+            : "❌ Чек за карго по заказу №" + cargoOrder.order_number + " отклонён. Пожалуйста, свяжитесь с администратором VELTO.SHOP.");
+        }
+        return NextResponse.json({ ok: true });
+      }
       const action = parts[0], orderId = parts[1];
       if (!["confirm", "reject", "payment_approve", "payment_reject"].includes(action) || !/^[0-9a-f-]{36}$/i.test(orderId || "")) {
         await answerCallback("Неизвестное действие.");
