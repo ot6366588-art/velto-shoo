@@ -507,3 +507,27 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(37,91,126,.24),transpar
 .va-bottom{display:none!important}
 @media(max-width:850px){.va-sidebar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(58px,auto)!important}.va-main{padding-top:18px!important;padding-bottom:40px!important}}
 @media(max-width:520px){.va-sidebar{padding:10px 8px!important;gap:6px!important}.va-sidebar>button{font-size:9px!important;min-height:56px!important}.va-sidebar>button svg{width:16px;height:16px}}
+
+/* Compact order cards and full-width order detail */
+.va-order-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.va-order-card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:13px;text-align:left;color:#e9edf3;background:linear-gradient(145deg,#151e2b,#0d141f);border:1px solid #293647;border-radius:15px;cursor:pointer}
+.va-order-card:active{transform:scale(.985)}
+.va-order-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.va-order-card-head small{font-size:8px;letter-spacing:1px;color:#929eae}
+.va-order-card-head .va-status{font-size:8px;padding:4px 6px}
+.va-order-card-name{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.va-order-card-date{font-size:9px;color:#98a2b0;overflow-wrap:anywhere}
+.va-order-card-items{display:grid;gap:6px}
+.va-order-card-items>span{display:flex;align-items:center;gap:7px;min-width:0;font-size:9px;color:#c5ccd6;overflow:hidden}
+.va-order-card-items img,.va-order-thumb-empty{width:34px;height:42px;flex:0 0 34px;object-fit:cover;border-radius:6px;background:#222b38}
+.va-order-card-foot{display:flex;flex-direction:column;gap:3px;margin-top:auto;padding-top:9px;border-top:1px solid #293647}
+.va-order-card-foot b{font-size:12px}
+.va-order-card-foot span{font-size:9px;color:#8edcff}
+.va-order-detail{max-width:900px;margin:0 auto}
+.va-back-orders{margin-bottom:12px}
+.va-order-full{padding:20px}
+.va-payment-breakdown{margin:16px 0;padding:16px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--va-border,#30343b)}
+.va-payment-breakdown> b{display:block;margin-bottom:12px}
+.va-payment-breakdown>div{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
+.va-payment-breakdown .total{margin-top:12px;padding-top:12px;border-top:1px solid var(--va-border,#30343b);font-size:17px}
+@media(max-width:520px){.va-order-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.va-order-card{padding:10px;border-radius:12px}.va-order-card-name{font-size:12px}.va-order-card-foot b{font-size:10px}.va-order-full{padding:14px}.va-order-full .va-order-top{flex-direction:column;gap:7px}}
