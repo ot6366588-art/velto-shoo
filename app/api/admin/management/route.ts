@@ -66,6 +66,21 @@ export async function POST(request: NextRequest) {
         throw error;
       } finally { client.release(); }
     }
+    if (body.resource === "customerCoins") {
+      const customerId = String(body.customerId || "");
+      const amount = Number(body.amount);
+      if (!customerId || !Number.isSafeInteger(amount) || amount <= 0 || amount > 100000000) {
+        return NextResponse.json({error:"Введите положительное целое количество VLT для пополнения"},{status:400});
+      }
+      const customer = await pool.query("SELECT id FROM customers WHERE id=$1",[customerId]);
+      if (!customer.rowCount) return NextResponse.json({error:"Клиент не найден"},{status:404});
+      const result = await pool.query(
+        "INSERT INTO customer_vlt_ledger(customer_id,amount,reason) VALUES($1,$2,$3) RETURNING amount,reason,created_at",
+        [customerId,amount,"Подарок от VELTO"]
+      );
+      const balance = await pool.query("SELECT COALESCE(SUM(amount),0)::int AS balance FROM customer_vlt_ledger WHERE customer_id=$1",[customerId]);
+      return NextResponse.json({success:true,credited:amount,balance:balance.rows[0].balance,entry:result.rows[0]});
+    }
     if (body.resource === "category") {
       const name = String(body.name ?? "").trim().slice(0,80);
       if (!name) return NextResponse.json({error:"Укажи название категории"},{status:400});
