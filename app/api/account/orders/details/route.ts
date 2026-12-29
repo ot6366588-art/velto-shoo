@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
               EXISTS(SELECT 1 FROM product_reviews r WHERE r.order_id=i.order_id AND r.product_id=i.product_id) AS has_review
        FROM order_items i WHERE i.order_id = ANY($1::uuid[]) ORDER BY i.id`,
       [ids]
-    ) : { rows: [] as Array<{ order_id: string; product_name: string; size_label: string; color_label: string; quantity: number; line_total_uzs: number }> };
+    ) : { rows: [] as Array<{ order_id: string; product_id: string; product_name: string; size_label: string; color_label: string; quantity: number; line_total_uzs: number; has_review: boolean }> };
     const itemsByOrder = new Map<string, typeof itemResult.rows>();
     for (const item of itemResult.rows) {
       const list = itemsByOrder.get(item.order_id) || [];
