@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
+import { isAdminSession } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
@@ -17,7 +18,8 @@ export async function POST(request: NextRequest) {
   if (!token || !secret) {
     return NextResponse.json({ error: "Registration bot is not configured" }, { status: 503 });
   }
-  if (!validSetupSecret(request, secret)) {
+  const adminSession = isAdminSession(request.cookies.get("velto_admin")?.value);
+  if (!validSetupSecret(request, secret) && !adminSession) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
