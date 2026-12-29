@@ -669,17 +669,22 @@ function closeProfileEditor(){$('profileEditor').hidden=true}
 async function saveProfileEditor(){const b=$('saveProfileButton'),name=$('editProfileName').value.trim(),phone=$('editProfilePhone').value.trim();if(name.length<2){$('profileEditMessage').textContent='Укажите имя и фамилию';return}if(phone.replace(/\\D/g,'').length<9){$('profileEditMessage').textContent='Проверьте номер телефона';return}b.disabled=true;b.textContent='Сохраняем…';$('profileEditMessage').textContent='';try{const r=await fetch('/api/account/me',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name:name,phone})});const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось сохранить');currentCustomer={...currentCustomer,...d.customer};await loadAccount();closeProfileEditor();alertBox('Данные профиля обновлены')}catch(e){$('profileEditMessage').textContent=e.message||'Ошибка сохранения'}finally{b.disabled=false;b.textContent='Сохранить'}}
 function copyVltCode(value){if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>alertBox('Промокод скопирован')).catch(()=>alertBox(value))}else alertBox(value)}
 async function redeemVlt(reward){
- const button=reward==='promo'?$('coinPromoButton'):$('coinGiftButton');
- if(reward!=='promo'||!button||button.disabled)return;
- if(!confirm('Обменять 500 VLT на одноразовый промокод со скидкой 20%?'))return;
- button.disabled=true;button.textContent='Создаём…';
+ const isGift=reward==='gift',button=isGift?$('coinGiftButton'):$('coinPromoButton');
+ const cost=isGift?1000:500;
+ if((reward!=='promo'&&!isGift)||!button||button.disabled)return;
+ if(!confirm(isGift?'Обменять 1 000 VLT на подарок-сюрприз? Монеты будут списаны, а заявка появится в обработке магазина.':'Обменять 500 VLT на одноразовый промокод со скидкой 20%?'))return;
+ const original=button.textContent;button.disabled=true;button.textContent='Оформляем…';
  try{
   const response=await fetch('/api/account/coins/redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({reward})});
   const data=await response.json();if(!response.ok)throw Error(data.error||'Не удалось выполнить обмен');
-  $('coinPromoResult').hidden=false;
-  $('coinPromoResult').innerHTML='<b>Ваш промокод на скидку 20%</b><div class="coin-promo-code"><strong>'+esc(data.code)+'</strong><button type="button" onclick="copyText(\''+esc(data.code)+'\')">Копировать</button></div><p class="coin-exchange-note">Одно использование. Промокод также сохранён в системе магазина.</p>';
+  if(isGift){
+   const result=$('coinGiftResult');if(result){result.hidden=false;result.textContent='Заявка на подарок создана! 1 000 VLT списаны. Мы подготовим ваш подарок и обновим статус заказа.';}
+  }else{
+   $('coinPromoResult').hidden=false;
+   $('coinPromoResult').innerHTML='<b>Ваш промокод на скидку 20%</b><div class="coin-promo-code"><strong>'+esc(data.code)+'</strong><button type="button" onclick="copyVltCode(\\''+esc(data.code)+'\\')">Копировать</button></div><p class="coin-exchange-note">Одно использование. Промокод также сохранён в системе магазина.</p>';
+  }
   await loadCoins();
- }catch(error){alertBox(error.message||'Ошибка обмена');button.disabled=false;button.textContent='Обменять · 500 VLT'}
+ }catch(error){alertBox(error.message||'Ошибка обмена');button.disabled=false;button.textContent=original||('Обменять · '+cost+' VLT')}
 }
 async function loadCoins(){
  const entry=$('profileCoinEntry');if(!entry)return;
@@ -698,6 +703,7 @@ async function loadCoins(){
   $('coinPromoReward').classList.toggle('is-unlocked',balance>=500);
   const promoButton=$('coinPromoButton');if(promoButton){promoButton.disabled=balance<500;promoButton.textContent=balance>=500?'Обменять · 500 VLT':'Нужно ещё '+(500-balance)+' VLT'}
   $('coinGiftReward').classList.toggle('is-unlocked',balance>=1000);
+  const giftButton=$('coinGiftButton');if(giftButton){giftButton.disabled=balance<1000;giftButton.textContent=balance>=1000?'Обменять · 1 000 VLT':'Нужно ещё '+(1000-balance)+' VLT'}
   $('coinNextHint').textContent=balance>=1000?'Обе награды достигнуты!':balance>=500?'Промокод доступен · до подарка осталось '+(1000-balance)+' VLT':'До промокода осталось '+(500-balance)+' VLT';
   const ledger=Array.isArray(data.ledger)?data.ledger:[];
   $('coinLedger').innerHTML=ledger.length?ledger.map(item=>'<div class="coin-ledger-row"><span><b>'+esc(item.reason||'Начисление')+'</b><small>'+new Date(item.created_at).toLocaleDateString('ru-RU')+'</small></span><strong class="'+(Number(item.amount)>=0?'positive':'negative')+'">'+(Number(item.amount)>0?'+':'')+Number(item.amount)+' VLT</strong></div>').join(''):'<p class="m">Пока нет операций. Оставьте отзыв после получения товара, чтобы получить первые VLT.</p>';
