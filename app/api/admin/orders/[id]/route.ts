@@ -10,6 +10,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   const {id}=await params;const body=await request.json();
   const status=body.status==null?null:String(body.status);
   const paymentStatus=body.paymentStatus==null?null:String(body.paymentStatus);
+  const cargoPaymentStatus=body.cargoPaymentStatus==null?null:String(body.cargoPaymentStatus);
   if(status!==null&&!statuses.includes(status))return NextResponse.json({error:"Invalid status"},{status:400});
   if(paymentStatus!==null&&!["pending_review","paid","rejected"].includes(paymentStatus))return NextResponse.json({error:"Invalid payment status"},{status:400});
   if(status===null&&paymentStatus===null)return NextResponse.json({error:"No changes supplied"},{status:400});
