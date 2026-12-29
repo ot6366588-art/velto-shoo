@@ -1,0 +1,740 @@
+<!doctype html>
+<!-- VELTO STOCK TEMPLATE RELEASE --><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>VELTO.SHOP — магазин одежды</title>
+<meta name="description" content="VELTO.SHOP — товары в наличии, доставка за 1 день, карго бесплатно.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--card:#161618;--ink:#f2efe9;--mute:#98969b;--acc:#4763ff;color-scheme:dark;padding-top:env(safe-area-inset-top)}
+*{box-sizing:border-box;margin:0}html{background:var(--bg)}body{color:var(--ink);font:15px/1.45 'Golos Text',sans-serif;padding-bottom:90px}
+h1,h2,.logo,.price{font-family:Unbounded,sans-serif}h2{font-size:19px;margin:22px 0 12px}
+main{max-width:720px;margin:auto;padding:0 14px}.logo{font-weight:800;padding:16px 0}.logo i{color:var(--acc);font-style:normal}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #333;background:var(--card);border-radius:12px;padding:10px 13px}
+button{cursor:pointer;transition:.2s}button:active{transform:scale(.95)}.on,.main{background:var(--acc);border-color:var(--acc);color:#fff}
+input,textarea,select{width:100%;margin:5px 0}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>input{flex:1;width:0}
+#hi{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;text-align:center;animation:bye .6s 2.2s forwards}
+#hi h1{font-size:34px;animation:up 1s both}#hi p{animation:up 1s .5s both;color:var(--mute)}
+@keyframes bye{to{opacity:0;visibility:hidden}}@keyframes up{from{opacity:0;transform:translateY(30px);filter:blur(8px)}}
+.ban{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}.ban div{flex:0 0 92%;scroll-snap-align:start;border-radius:22px;padding:24px;min-height:200px;background:linear-gradient(135deg,#4763ff,#121845)}.ban div:nth-child(2){background:#f2efe9;color:#0a0a0a}.ban div:nth-child(3){background:#232327}.ban h1{font-size:25px;margin-bottom:8px}.ban button{margin-top:16px;background:#0a0a0a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;perspective:900px}
+.card{background:var(--card);border-radius:18px;padding:10px;opacity:0;transform:rotateY(-35deg) translateY(30px);transition:.7s cubic-bezier(.2,.8,.2,1)}.card.see{opacity:1;transform:none}
+.pic{height:130px;border-radius:12px;background:radial-gradient(#34343b,#1d1d21);display:grid;place-items:center;font-size:64px;position:relative;overflow:hidden}.pic small{position:absolute;left:7px;top:7px;font-size:11px;background:var(--acc);padding:2px 8px;border-radius:9px}
+.pic .color-swatches{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;max-width:calc(100% - 20px);padding:5px 8px;border-radius:24px;background:rgba(15,15,18,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:3;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.pic .color-swatches::-webkit-scrollbar{display:none}.pic .color-swatch{flex:0 0 19px;width:19px;height:19px;min-width:19px;min-height:19px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.8);box-shadow:0 1px 4px #0008;outline:1px solid transparent;outline-offset:2px}.pic .color-swatch.is-active{outline-color:#fff;transform:scale(1.08)}
+.card .row button{padding:5px 9px;font-size:12px}.price{font-size:14px}.w{width:100%}
+#nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:8px;border:1px solid rgba(255,255,255,.19);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.055) 42%,rgba(18,22,25,.76));-webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);box-shadow:0 10px 35px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2);z-index:20}
+#nav button{min-width:0;min-height:62px;border:1px solid transparent;border-radius:20px;background:transparent;color:rgba(245,247,250,.72);font:600 10px/1.15 'Golos Text',sans-serif;letter-spacing:.01em;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;transition:background .22s ease,border-color .22s ease,color .22s ease,transform .22s ease}
+#nav button .nav-icon{width:23px;height:23px;display:grid;place-items:center;flex:none}
+#nav button .nav-icon svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav button.on{color:#fff;background:linear-gradient(145deg,rgba(255,255,255,.23),rgba(255,255,255,.085));border-color:rgba(255,255,255,.24);box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 14px rgba(0,0,0,.18)}
+#nav button:active{transform:scale(.96)}
+@media(max-width:380px){#nav{left:8px;right:8px;gap:4px;padding:6px;border-radius:25px}#nav button{min-height:58px;font-size:9px}#nav button .nav-icon,#nav button .nav-icon svg{width:21px;height:21px}}
+@media(prefers-reduced-motion:reduce){#nav button{transition:none}}
+section{display:none}section.on{display:block;background:none;animation:up .4s}.box{background:var(--card);border-radius:16px;padding:14px;margin:9px 0}
+.msg{padding:9px 13px;border-radius:14px;background:#232327;margin:6px 0;width:fit-content;max-width:85%;animation:up .3s}.me{margin-left:auto;background:var(--acc)}.m{color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.card{opacity:1;transform:none}}
+.tick{overflow:hidden;white-space:nowrap;margin:0 -14px 12px;background:var(--ink);color:#000;padding:7px;font-weight:600}.tick span{display:inline-block;animation:run 18s linear infinite}@keyframes run{to{transform:translateX(-50%)}}
+.ban>div{position:relative;overflow:hidden;background-size:220% 220%!important;animation:flow 7s ease infinite alternate}.ban>div:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff3,transparent 60%);transform:translateX(-100%);animation:shine 4s infinite;pointer-events:none}.ban>div:nth-child(4){background:linear-gradient(135deg,#0d6b5c,#06231f)}.ban>div:nth-child(5){background:linear-gradient(135deg,#8a2846,#240812)}@keyframes flow{to{background-position:100% 100%}}@keyframes shine{60%,to{transform:translateX(100%)}}
+.strip{display:flex;gap:9px;overflow-x:auto;padding:4px 0}.strip>*{flex:none}.tile{width:128px;text-align:center}.pic svg{width:92px;height:92px;fill:var(--ink);animation:float 3.5s ease-in-out infinite}.tile svg{width:64px;height:64px;fill:var(--ink)}@keyframes float{50%{transform:translateY(-7px) rotate(-3deg)}}
+.rv{opacity:0;transform:translateY(36px) scale(.96);filter:blur(6px);transition:.7s}.rv.see{opacity:1;transform:none;filter:none}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none}.fly{position:fixed;width:18px;height:18px;border-radius:50%;background:var(--acc);box-shadow:0 0 20px var(--acc);z-index:8;transition:.75s cubic-bezier(.5,-.4,.7,1)}
+.mini{display:flex;gap:4px;margin:16px 0}.mini button,.mini button.on{flex:1;min-width:0;padding:0;border:0;background:none;font-size:11px}.mini i{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:50%;background:var(--card);border:1px solid #333;font:24px sans-serif;transition:.3s}.mini .on i{background:var(--acc);box-shadow:0 0 22px #4763ff99;transform:scale(1.1)}.mini svg{width:30px;height:30px;fill:var(--ink)}
+.pic,.card>p{cursor:pointer}.pic.big{width:100%;height:auto;aspect-ratio:3/4;font-size:140px;border-radius:22px;margin:12px 0;animation:zoom .6s both}.pic.big svg{width:210px;height:210px}@keyframes zoom{from{opacity:0;transform:scale(.8);filter:blur(10px)}}#pg>*{animation:up .5s both}#pg>.pic{animation-name:zoom}#pg .price{font-size:24px}
+.pic span{display:contents}.pic img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:12px;display:block} .grid .card .pic{height:auto;aspect-ratio:3/4}.grid .card .pic img{object-fit:contain}.tile img{width:100%;height:80px;object-fit:cover;border-radius:10px}#admin .box{word-break:break-word}#admin a{color:var(--ink)}.product-gallery-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}.product-gallery-strip button{flex:0 0 66px;width:66px;height:82px;padding:3px;border:1px solid #41434d;border-radius:10px;background:#17191f;overflow:hidden}.product-gallery-strip img{width:100%;height:100%;object-fit:contain;display:block}.pic.big #detailHero{width:100%;height:100%;object-fit:contain;display:block;border-radius:22px}/* VELTO uploaded banner design */
+.banner{display:block;position:relative;width:min(100%,480px);aspect-ratio:1.22;margin:0 auto 14px;overflow:hidden;container-type:inline-size;border:1px solid #ffffff18;border-radius:22px;background:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 9px),radial-gradient(75% 80% at 88% 0,#44695a,transparent 70%),linear-gradient(160deg,#17271f,#080f0c 72%);box-shadow:0 20px 40px #0008;touch-action:pan-y;user-select:none}
+.banner .mark{position:absolute;right:24%;top:-2%;writing-mode:vertical-rl;font:800 15cqw/1 Unbounded,system-ui,sans-serif;color:transparent;-webkit-text-stroke:1px #8cf0c41c;letter-spacing:2px;animation:veltoMark 70s linear infinite}
+@keyframes veltoMark{to{transform:translateY(-50%)}}
+.banner .ring{position:absolute;border-radius:50%;border:1px solid #ffffff12;width:62cqw;height:62cqw;right:-20cqw;top:-20cqw;pointer-events:none}
+.banner .ring+.ring{width:11cqw;height:11cqw;right:11cqw;top:38cqw;border:1.5px solid #8cf0c455}
+.banner .s{position:absolute;background:transparent;color:inherit;border-color:transparent;inset:0;padding:11cqw 7.5cqw;visibility:hidden;opacity:0;transform:translateX(22cqw);transition:opacity .55s,transform .65s cubic-bezier(.2,.8,.2,1),visibility .65s}
+.banner .s.left{transform:translateX(-22cqw)}
+.banner .s.on{visibility:visible;opacity:1;transform:none}
+.banner h2{font:800 6.9cqw/1.14 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+.banner h2 svg{display:inline;width:6cqw;height:6cqw;vertical-align:-.6cqw;margin-left:2cqw;fill:none;stroke:#8cf0c4;stroke-width:1.7}
+.banner .s p{margin-top:3cqw;color:#a3adb3;font-size:3.7cqw;line-height:1.45;max-width:70cqw}
+.banner .flame{width:4.6cqw;vertical-align:-1cqw;margin-left:1.5cqw;overflow:visible;fill:#8cf0c4;filter:drop-shadow(0 0 1.5cqw #8cf0c4)}
+.banner .flame path{transform-origin:50% 100%;animation:veltoFlame .6s ease-in-out infinite alternate}
+@keyframes veltoFlame{from{transform:skewX(-5deg)}to{transform:skewX(5deg) scale(.92,1.14)}}
+.banner .cta{display:inline-block;margin-top:4.5cqw;padding:3.4cqw 4cqw;border-radius:3.2cqw;background:#fff;color:#101713;font-weight:800;font-size:3.2cqw;box-shadow:0 0 4cqw #ffffff24}
+.banner .cta:active{transform:scale(.95)}
+.banner .deck{position:absolute;left:61.5cqw;top:11cqw;width:32cqw;height:50cqw}
+.banner .stock-card{position:absolute;inset:0;background:linear-gradient(165deg,#22272b,#15181b);border:1px solid #ffffff1f;border-radius:3cqw;padding:1.5cqw;box-shadow:0 3cqw 7cqw #000a;will-change:transform,opacity;transition:transform .55s,opacity .45s;display:flex;flex-direction:column}
+.banner .stock-pic{position:relative;aspect-ratio:1;border-radius:2.6cqw;overflow:hidden;flex:none;background:#202a26}
+.banner .stock-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.banner .stock-pic b{position:absolute;left:1.6cqw;top:1.6cqw;padding:.8cqw 2cqw;border-radius:9cqw;background:#000d;color:#8cf0c4;font-size:2.4cqw}
+.banner .stock-card h4,.banner .stock-card strong,.banner .stock-card small{display:block;margin:1.4cqw .6cqw 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner .stock-card h4{font-size:3.5cqw;font-weight:600}.banner .stock-card strong{font-size:3.9cqw;font-weight:800;margin-top:1cqw}.banner .stock-card small{font-size:2.9cqw;color:#99a2a8;margin-top:.8cqw}
+.banner .arrow{position:absolute;bottom:3.5cqw;width:9cqw;height:9cqw;border-radius:50%;border:1px solid #ffffff38;background:#ffffff12;color:#fff;font-size:6cqw;display:grid;place-items:center;z-index:5;padding:0}
+.banner #stockPrev{left:4.5cqw}.banner #stockNext{right:4.5cqw}
+.banner .dots{position:absolute;left:0;right:0;bottom:7cqw;display:flex;justify-content:center;gap:2cqw;z-index:4}
+.banner .dots button{width:1.8cqw;height:1.8cqw;border-radius:9cqw;background:#ffffff38;padding:0}
+.banner .dots button.on{width:6.5cqw;background:#8cf0c4;box-shadow:0 0 3cqw #8cf0c4}
+.banner .bar{position:absolute;left:0;bottom:0;width:100%;height:2px;background:#8cf0c4;opacity:.7;transform-origin:left;animation:veltoBar 7.5s linear infinite}
+@keyframes veltoBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.banner.paused .bar{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.banner .mark{animation:none}.banner .s,.banner .stock-card{transition:none!important}.banner .flame path{animation:none}}
+@media(max-width:480px){.banner{border-radius:16px}}
+
+.cart-select-all[hidden],.cart-summary[hidden]{display:none}.cart-page{padding:12px 0 26px}.cart-title-row{display:flex;align-items:center;justify-content:space-between;margin:18px 0 22px}.cart-title-row h1{font-size:30px}.cart-count{border:1px solid #24262a;border-radius:30px;padding:8px 15px;color:#d8d8dc}.cart-select-all{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border:1px solid #292b30;border-radius:24px;background:linear-gradient(145deg,#17191b,#0f1012);margin-bottom:14px}.cart-select-all label{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600}.cart-select-all input,.cart-check input{accent-color:#8bdcff;width:24px;height:24px;margin:0}.cart-select-all small{color:#989ba2}.cart-list{display:grid;gap:12px}.cart-item{display:flex;align-items:center;gap:12px;padding:14px 12px;border:1px solid #292b30;border-radius:25px;background:linear-gradient(145deg,#17191b,#101113);min-width:0}.cart-check{display:grid;place-items:center;flex:none}.cart-thumb{width:86px;height:100px;flex:none;border-radius:17px;overflow:hidden;background:#25272a;display:grid;place-items:center}.cart-thumb img{width:100%;height:100%;object-fit:cover}.cart-placeholder{font-size:36px}.cart-item-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.cart-item-main b{font-size:16px;overflow:hidden;text-overflow:ellipsis}.cart-item-main small{color:#999da5;font-size:12px}.cart-item-main strong{font-size:17px;margin-top:8px}.cart-quantity{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid #292b30;border-radius:24px;flex:none}.cart-quantity button{border:0;background:none;padding:2px 4px;font-size:20px}.cart-quantity b{min-width:14px;text-align:center}.cart-quantity .cart-remove{color:#ff626c;font-size:18px;margin-right:2px}.cart-summary{position:sticky;bottom:82px;margin-top:18px;padding:18px 14px 14px;background:#111113;border:1px solid #292b30;border-radius:24px;box-shadow:0 12px 30px #0005;overflow:hidden}.cart-summary>div{display:flex;align-items:center;justify-content:space-between;color:#999da5;margin-bottom:16px}.cart-summary strong{font:800 23px Unbounded,sans-serif;color:#f2efe9}.cart-checkout-btn{display:block;width:100%;border:0;border-radius:22px;padding:17px 20px;background:#f2f2f4;color:#09090a;font-size:19px;font-weight:800}.cart-checkout-btn:disabled{opacity:.45}.cart-empty{text-align:center;padding:34px 15px;color:#9b9da3}.cart-empty button{margin-top:14px}.checkout-page{padding:12px 0 28px}.checkout-head{display:flex;align-items:center;gap:14px;margin:14px 0 18px;font-weight:700}.checkout-head button{border:1px solid #292b30;border-radius:22px}.checkout-card{background:#151618;border:1px solid #25272b;border-radius:24px;padding:18px;margin:12px 0}.checkout-card h1,.checkout-card h2{margin:0 0 14px;font-size:21px}.checkout-card input:not([type=file]),.checkout-card textarea{background:#111214;border:1px solid #33363b;border-radius:15px;padding:15px;font-size:16px}.checkout-card textarea{min-height:82px}.checkout-items{display:grid;gap:8px;margin:8px 0 14px}.checkout-items>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2b2d31;font-size:14px}.checkout-items>div span{color:#a6a8ae;min-width:0}.checkout-items>div b{white-space:nowrap}.payment-details{display:grid;gap:12px}.payment-line{padding:13px;background:#101214;border:1px solid #292b30;border-radius:14px;display:grid;gap:6px}.payment-line small{color:#999da5}.payment-line b{font-size:19px;letter-spacing:.04em}.payment-line button{justify-self:start}.payment-warning{color:#ffb4a8;background:#321c1b;padding:12px;border-radius:12px}.checkout-total{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #34363b;margin-top:16px;padding-top:16px}.checkout-total span{color:#a0a2a9}.checkout-total strong{font:800 21px Unbounded,sans-serif}.receipt-picker{display:grid;gap:7px;padding:16px;border:1px dashed #53565c;border-radius:15px;margin-bottom:12px}.receipt-picker span{font-weight:700}.receipt-picker input{width:100%;margin:0}.receipt-picker small{color:#989ba2}.receipt-preview-img{display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:14px;margin:10px 0}.receipt-preview-img+button{margin-bottom:14px}@media(max-width:480px){.cart-item{gap:8px;padding:10px 8px}.cart-thumb{width:70px;height:84px}.cart-item-main b{font-size:14px}.cart-item-main strong{font-size:15px}.cart-quantity{gap:5px;padding:6px}.cart-summary strong{font-size:19px}}
+/* VELTO.SHOP profile refresh */
+.profile-title{font-size:30px;margin:28px 0 24px;letter-spacing:-1px}
+.account-hero{padding:24px 20px;border:1px solid #30363b;border-radius:28px;background:radial-gradient(ellipse at 90% 0%,#23323a 0%,#17191c 45%,#0d0e10 100%);box-shadow:0 12px 35px #0005;margin-bottom:18px}
+.account-head{display:flex;align-items:center;gap:16px;margin-bottom:24px}.account-avatar{width:76px;height:76px;flex:none;border-radius:50%;background:#303236;display:grid;place-items:center;font-size:42px;color:#fff}.account-head h2{font:700 21px 'Golos Text',sans-serif;margin:0 0 5px}.account-head .m{font-size:15px}
+.account-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.account-actions button{height:60px;border-radius:22px;font-size:18px;font-weight:700}.account-primary{background:#f5f5f5;color:#080808;border:0}.account-secondary{background:#303033;color:#fff;border:0}
+.quick-card{padding:22px 16px 18px;background:#121315;border-radius:26px;margin:18px 0 28px}.quick-card h2{font:700 19px 'Golos Text',sans-serif;margin:0 0 24px}.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.quick-grid button{border:0;background:transparent;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;min-width:0}.quick-icon{font-size:30px;line-height:1.2;color:#e8e8eb}.quick-grid button:first-child .quick-icon{color:#7ed6ff;text-shadow:0 0 18px #7ed6ff88}.quick-grid button span:last-child{white-space:normal;text-align:center;line-height:1.25}
+.profile-subpage{min-height:65vh;padding-top:10px}.profile-subpage h1{font:800 27px Unbounded,sans-serif;margin:24px 0 14px}.back-profile{border:0;background:#202124;border-radius:18px;padding:12px 16px;margin:8px 0 12px;color:#eee}
+.social-link{display:flex;align-items:center;gap:15px;padding:18px 16px;border:1px solid #292b30;background:#141518;border-radius:20px;margin:12px 0;color:#f4f4f5;text-decoration:none}.social-link>span:first-child{font-size:27px;width:34px;text-align:center}.social-link>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.social-link b{font-size:16px}.social-link small{font-size:12px;color:#999}.social-link i{font-style:normal;font-size:20px;color:#9aa0a6}
+.weight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.weight-tile{appearance:none;width:100%;min-width:0;min-height:146px;border:1px solid transparent;border-radius:24px;background:#111315;color:#f4f4f5;padding:18px 8px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;transition:border-color .18s,background .18s,transform .18s}
+.weight-tile{position:relative;cursor:pointer;user-select:none}.weight-tile-minus{position:absolute;top:10px;left:10px;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;background:#151719;border:1px solid #30343a;color:#f4f4f5;font-size:23px;line-height:1;z-index:2}.weight-tile-count{position:absolute;top:10px;right:10px;min-width:34px;height:34px;padding:0 8px;border-radius:50px;background:#f2f3f5;color:#111315;display:grid;place-items:center;font-size:16px;font-weight:800;z-index:2}.weight-summary{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;margin:18px 0 12px;padding:18px;border:1px solid #30343a;border-radius:28px;background:rgba(30,30,30,.96);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);box-shadow:0 12px 35px #0008;color:#f4f4f5}.weight-summary-empty{display:flex;align-items:center;gap:16px;color:#c5c7cb;font-size:15px;line-height:1.4}.weight-summary-cube{font-size:38px;color:#fff;flex:none}.weight-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#a7a9ad;font-size:12px;letter-spacing:1px}.weight-summary-head b{color:#fff}.weight-clear{border:0;border-radius:22px;background:#383838;color:#fff;padding:9px 15px;font-size:13px}.weight-summary-total{font-size:clamp(25px,7vw,34px);font-weight:850;letter-spacing:-1px;margin:12px 0}.weight-summary-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #414141;font-size:14px}.weight-summary-line span{color:#b9bbc0}.weight-summary-line b{text-align:right;font-size:14px;white-space:nowrap}.weight-summary-note{margin:8px 0 0;color:#999da4;font-size:11px;line-height:1.4}.weight-tile:active{transform:scale(.97)}
+.weight-tile.selected{border:2px solid #8edaff;background:#11171b;box-shadow:0 0 18px #65cfff25}
+.weight-tile-icon{width:66px;height:66px;border-radius:20px;background:#202225;display:flex;align-items:center;justify-content:center;color:#f1f2f4}
+.weight-tile-icon svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.weight-tile-name{font-size:15px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+.weight-tile-range{font-size:14px;color:#8e9299;white-space:nowrap}
+.weight-calculator{background:#141518;border:1px solid #292b30;border-radius:22px;padding:18px;margin-top:18px}.weight-calculator h2{margin:2px 0 8px;font-size:20px}.weight-calculator label{display:block;color:#b8bbc2;margin:14px 0 5px}.weight-calculator input,.weight-calculator select{width:100%;min-height:50px;border-radius:14px;background:#202124;border:1px solid #363940;padding:12px;color:#f4f4f5}.weight-range-note{margin-top:8px;color:#8edaff;font-size:13px;line-height:1.45}.weight-result{margin-top:16px;padding:14px;background:#101b18;border:1px solid #244438;border-radius:16px}.weight-result .weight-result-title{font-size:13px;color:#a8adb5;margin-bottom:8px}.weight-result .weight-result-main{font-size:19px;font-weight:800;margin-bottom:12px}.weight-result .weight-result-line,.weight-benchmark>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #2b3732}.weight-result-line b,.weight-benchmark b{white-space:nowrap;color:#9be8c2}.weight-benchmark{margin-top:14px;padding:12px 14px;border-radius:15px;background:#202124}.weight-benchmark h3{font-size:14px;margin:0 0 6px}.weight-rounding{font-size:12px;line-height:1.5;margin:12px 0 0}
+@media(max-width:380px){.weight-grid{gap:9px}.weight-tile{min-height:136px;padding:15px 5px;border-radius:21px}.weight-tile-icon{width:60px;height:60px}.weight-tile-name{font-size:14px}.weight-tile-range{font-size:13px}}
+.size-card{background:#141518;border-radius:22px;padding:20px;margin-top:16px}.size-card label{display:block;color:#bbb;margin:12px 0 4px}.size-card input{height:52px;border-radius:15px;background:#202124}.size-card .main{height:54px;border-radius:16px;margin:12px 0}.size-result{font-size:18px;font-weight:600;margin:12px 0;min-height:28px}.size-result strong{color:#8edaff;font-size:26px}
+#nav[style*="display: none"]{display:none!important}
+@media(max-width:420px){.account-hero{padding:20px 16px}.account-avatar{width:68px;height:68px}.account-head h2{font-size:19px}.account-actions button{font-size:16px}.quick-card{padding:20px 10px}.quick-grid button{font-size:11px}.quick-icon{font-size:28px}}
+/* Checkout mobile layout polish */
+.checkout-page{max-width:100%;overflow:hidden;padding:8px 0 30px}
+.checkout-card{padding:16px;border-radius:22px;min-width:0}
+.checkout-card h1,.checkout-card h2{font-size:20px;line-height:1.3;letter-spacing:-.35px;margin-bottom:12px}
+.checkout-card>.m{line-height:1.55;margin:0 0 12px}
+.checkout-total{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:14px;padding-top:14px}
+.checkout-total span{font-size:14px;color:#a0a2a9}
+.checkout-total strong{font:800 clamp(20px,5.6vw,25px)/1.2 Unbounded,sans-serif;white-space:nowrap;text-align:right;letter-spacing:-.6px}
+.checkout-delivery-note{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101b18;border:1px solid #244438;color:#8ce8bd;font-size:13px;line-height:1.45}
+.payment-line{padding:14px;gap:8px;min-width:0}
+.payment-line b{font-size:clamp(17px,4.7vw,20px);line-height:1.35;letter-spacing:.02em;overflow-wrap:anywhere}
+.payment-line button{min-height:44px;padding:9px 16px}
+.checkout-items>div{align-items:flex-start;line-height:1.45}
+.checkout-items>div span{overflow-wrap:anywhere}
+.receipt-picker{gap:10px;padding:15px;background:#101214}
+.receipt-picker span{font-size:16px}
+.receipt-picker input[type=file]{display:block;max-width:100%;font-size:13px;padding:8px;background:transparent;border:0}
+.receipt-picker small{line-height:1.45}
+.checkout-card .cart-checkout-btn{margin-top:8px;min-height:54px}
+@media(max-width:480px){.checkout-card{padding:15px;margin:10px 0}.checkout-card h1,.checkout-card h2{font-size:19px}.checkout-total strong{font-size:clamp(19px,5.2vw,23px)}.checkout-head{margin:10px 0 14px}}
+/* Checkout selected product thumbnails */
+.checkout-items{display:grid;gap:10px;margin:12px 0 16px}
+.checkout-items>.checkout-item{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #2b2d31}
+.checkout-item-thumb{width:62px;height:72px;border-radius:12px;overflow:hidden;background:#242629;display:grid;place-items:center;font-size:25px;color:#aaa}
+.checkout-item-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.checkout-item-info{min-width:0;display:grid;gap:5px}
+.checkout-item-name{font-size:14px;line-height:1.35;color:#f2f2f2;overflow-wrap:anywhere}
+.checkout-item-meta{font-size:12px;color:#a0a2a9}
+.checkout-item-price{font-size:14px;white-space:nowrap;color:#f2f2f2}
+@media(max-width:380px){.checkout-items>.checkout-item{grid-template-columns:54px minmax(0,1fr) auto;gap:9px}.checkout-item-thumb{width:54px;height:64px}.checkout-item-price{font-size:12px}}
+
+/* VELTO customer review ticker */
+.review-ticker{margin:0 auto 14px;padding:12px;border:1px solid #ffffff18;border-radius:20px;background:linear-gradient(145deg,#171719f2,#0d0e10f5);box-shadow:0 12px 28px #0005;overflow:hidden;min-width:0}
+.review-ticker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:1px 3px 10px;border-bottom:1px solid #ffffff12}
+.review-ticker-head>b{font:800 11px/1.3 Unbounded,system-ui,sans-serif;letter-spacing:.01em}
+.review-ticker-score{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.review-ticker-score>strong{font:800 25px/1 Unbounded,system-ui,sans-serif}
+.review-ticker-score>span{display:grid;gap:1px}
+.review-ticker-score>span>b{font-size:11px;letter-spacing:1px;color:#f2d37b}
+.review-ticker-score small{font-size:9px;color:#989ba2}
+.review-ticker-viewport{overflow:hidden;padding-top:9px}
+.review-ticker-track{display:flex;align-items:stretch;gap:9px;width:max-content;min-width:100%}
+.review-ticker-track.is-moving{animation:veltoReviewMarquee 34s linear infinite}
+.review-ticker:hover .review-ticker-track.is-moving{animation-play-state:paused}
+.review-ticker-card{width:250px;min-height:76px;display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px;padding:8px;border:1px solid #ffffff12;border-radius:15px;background:#101113;overflow:hidden}
+.review-ticker-photo{width:62px;height:62px;object-fit:cover;border-radius:11px;background:#25272a}
+.review-ticker-content{min-width:0;display:grid;gap:3px}
+.review-ticker-meta{display:flex;align-items:center;gap:7px;min-width:0}
+.review-ticker-author{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review-ticker-stars{font-size:10px;letter-spacing:.4px;color:#f2d37b;white-space:nowrap}
+.review-ticker-text{font-size:11px;color:#e6e6e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review-ticker-product{font-size:10px;color:#92959b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review-ticker-empty{font-size:12px;color:#989ba2;padding:10px 2px}
+@keyframes veltoReviewMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.review-ticker-track.is-moving{animation:none}}
+@media(max-width:380px){.review-ticker{padding:10px}.review-ticker-head>b{font-size:10px}.review-ticker-score>strong{font-size:22px}.review-ticker-card{width:228px}}
+
+/* VELTO minimal storefront product cards */
+.grid .card{padding:10px 10px 12px;background:linear-gradient(155deg,#191a1d,#111214);border:1px solid #ffffff0d;border-radius:20px;overflow:hidden}
+.grid .card .pic{position:relative;aspect-ratio:3/4;height:auto;border-radius:14px;background:#202124;overflow:hidden}
+.grid .card .pic img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+.grid .card .pic>small{position:absolute;left:8px;top:8px;z-index:1;font-size:11px}
+.grid .card .pic .card-favorite{position:absolute;right:8px;top:8px;z-index:2;width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#111a;border:1px solid #ffffff35;color:#fff;font:24px/1 Arial,sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.grid .card .pic .card-favorite.is-favorite{color:#ff6685;border-color:#ff668566}
+.grid .card .card-name{margin:10px 2px 2px;font-size:15px;font-weight:600;line-height:1.3}
+.grid .card .price{margin:4px 2px 10px;font-size:15px;font-weight:800}
+.grid .card .card-actions{display:block;margin:0}
+.grid .card .card-add{width:100%;min-height:42px;border-radius:13px;font-size:14px;font-weight:700}
+
+.photo-search-page{padding-bottom:110px}.photo-search-page .grid{margin-top:16px}.photo-search-page .card{cursor:pointer}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
+</head><body>
+<div id="hi"><h1>VELTO.SHOP</h1><p>Добро пожаловать. Ваш стиль уже в пути.</p></div>
+<main><div class="logo">VELTO<i>.</i>SHOP</div>
+<section id="catalog" class="on">
+<section class="banner" id="stockBanner">
+<div class="mark">VELTO</div><div class="ring"></div><div class="ring"></div>
+<div class="s">
+ <h2>Товары<br>в наличии</h2>
+ <p>С доставкой 1 день<svg class="flame" viewBox="0 0 24 30" aria-hidden="true"><path d="M13 0c2 8 10 10 10 19a11 11 0 01-22 0c0-5 3-8 5-10 0 3 1 5 3 5 3-4 1-9 4-14z"/></svg></p>
+ <button class="cta" id="stockCatalogButton">Смотреть каталог →</button>
+ <div class="deck" id="stockDeck"></div>
+</div>
+<div class="s">
+ <h2>Не нашли<br>товар?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></h2>
+ <p>Загрузите фото — мы найдём</p>
+ <button class="cta" id="stockPhotoButton">Поиск по фото →</button>
+</div>
+<div class="s">
+ <h2>Хотите узнать<br>вес товара?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M4 7h16M4 7l-3 7a3 3 0 006 0zm16 0l-3 7a3 3 0 006 0z"/></svg></h2>
+ <p>Посчитайте примерный вес посылки за пару секунд</p>
+ <button class="cta" id="stockWeightButton">Посчитать вес товара →</button>
+</div>
+<button class="arrow" id="stockPrev" aria-label="Назад">‹</button><div class="dots" id="stockDots"></div><button class="arrow" id="stockNext" aria-label="Вперёд">›</button>
+<div class="bar" id="stockBar"></div>
+</section>
+<div class="review-ticker rv" id="reviewTicker" aria-label="Отзывы покупателей">
+ <div class="review-ticker-head"><b>ОТЗЫВЫ ПОКУПАТЕЛЕЙ</b><div class="review-ticker-score"><strong id="reviewTickerAverage">—</strong><span><b>★★★★★</b><small id="reviewTickerCount">Ожидаем отзывы</small></span></div></div>
+ <div class="review-ticker-viewport"><div class="review-ticker-track" id="reviewTickerTrack"><p class="review-ticker-empty">Пока нет опубликованных отзывов</p></div></div>
+</div>
+<input type="file" id="bannerPhotoInput" accept="image/*" hidden><div class="strip rv"><button onclick="$('reviewTicker').scrollIntoView({behavior:'smooth',block:'center'})">★ Отзывы</button><button onclick="go('profile')">💬 Чат с поддержкой</button><button onclick="go('profile')">✓ Доставка 1 день для наличия</button></div><div class="mini" id="cats"></div><div class="row" id="tabs"></div><select id="so" onchange="draw()" aria-label="Сортировка"><option value="0">Сначала новые</option><option value="1">Дешевле</option><option value="-1">Дороже</option></select><input id="q" placeholder="Поиск товара" oninput="draw()"><div class="grid" id="grid"></div><div class="box rv" id="why"><h2>Почему VELTO?</h2><p>Товары в наличии и под заказ.<br>Для наличия — доставка за 1 день.<br>Карго для товаров в наличии — 0 сум.<br>Помогаем с выбором размера.</p></div><div class="box rv" id="how"><h2>Как заказать</h2><p>01 Выберите товар<br>02 Выберите размер<br>03 Добавьте в корзину<br>04 Оформите заказ<br>05 Получите посылку</p></div><div class="box rv" id="pay"><h2>Доставка и оплата</h2><p>Для товаров в наличии: доставка — 1 день, карго — бесплатно (0 сум). Для товаров под заказ: авто — 11 000 сум / 100 г, авиа — 14 000 сум / 100 г. Вес округляется вверх до ближайших 100 г.</p></div></section>
+<section id="favorites"><h2>Избранное</h2><p class="m" id="favoritesHint">Сохранённые товары будут здесь.</p><div class="grid" id="favoriteGrid"></div></section>
+<section id="item"><div id="pg"></div></section>
+<section id="photoresults" class="profile-subpage photo-search-page"><button class="back-profile" onclick="go('catalog')">← Назад в каталог</button><h1>Поиск по фото</h1><p class="m" id="photoSearchStatus">Подбираем похожие товары из каталога VELTO.SHOP…</p><div class="grid" id="photoSearchGrid"></div></section>
+<section id="admin"></section>
+<section id="cargo"><h2>Вес товара</h2><div class="box"><p class="m">Выберите тип товара и количество — рассчитаем примерный вес. Для товаров в наличии карго бесплатно, 0 сум.</p><select id="ci"></select><input id="cn" type="number" min="1" value="1" aria-label="Количество"><select id="cargoMethod" aria-label="Способ доставки"><option value="auto">Авто · 11 000 сум / 100 г</option><option value="air">Авиа · 14 000 сум / 100 г</option></select><h2 id="cr"></h2><p class="m">Вес округляется вверх до ближайших 100 г. Для товаров в наличии карго бесплатно.</p></div></section>
+<section id="cart" class="cart-page">
+ <div class="cart-title-row"><h1>Корзина</h1><span id="cartCount" class="cart-count"></span></div>
+ <div id="cartSelectAll" class="cart-select-all" hidden><label><input id="selectAllCart" type="checkbox" checked onchange="toggleAllCart(this.checked)"><span>Выбрать все</span></label><small id="cartSelectedCount"></small></div>
+ <div id="lines" class="cart-list"></div>
+ <div id="cartSummary" class="cart-summary" hidden><div><span id="cartSelectedItems">0 товаров</span><strong id="cartSelectedTotal">0 сум</strong></div><button class="cart-checkout-btn" onclick="openCheckout()">Оформить заказ</button></div>
+</section>
+<section id="checkout" class="checkout-page">
+ <div class="checkout-head"><button type="button" onclick="go('cart')">← Корзина</button><span>Оформление</span></div>
+ <div class="checkout-card"><h1>Данные получателя</h1><input id="nm" autocomplete="name" placeholder="Имя" required><input id="ph" type="tel" autocomplete="tel" placeholder="Телефон" required><input id="ad" autocomplete="street-address" placeholder="Город и адрес доставки" required><div id="deliveryChoice"></div><div class="row"><input id="pr" placeholder="Промокод"><button type="button" onclick="sum()">Применить</button></div><textarea id="cm" placeholder="Комментарий к заказу"></textarea></div>
+ <div class="checkout-card"><h2>Оплата переводом</h2><p class="m">Переведите точную сумму по реквизитам ниже. После оплаты загрузите чек.</p><div id="checkoutItems" class="checkout-items"></div><div id="paymentDetails" class="payment-details"><p class="m">Загружаем реквизиты…</p></div><div class="checkout-total"><span>К оплате</span><strong id="tot">0 сум</strong></div><p id="checkoutDeliveryNote" class="checkout-delivery-note"></p></div>
+ <div class="checkout-card"><h2>Подтверждение оплаты</h2><label class="receipt-picker"><span>Загрузить фото чека</span><input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="previewReceipt(this)"><small>JPG, PNG или WEBP · до 5 МБ</small></label><div id="receiptPreview"></div><button id="placeOrderButton" class="cart-checkout-btn" onclick="order()">Подтвердить заказ</button><p class="m">Заказ поступит в магазин после загрузки чека. Оплата будет проверена администратором.</p></div>
+</section>
+<section id="profile">
+ <h1 class="profile-title">Профиль</h1>
+ <div class="account-hero">
+  <div class="account-head"><div class="account-avatar">♙</div><div><h2>Добро пожаловать</h2><p id="accountState" class="m">Войдите, чтобы заказывать</p></div></div>
+  <div class="account-actions"><button id="loginButton" class="account-primary" onclick="connectTelegram('loginButton')">Войти</button><button id="registerButton" class="account-secondary" onclick="connectTelegram('registerButton')">Регистрация</button></div>
+ </div>
+ <div class="quick-card"><h2>Быстрый доступ</h2><div class="quick-grid">
+  <button onclick="go('myorders')"><span class="quick-icon">▣</span><span>Мои заказы</span></button>
+  <button onclick="go('socials')"><span class="quick-icon">♡</span><span>Наши соцсети</span></button>
+  <button onclick="go('weights')"><span class="quick-icon">◈</span><span>Вес товаров</span></button>
+  <button onclick="go('sizeguide')"><span class="quick-icon">⌁</span><span>Узнать свой размер</span></button>
+ </div></div>
+</section>
+<section id="myorders" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Мои заказы</h1><p class="m">Все заказы, оформленные с вашего аккаунта.</p><div id="orders"><p class="m">Загружаем ваши заказы…</p></div></section>
+<section id="socials" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Наши соцсети</h1><a class="social-link" href="https://www.instagram.com/velto_shop_uzb?jplx=d3lycnpsYmt0Zm5i&utm_source=qr" target="_blank" rel="noopener noreferrer"><span>◎</span><span><b>Instagram</b><small>Подписывайтесь на VELTO.SHOP</small></span><i>↗</i></a><a class="social-link" href="https://t.me/velto53" target="_blank" rel="noopener noreferrer"><span>➤</span><span><b>Telegram-канал</b><small>Перейти на наш канал</small></span><i>↗</i></a><a class="social-link" href="https://t.me/VELTO_BEK" target="_blank" rel="noopener noreferrer"><span>✉</span><span><b>Связаться с администратором</b><small>Написать в Telegram</small></span><i>↗</i></a></section>
+<section id="weights" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Вес товаров</h1><p class="m">Выберите категорию — ниже появится расчёт веса и стоимости доставки.</p><div id="weightList" class="weight-grid"><p class="m">Загружаем справочник…</p></div><div class="weight-summary" id="weightSummary" aria-live="polite"><div class="weight-summary-empty"><span class="weight-summary-cube">◇</span><span>Нажмите на вещи выше — здесь появится вес посылки и цена карго</span></div></div><p class="m weight-rounding">Расчёт примерный. Минимальный и максимальный вес округляются вверх до ближайших 100 г. Авто: 11 000 сум / 100 г. Авиа: 14 000 сум / 100 г.</p></section>
+<section id="sizeguide" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Узнать свой размер</h1><div class="size-card"><p class="m">Укажите рост и вес — подскажем ориентировочный размер одежды.</p><label>Рост, см</label><input id="profileHeight" type="number" min="120" max="230" placeholder="Например, 180"><label>Вес, кг</label><input id="profileWeight" type="number" min="30" max="200" placeholder="Например, 75"><button class="main w" onclick="profileSize()">Подобрать размер</button><div id="sizeResult" class="size-result"></div><p class="m">Рекомендация ориентировочная. Для точного выбора сверяйтесь с размерной сеткой конкретного товара.</p></div></section>
+</main>
+<nav id="nav"><button data-p="catalog">Каталог</button><button data-p="favorites">Избранное</button><button data-p="cart">Корзина</button><button data-p="profile">Профиль</button></nav>
+<script>
+const SB='',KEY=''; // Supabase: Project URL и publishable key
+let cat='';const TG='';
+const P=[];
+const W=[['Носки, пара',50],['Футболка',300],['Джинсы',650],['Худи',700],['Кроссовки',1100],['Куртка зимняя',1200]];let RATE={auto:11000,air:14000};
+const $=id=>document.getElementById(id),som=n=>Math.round(n).toLocaleString('ru-RU')+' сум',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let cart=load('vc',[]),selectedCart=load('vcs',null),selectedColor={},orders=load('vo',[]),fav=load('vf',[]),reviews=load('vr',{}),kind='all',way='auto',size={},checkoutPayment=null;
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.p==id));$('nav').style.display=['myorders','socials','weights','sizeguide','checkout'].includes(id)?'none':'grid';scrollTo(0,0);if(id=='cart')lines();if(id=='checkout'){loadCheckoutSettings();updateCheckoutSummary()}if(id=='myorders')mine();if(id=='weights'){renderWeights();loadProfileWeightRates();}if(id=='profile')loadAccount();if(id=='favorites')drawFavorites();if(id=='catalog')draw()}
+$('nav').innerHTML=[
+ ['catalog','Каталог','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>'],
+ ['favorites','Избранное','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>'],
+ ['cart','Корзина','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L21 8H6"/><circle cx="9.5" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>'],
+ ['profile','Профиль','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.4 3.3-5.2 7.5-5.2s6.7 1.8 7.5 5.2"/></svg>']
+].map(([id,label,icon])=>`<button type="button" data-p="${id}" aria-label="${label}"><span class="nav-icon">${icon}</span><span>${label}</span></button>`).join('');
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)go(b.dataset.p)});
+let stockSlideIndex=0,stockDeckTimer=null,stockCards=[],stockCardTimers=[];
+const stockSlides=[...document.querySelectorAll('#stockBanner .s')],stockDots=$('stockDots');
+stockDots.innerHTML=stockSlides.map((_,i)=>'<button type="button" aria-label="Слайд '+(i+1)+'"></button>').join('');
+function setStockSlide(n){
+ stockSlideIndex=(n+stockSlides.length)%stockSlides.length;
+ stockSlides.forEach((slide,i)=>{slide.classList.toggle('on',i===stockSlideIndex);slide.classList.toggle('left',i<stockSlideIndex)});
+ [...stockDots.children].forEach((dot,i)=>dot.classList.toggle('on',i===stockSlideIndex));
+ const bar=$('stockBar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';
+ if(stockDeckTimer){clearInterval(stockDeckTimer);stockDeckTimer=null}
+ stockCardTimers.forEach(clearTimeout);stockCardTimers=[];
+ if(stockSlideIndex===0)animateStockDeck();
+}
+$('stockPrev').onclick=()=>setStockSlide(stockSlideIndex-1);
+$('stockNext').onclick=()=>setStockSlide(stockSlideIndex+1);
+stockDots.addEventListener('click',e=>{const i=[...stockDots.children].indexOf(e.target);if(i>=0)setStockSlide(i)});
+setStockSlide(0); // Show the first banner slide immediately on initial page load.
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setStockSlide(stockSlideIndex+1),7500);
+$('stockCatalogButton').onclick=()=>{filter('stock');$('grid').scrollIntoView({behavior:'smooth',block:'start'})};
+$('stockPhotoButton').onclick=openBannerPhoto;
+$('stockWeightButton').onclick=()=>go('weights');
+const stockPositions=['rotate(-5deg)','translate(5%,-3%) rotate(3deg)','translate(2%,-5%) rotate(-9deg)','translate(9%,-4%) rotate(8deg)'];
+function placeStockCard(card,index){card.style.transform=stockPositions[Math.min(index,3)];card.style.opacity=index<4?'1':'0';card.style.zIndex=String(20-index)}
+function animateStockDeck(){
+ if(stockDeckTimer){clearInterval(stockDeckTimer);stockDeckTimer=null}
+ stockCardTimers.forEach(clearTimeout);stockCardTimers=[];
+ if(!stockCards.length)return;
+ stockCards.forEach((card,index)=>{card.style.transition='none';card.style.opacity='0';card.style.transform='translate(75%,60%) rotate(16deg)'});
+ void $('stockDeck').offsetWidth;
+ stockCards.forEach((card,index)=>stockCardTimers.push(setTimeout(()=>{card.style.transition='';placeStockCard(card,index)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:220+(stockCards.length-1-index)*190)));
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)stockDeckTimer=setInterval(()=>{
+  if(stockSlideIndex!==0||!stockCards.length)return;
+  const card=stockCards.shift();stockCards.push(card);
+  stockCards.slice(0,-1).forEach(placeStockCard);
+  card.style.zIndex='30';card.style.transform='translate(62%,-6%) rotate(9deg)';card.style.opacity='0';
+  stockCardTimers.push(setTimeout(()=>{card.style.transition='none';placeStockCard(card,stockCards.length-1);void card.offsetWidth;card.style.transition=''},600));
+ },2600);
+}
+function renderVBannerProducts(){
+ const deck=$('stockDeck');if(!deck)return;
+ if(stockDeckTimer){clearInterval(stockDeckTimer);stockDeckTimer=null}
+ stockCardTimers.forEach(clearTimeout);stockCardTimers=[];
+ deck.replaceChildren();stockCards=[];
+ const available=P.filter(p=>p[3]==='stock'&&Number(p[9])>0);
+ available.forEach(product=>{
+  const card=document.createElement('article');card.className='stock-card';
+  const pic=document.createElement('div');pic.className='stock-pic';
+  const image=Array.isArray(product[12])&&product[12].length?product[12][0]:product[1];
+  if(typeof image==='string'&&(/^(https?:|\/)/.test(image))){
+   const img=document.createElement('img');img.src=image;img.alt=String(product[0]||'Товар');img.loading='lazy';pic.append(img);
+  }
+  const label=document.createElement('b');label.textContent='В НАЛИЧИИ';pic.append(label);
+  const name=document.createElement('h4');name.textContent=String(product[0]||'Товар');
+  const price=document.createElement('strong');price.textContent=som(Number(product[2]||0));
+  const stock=document.createElement('small');stock.textContent='Осталось: '+Number(product[9])+' шт.';
+  card.append(pic,name,price,stock);deck.append(card);stockCards.push(card);
+ });
+ animateStockDeck();
+}
+function openBannerPhoto(){const input=$('bannerPhotoInput');input.value='';input.click()}
+function renderPhotoSearchResults(items){
+ const grid=$('photoSearchGrid'),status=$('photoSearchStatus');grid.replaceChildren();
+ const matches=(Array.isArray(items)?items:[]).map(item=>({item,index:P.findIndex(p=>String(p[8])===String(item.id))})).filter(x=>x.index>=0);
+ if(!matches.length){status.textContent='Похожих товаров пока не найдено. Попробуйте другое фото.';return}
+ status.textContent='Найдено похожих товаров: '+matches.length;
+ matches.forEach(({item,index})=>{
+  const p=P[index],card=document.createElement('article');card.className='card see';
+  const pic=document.createElement('div');pic.className='pic';
+  const image=Array.isArray(p[12])&&p[12].length?p[12][0]:p[1];
+  if(typeof image==='string'&&(image.startsWith('https://')||image.startsWith('http://')||image.startsWith('/'))){const img=document.createElement('img');img.loading='lazy';img.src=image;img.alt=String(p[0]||'Товар');pic.append(img)}
+  const favBtn=document.createElement('button');favBtn.type='button';favBtn.className='card-favorite'+(fav.includes(index)?' is-favorite':'');favBtn.textContent=fav.includes(index)?'♥':'♡';favBtn.setAttribute('aria-label','Добавить в избранное');favBtn.onclick=e=>{e.stopPropagation();like(index);favBtn.classList.toggle('is-favorite',fav.includes(index));favBtn.textContent=fav.includes(index)?'♥':'♡'};pic.append(favBtn);
+  const name=document.createElement('p');name.className='card-name';name.textContent=String(p[0]||'Товар');
+  const price=document.createElement('p');price.className='price';price.textContent=som(p[2]);
+  const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='main card-add';addBtn.textContent='В корзину';addBtn.onclick=e=>{e.stopPropagation();add(index)};
+  const actions=document.createElement('div');actions.className='card-actions';actions.append(addBtn);
+  card.append(pic,name,price,actions);card.addEventListener('click',()=>openItem(index));grid.append(card);
+ });
+}
+async function prepareSearchPhoto(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();img.src=url;await img.decode();
+  const scale=Math.min(1,768/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Не удалось обработать фотографию.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Не удалось подготовить фотографию.')),'image/jpeg',0.86));
+ }finally{URL.revokeObjectURL(url)}
+}
+$('bannerPhotoInput').addEventListener('change',async()=>{
+ const file=$('bannerPhotoInput').files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alertBox('Выберите файл изображения.');return}
+ if(file.size>20*1024*1024){alertBox('Размер исходной фотографии не должен превышать 20 МБ.');return}
+ go('photoresults');$('photoSearchStatus').textContent='AI анализирует фотографию…';$('photoSearchGrid').replaceChildren();
+ const loading=document.createElement('p');loading.className='m';loading.textContent='Подготавливаем фото и ищем визуально похожие товары…';$('photoSearchGrid').append(loading);
+ try{
+  const prepared=await prepareSearchPhoto(file);
+  const form=new FormData();form.append('image',prepared,'search.jpg');
+  const response=await fetch('/api/search-by-photo',{method:'POST',body:form});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось выполнить поиск по фото.');
+  renderPhotoSearchResults(data.products||[]);
+  if(!(data.products||[]).length&&data.message)$('photoSearchStatus').textContent=data.message;
+ }catch(error){$('photoSearchGrid').replaceChildren();$('photoSearchStatus').textContent=error instanceof Error?error.message:'Ошибка поиска. Попробуйте ещё раз.'}
+});
+function filter(k){kind=k;$('tabs').innerHTML=[['all','Все'],['stock','В наличии'],['order','Под заказ']].map(a=>`<button class="${a[0]==k?'on':''}" onclick="filter('${a[0]}')">${a[1]}</button>`).join('');draw()}
+const io=new IntersectionObserver(e=>e.forEach(x=>x.target.classList.toggle('see',x.isIntersecting)),{threshold:.08});
+function draw(){
+ const grid=$('grid');if(!grid)return;
+ const query=String($('q')?.value||'').trim().toLowerCase();
+ const sort=Number($('so')?.value||0);
+ const visible=P.map((p,i)=>({p,i})).filter(({p})=>{
+  const stock=p[3]==='stock'&&Number(p[9])>0;
+  const mode=kind==='all'||(kind==='stock'?stock:kind==='order'?p[3]==='order':kind==='fav'?fav.includes(P.indexOf(p)):false);
+  const category=!cat||(cat==='new'?!!p[6]:group(p)===cat||p[5]===cat);
+  return mode&&String(p[0]||'').toLowerCase().includes(query)&&category;
+ }).sort((a,b)=>sort*(Number(a.p[2]||0)-Number(b.p[2]||0)));
+ grid.replaceChildren();
+ if(!visible.length){const empty=document.createElement('p');empty.className='m';empty.textContent='Здесь пока пусто.';grid.append(empty);return}
+ visible.forEach(({p,i})=>{
+  const card=document.createElement('article');card.className='card see';card.dataset.id=String(i);
+  const pic=document.createElement('div');pic.className='pic';
+  if(Array.isArray(p[12])&&p[12].length){const img=document.createElement('img');img.loading='lazy';img.src=p[12][0];img.alt=String(p[0]||'Товар');pic.append(img)}
+  else if(typeof p[1]==='string'&&(p[1].startsWith('https://')||p[1].startsWith('http://')||p[1].startsWith('/'))){const img=document.createElement('img');img.loading='lazy';img.src=p[1];img.alt=String(p[0]||'Товар');pic.append(img)}
+  else{const artNode=document.createElement('span');artNode.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';pic.append(artNode)}
+  const status=document.createElement('small');status.textContent=p[3]==='stock'?'В наличии':'Под заказ';pic.append(status);
+  const favBtn=document.createElement('button');favBtn.className='card-favorite'+(fav.includes(i)?' is-favorite':'');favBtn.textContent=fav.includes(i)?'♥':'♡';favBtn.dataset.index=String(i);favBtn.type='button';favBtn.setAttribute('aria-label',fav.includes(i)?'Убрать из избранного':'Добавить в избранное');favBtn.onclick=e=>{e.stopPropagation();like(i)};pic.append(favBtn);
+  const productColors=Array.isArray(p[13])?p[13].map(v=>String(v).trim()).filter(Boolean):[];
+  if(productColors.length){
+   const swatches=document.createElement('div');swatches.className='color-swatches';swatches.setAttribute('role','group');swatches.setAttribute('aria-label','Доступные цвета');
+   const colorMap={'красный':'#e32636','бордовый':'#800020','розовый':'#f28ca8','чёрный':'#111111','черный':'#111111','белый':'#f7f7f7','молочный':'#f1e6cc','бежевый':'#d8c3a5','серый':'#888888','синий':'#2457b8','голубой':'#76bde8','зелёный':'#25834a','зеленый':'#25834a','хаки':'#69734b','коричневый':'#795548','оранжевый':'#f28c28','жёлтый':'#f2d23c','желтый':'#f2d23c','фиолетовый':'#8546a8','золотой':'#c9a227','серебристый':'#c0c0c0','pink':'#f28ca8','red':'#e32636','black':'#111111','white':'#f7f7f7','blue':'#2457b8','navy':'#17294f','green':'#25834a','gray':'#888888','grey':'#888888','beige':'#d8c3a5','brown':'#795548'};
+   productColors.forEach((color,index)=>{const chip=document.createElement('button');chip.type='button';chip.className='color-swatch'+((selectedColor[i]||productColors[0])===color?' is-active':'');chip.style.backgroundColor=colorMap[color.toLowerCase()]||(/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)?color:CSS.supports('color',color)?color:'linear-gradient(135deg,#777,#ddd)');chip.title=color;chip.setAttribute('aria-label','Выбрать цвет: '+color);chip.setAttribute('aria-pressed',String((selectedColor[i]||productColors[0])===color));chip.onclick=e=>{e.stopPropagation();selectedColor[i]=color;const variantImage=p[14]?.[color];const cardImage=pic.querySelector('img');if(variantImage&&cardImage)cardImage.src=variantImage;swatches.querySelectorAll('.color-swatch').forEach(b=>{const active=b===chip;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active))})};swatches.append(chip)});
+   pic.append(swatches);
+  }
+  card.append(pic);
+  const name=document.createElement('p');name.className='card-name';name.textContent=String(p[0]||'Товар');card.append(name);
+  const price=document.createElement('p');price.className='price';price.textContent=som(p[2]);card.append(price);
+  const choices=Array.isArray(p[7])&&p[7].length?p[7]:(p[1]==='👟'?[40,41,42,43]:p[1]==='🧦'?['Единый размер']:['S','M','L','XL']);
+  if(!size[i])size[i]=choices[0]??'Без размера';
+  const actions=document.createElement('div');actions.className='card-actions';
+  const addBtn=document.createElement('button');addBtn.className='main card-add';addBtn.type='button';addBtn.textContent='В корзину';addBtn.onclick=e=>{e.stopPropagation();add(i)};actions.append(addBtn);card.append(actions);
+  card.addEventListener('click',e=>{if(!e.target.closest('button'))openItem(i)});
+  grid.append(card);
+ });
+ grid.querySelectorAll('.card').forEach(el=>{try{tilt(el)}catch(e){}});
+}function drawFavorites(){if(!$('favoriteGrid'))return;const oldKind=kind,oldCat=cat,oldQuery=$('q').value;kind='fav';cat='';$('q').value='';draw();const markup=$('grid').innerHTML;$('favoriteGrid').innerHTML=fav.length?markup:'<p class="m">Здесь пока нет избранных товаров. Нажмите ♡ на карточке товара, чтобы добавить его.</p>';$('favoritesHint').textContent=fav.length?'Ваши сохранённые товары. Нажмите ♥, чтобы убрать товар из избранного.':'';$('favoriteGrid').querySelectorAll('.card').forEach((c,n)=>{c.classList.add('see');c.style.transitionDelay=n%2*90+'ms';tilt(c)});$('favoriteGrid').querySelectorAll('.card-favorite').forEach(btn=>{btn.onclick=e=>{e.stopPropagation();like(Number(btn.dataset.index))}});kind=oldKind;cat=oldCat;$('q').value=oldQuery;draw()}
+const WEIGHT_GUIDE=[['Футболка',150,500,'shirt'],['Лонгслив',250,800,'long'],['Худи',300,900,'hoodie'],['Свитшот',300,700,'sweatshirt'],['Кофта',300,800,'cardigan'],['Джинсы',400,900,'jeans'],['Штаны',300,800,'pants'],['Шорты',150,400,'shorts'],['Двойка',600,1300,'set'],['Куртка',500,1300,'jacket'],['Ветровка',250,600,'windbreaker'],['Жилетка',250,600,'vest'],['Рубашка',150,400,'button'],['Майка',80,200,'tank'],['Кроссовки',600,1200,'sneaker'],['Сапоги',900,1800,'boot'],['Кепка',80,200,'cap'],['Сумка',150,700,'bag'],['Очки',30,100,'glasses'],['Ремень',80,250,'belt'],['Кошелёк',80,250,'wallet'],['Часы',80,250,'watch'],['Рюкзак',300,900,'backpack']];
+const WEIGHT_ICON={shirt:'<path d="M8 4 12 6 16 4 21 7 18.5 12 16 10.8V21H8V10.8L5.5 12 3 7Z"/>',long:'<path d="M8 4 12 6 16 4 20 6 22 17 18 18 17 11V21H7V11L6 18 2 17 4 6Z"/>',hoodie:'<path d="M9 5a3 3 0 0 1 6 0l2 2 4 2 1 10-4 1-1-7v8H7v-8l-1 7-4-1 1-10 4-2Z"/><path d="M9 5c0 3 6 3 6 0M9 13h6"/>',sweatshirt:'<path d="M8 4 12 6 16 4 20 6 22 17 18 18 17 11V21H7V11L6 18 2 17 4 6Z"/><path d="M8 4q4 4 8 0"/>',cardigan:'<path d="M8 3 12 5 16 3 21 7 19 20H5L3 7Z"/><path d="M12 5v15M9 9h1M14 9h1M9 13h1M14 13h1"/>',jeans:'<path d="M6 3h12l2 18h-6l-2-9-2 9H4Z"/><path d="M6 6h12M12 4v4"/>',pants:'<path d="M6 3h12l1 18h-6l-1-9-1 9H5Z"/><path d="M6 6h12"/>',shorts:'<path d="M5 4h14l1 14h-7l-1-6-1 6H4Z"/><path d="M5 7h14"/>',set:'<path d="M4 5 8 3l4 2 4-2 4 2 2 12-5 1-1-7v11H8V11l-1 7-5-1Z"/><path d="M15 14h6l1 7h-8Z"/>',jacket:'<path d="M8 3 12 5 16 3 20 6 22 19 18 20 17 11V22H7V11L6 20 2 19 4 6Z"/><path d="M12 5v17M9 10h2M13 10h2M9 14h2M13 14h2"/>',windbreaker:'<path d="M8 4 12 6 16 4 20 7 22 18 18 19 17 11V21H7V11L6 19 2 18 4 7Z"/><path d="M9 4q3 5 6 0M12 8v13"/>',vest:'<path d="M8 3 11 7 13 7 16 3 20 7 20 21H4V7Z"/><path d="M12 7v14"/>',button:'<path d="M8 3 12 5 16 3 20 6 22 18 18 19 17 11V21H7V11L6 19 2 18 4 6Z"/><path d="M12 5v16M10 10h.1M10 14h.1M10 18h.1"/>',tank:'<path d="M8 3h3l1 3 1-3h3l2 4v14H6V7Z"/><path d="M8 3q0 5 4 5t4-5"/>',sneaker:'<path d="M3 15q4 0 6-5l3 3q2 2 5 2h3a2 2 0 0 1 2 2v3H3Z"/><path d="m9 11 2 2m1-1 2 2m-1-5 2 3"/>',boot:'<path d="M7 3h7v10l7 3v5H4V9h3Z"/><path d="M7 16h14"/>',cap:'<path d="M4 15a8 8 0 0 1 16 0Z"/><path d="M2 16h20q-2 4-8 2H5Z"/>',bag:'<rect x="4" y="8" width="16" height="13" rx="2"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',glasses:'<path d="M2 9h20l-2 8a3 3 0 0 1-6 0l-1-5-1 5a3 3 0 0 1-6 0Z"/><path d="M2 9 1 7m21 2 1-2"/>',belt:'<path d="M3 10h13v4H3z"/><path d="M16 9h4v6h-4zM20 11h3v2h-3"/>',wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="m5 6 12-3v3M15 12h6v4h-6a2 2 0 0 1 0-4Z"/>',watch:'<rect x="7" y="6" width="10" height="12" rx="4"/><path d="m9 6 1-4h4l1 4m-6 12 1 4h4l1-4M12 9v3l2 1"/>',backpack:'<rect x="5" y="6" width="14" height="16" rx="3"/><path d="M9 6V4a3 3 0 0 1 6 0v2M8 12h8v6H8zM3 10v8m18-8v8"/>'};
+function weightIcon(kind){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(WEIGHT_ICON[kind]||WEIGHT_ICON.shirt)+'</svg>'}
+const weightSelection={};
+function addWeightCategory(index){const i=Number(index);if(!Number.isInteger(i)||i<0||i>=WEIGHT_GUIDE.length)return;weightSelection[i]=Math.min(99,(Number(weightSelection[i])||0)+1);renderWeightSelection()}
+function changeWeightQuantity(index,delta){const i=Number(index);if(!Number.isInteger(i)||i<0||i>=WEIGHT_GUIDE.length)return;const next=Math.max(0,Math.min(99,(Number(weightSelection[i])||0)+Number(delta||0)));if(next===0)delete weightSelection[i];else weightSelection[i]=next;renderWeightSelection()}
+function clearWeightSelection(){Object.keys(weightSelection).forEach(k=>delete weightSelection[k]);renderWeightSelection()}
+function renderWeights(){const el=$('weightList');if(!el)return;el.innerHTML=WEIGHT_GUIDE.map(([name,min,max,icon],i)=>{const count=Number(weightSelection[i])||0;return '<div class="weight-tile'+(count?' selected':'')+'" role="button" tabindex="0" aria-pressed="'+(count?'true':'false')+'" onclick="addWeightCategory('+i+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();addWeightCategory('+i+')}">'+(count?'<button type="button" class="weight-tile-minus" aria-label="Уменьшить количество '+esc(name)+'" onclick="event.stopPropagation();changeWeightQuantity('+i+',-1)">−</button><span class="weight-tile-count">'+count+'</span>':'')+'<span class="weight-tile-icon">'+weightIcon(icon)+'</span><span class="weight-tile-name">'+esc(name)+'</span><span class="weight-tile-range">'+min+'–'+max+' г</span></div>'}).join('');renderWeightSelection()}
+function formatWeightRange(g){return g>=1000?(g/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':g.toLocaleString('ru-RU')+' г'}
+function renderWeightSelection(){const summary=$('weightSummary');if(!summary)return;const chosen=WEIGHT_GUIDE.map((item,i)=>({item,index:i,qty:Number(weightSelection[i])||0})).filter(x=>x.qty>0);document.querySelectorAll('#weightList .weight-tile').forEach((tile,i)=>{const count=Number(weightSelection[i])||0;tile.classList.toggle('selected',count>0);tile.setAttribute('aria-pressed',count?'true':'false');let badge=tile.querySelector('.weight-tile-count');if(count&&!badge){badge=document.createElement('span');badge.className='weight-tile-count';tile.appendChild(badge)}if(badge){if(count)badge.textContent=count;else badge.remove()}let minus=tile.querySelector('.weight-tile-minus');if(count&&!minus){minus=document.createElement('button');minus.type='button';minus.className='weight-tile-minus';minus.textContent='−';minus.setAttribute('aria-label','Уменьшить количество '+WEIGHT_GUIDE[i][0]);minus.onclick=e=>{e.stopPropagation();changeWeightQuantity(i,-1)};tile.prepend(minus)}if(minus&&!count)minus.remove()});if(!chosen.length){summary.innerHTML='<div class="weight-summary-empty"><span class="weight-summary-cube">◇</span><span>Нажмите на вещи выше — здесь появится вес посылки и цена карго</span></div>';return}let min=0,max=0,count=0;chosen.forEach(({item,qty})=>{min+=item[1]*qty;max+=item[2]*qty;count+=qty});const minBill=billableWeight(min),maxBill=billableWeight(max),autoMin=cargoCost(min,'auto'),autoMax=cargoCost(max,'auto'),airMin=cargoCost(min,'air'),airMax=cargoCost(max,'air');summary.innerHTML='<div class="weight-summary-head"><span>ВАША ПОСЫЛКА · <b>'+count+' '+(count===1?'ВЕЩЬ':count<5?'ВЕЩИ':'ВЕЩЕЙ')+'</b></span><button type="button" class="weight-clear" onclick="clearWeightSelection()">Очистить</button></div><div class="weight-summary-total">'+formatWeightRange(min)+' – '+formatWeightRange(max)+'</div><div class="weight-summary-line"><span>♧ Авто · 12–15 дней</span><b>'+som(autoMin)+' – '+som(autoMax)+'</b></div><div class="weight-summary-line"><span>✈ Авиа · 3–7 дней</span><b>'+som(airMin)+' – '+som(airMax)+'</b></div><p class="weight-summary-note">Примерный расчёт: к оплате округляется вверх до 100 г. Итоговый вес определяет склад.</p>'; }
+async function loadProfileWeightRates(){try{const r=await fetch('/api/store-settings',{cache:'no-store'}),d=await r.json();if(r.ok&&d.delivery){RATE={auto:Number(d.delivery.autoRatePer100g??11000),air:Number(d.delivery.airRatePer100g??14000)};const note=document.querySelector('.weight-rounding');if(note)note.textContent='Расчёт примерный. Минимальный и максимальный вес округляются вверх до ближайших 100 г. Авто: '+som(RATE.auto)+' / 100 г. Авиа: '+som(RATE.air)+' / 100 г.';renderWeightSelection()}}catch(e){console.warn('Weight calculator rates:',e)}}
+function profileSize(){
+ const h=Number($('profileHeight').value),w=Number($('profileWeight').value),out=$('sizeResult');
+ if(!Number.isFinite(h)||!Number.isFinite(w)||h<120||h>230||w<30||w>200){out.textContent='Введите корректные значения: рост 120–230 см и вес 30–200 кг.';return}
+ const guide=[
+  {size:'S',h1:155,h2:160,w1:37.5,w2:47.5},
+  {size:'M',h1:160,h2:165,w1:47.5,w2:57.5},
+  {size:'L',h1:165,h2:170,w1:57.5,w2:65},
+  {size:'XL',h1:170,h2:176,w1:65,w2:75},
+  {size:'2XL',h1:176,h2:181,w1:75,w2:77.5},
+  {size:'3XL',h1:181,h2:187,w1:77.5,w2:87.5}
+ ];
+ // Weight ranges are the deciding factor when the ranges overlap.
+ let chosen=guide.find(x=>w>=x.w1&&w<=x.w2);
+ if(!chosen)chosen=w<37.5?guide[0]:guide[guide.length-1];
+ const heightFits=h>=chosen.h1&&h<=chosen.h2;
+ const weightFits=w>=chosen.w1&&w<=chosen.w2;
+ let note='Размер подобран по весу согласно таблице.';
+ if(!heightFits&&weightFits)note='По весу подходит этот размер, но рост выходит за его диапазон. Учитывай желаемую посадку.';
+ if(!weightFits)note='Вес находится за пределами таблицы. Это ближайший ориентир — уточни размер у продавца.';
+ out.innerHTML='Твой размер: <strong>'+chosen.size+'</strong><p class="m">'+note+'</p><p class="m">Твои параметры: '+h+' см · '+w+' кг. Диапазон '+chosen.size+': '+chosen.h1+'–'+chosen.h2+' см и '+chosen.w1+'–'+chosen.w2+' кг.</p>';
+}
+function fit(b){b.nextElementSibling.hidden^=1}
+function calc(el){const[h,w,o]=el.parentNode.children,H=+h.value,K=+w.value;o.textContent=H>120&&K>30?'Ваш примерный размер: '+(K>85||H>188?'XL':K>73||H>180?'L':K>60||H>170?'M':'S'):''}
+function cartKey(l){return String(l.i)+'|'+String(l.s)+'|'+String(l.c||'')}function selectedLines(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);return cart.filter(l=>selectedCart.includes(cartKey(l)))}function saveCartSelection(){if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);selectedCart=selectedCart.filter(k=>cart.some(l=>cartKey(l)===k));save('vcs',selectedCart)}function add(i){const s=P[i][7]?.length==1?P[i][7][0]:P[i][1]=='🧦'?'Единый размер':size[i];const colors=Array.isArray(P[i][13])?P[i][13]:[];const color=colors.length?(selectedColor[i]||colors[0]):'';if(!s)return alertBox('Сначала выберите размер');if(colors.length&&!color)return alertBox('Сначала выберите цвет');const l=cart.find(x=>x.i==i&&x.s==s&&(x.c||'')===color);if(P[i][3]==='stock'&&P[i][9]>0&&(l?.n||0)+1>P[i][9])return alertBox('На складе осталось '+P[i][9]+' шт.');l?l.n++:cart.push({i,s,c:color,n:1,id:P[i][8]});if(!Array.isArray(selectedCart))selectedCart=cart.filter(v=>v!==l).map(cartKey);if(!selectedCart.includes(String(i)+'|'+String(s)+'|'+String(color)))selectedCart.push(String(i)+'|'+String(s)+'|'+String(color));save('vc',cart);save('vcs',selectedCart);alertBox('Добавлено в корзину');fly();badge()}
+function like(i){fav=fav.includes(i)?fav.filter(x=>x!=i):[...fav,i];save('vf',fav.map(j=>P[j]?.[8]??j));draw();drawFavorites();badge()}
+function alertBox(t){const d=document.createElement('div');d.className='msg me';d.style.cssText='position:fixed;bottom:85px;right:12px;z-index:6';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+async function review(i){const orderNumber=prompt('Введите номер доставленного заказа:');if(!orderNumber)return;const phone=prompt('Введите телефон, указанный в заказе:');if(!phone)return;const rating=Number(prompt('Оценка товара от 1 до 5 звёзд:','5'));if(!Number.isInteger(rating)||rating<1||rating>5)return alertBox('Оценка должна быть от 1 до 5');const reviewText=prompt('Напишите отзыв о товаре:');if(!reviewText||reviewText.trim().length<3)return alertBox('Добавьте комментарий минимум из 3 символов');try{const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderNumber,phone,productId:P[i][8],rating,reviewText})});const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось отправить отзыв');alertBox('Спасибо! Ваш отзыв опубликован.');await loadDb()}catch(e){alertBox(e.message||'Ошибка отправки отзыва')}}
+function allCartInStock(list=selectedLines()){return list.length>0&&list.every(l=>P[l.i]&&P[l.i][3]==='stock'&&P[l.i][9]>0)}
+function setDelivery(method){way=method;updateDeliveryChoice();sum()}
+function updateDeliveryChoice(){const el=$('deliveryChoice');if(!el)return;if(allCartInStock()){el.innerHTML='<p class="v-delivery-note">Доставка 1 день · Карго бесплатно (0 сум)</p>';return}el.innerHTML='<p class="m">В заказе есть товары под заказ. Выберите способ доставки:</p><div class="row"><button class="'+(way==='auto'?'on':'')+'" onclick="setDelivery(\'auto\')">Авто, 12–15 дней · '+som(RATE.auto)+' / 100 г</button><button class="'+(way==='air'?'on':'')+'" onclick="setDelivery(\'air\')">Авиа, 3–7 дней · '+som(RATE.air)+' / 100 г</button></div><p class="m">Вес округляется вверх до ближайших 100 г. Для бесплатного карго оформляйте товары в наличии отдельным заказом.</p>';}
+function lines(){badge();saveCartSelection();const chosen=selectedLines();$('cartCount').textContent=cart.length+' '+(cart.length===1?'товар':cart.length<5?'товара':'товаров');$('cartSelectAll').hidden=!cart.length;$('cartSelectAll').querySelector('input').checked=cart.length>0&&chosen.length===cart.length;$('cartSelectedCount').textContent='Выбрано '+chosen.length+' из '+cart.length;$('lines').innerHTML=cart.map((l,k)=>{const p=P[l.i],img=typeof p[1]==='string'&&(p[1].startsWith('/')||p[1].startsWith('https://'))?'<img src="'+esc(p[1])+'" alt="">':'<span class="cart-placeholder">'+(p[1]||'◈')+'</span>';return '<article class="cart-item"><label class="cart-check"><input type="checkbox" '+(selectedCart.includes(cartKey(l))?'checked':'')+' onchange="toggleCartItem('+k+',this.checked)"><i></i></label><div class="cart-thumb">'+img+'</div><div class="cart-item-main"><b>'+esc(p[0])+'</b><small>'+esc(l.s||'')+(l.c?' · '+esc(l.c):'')+(p[3]==='stock'?' · В наличии':' · Под заказ')+'</small><strong>'+som(p[2]*l.n)+'</strong></div><div class="cart-quantity"><button onclick="removeCartItem('+k+')" class="cart-remove" aria-label="Удалить товар">×</button><button onclick="qty('+k+',-1)" aria-label="Уменьшить">−</button><b>'+l.n+'</b><button onclick="qty('+k+',1)" aria-label="Увеличить">+</button></div></article>'}).join('')||'<div class="cart-empty"><p>Корзина пока пуста</p><button onclick="go(\'catalog\')">Перейти в каталог</button></div>';$('cartSummary').hidden=!chosen.length;$('cartSelectedItems').textContent=chosen.length+' '+(chosen.length===1?'товар':chosen.length<5?'товара':'товаров');$('cartSelectedTotal').textContent=som(chosen.reduce((a,l)=>a+P[l.i][2]*l.n,0));}
+function toggleCartItem(k,checked){const key=cartKey(cart[k]);if(!Array.isArray(selectedCart))selectedCart=cart.map(cartKey);selectedCart=checked?[...new Set([...selectedCart,key])]:selectedCart.filter(x=>x!==key);save('vcs',selectedCart);lines()}
+function toggleAllCart(checked){selectedCart=checked?cart.map(cartKey):[];save('vcs',selectedCart);lines()}
+function removeCartItem(k){const key=cartKey(cart[k]);cart.splice(k,1);selectedCart=(selectedCart||[]).filter(x=>x!==key);save('vc',cart);save('vcs',selectedCart);lines()}
+function qty(k,d){const p=P[cart[k].i];if(d>0&&p[3]==='stock'&&p[9]>0&&cart[k].n+1>p[9])return alertBox('На складе осталось '+p[9]+' шт.');cart[k].n+=d;if(cart[k].n<1){const key=cartKey(cart[k]);cart.splice(k,1);if(Array.isArray(selectedCart))selectedCart=selectedCart.filter(x=>x!==key)}save('vc',cart);saveCartSelection();lines()}
+function sum(){const list=selectedLines(),subtotal=list.reduce((a,l)=>a+P[l.i][2]*l.n,0),fast=allCartInStock(list),delivery=fast?'Доставка 1 день · Карго 0 сум':'Цена за карго выясняется через пару дней после заказа';if($('tot'))$('tot').textContent=som(subtotal);if($('checkoutDeliveryNote'))$('checkoutDeliveryNote').textContent=delivery;return subtotal}
+function updateCheckoutSummary(){
+ updateDeliveryChoice();sum();
+ const el=$('checkoutItems');if(!el)return;
+ const rows=selectedLines().map(l=>{
+  const p=P[l.i]||[],row=document.createElement('div');
+  row.className='checkout-item';
+  const thumb=document.createElement('div');thumb.className='checkout-item-thumb';
+  const src=Array.isArray(p[12])&&p[12].length?p[12][0]:(typeof p[1]==='string'&&/^https?:|^\//.test(p[1])?p[1]:'');
+  if(src){const img=document.createElement('img');img.src=src;img.alt=String(p[0]||'Товар');img.loading='lazy';img.onerror=()=>{img.remove();thumb.textContent='👕'};thumb.append(img)}
+  else thumb.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';
+  const info=document.createElement('div');info.className='checkout-item-info';
+  const name=document.createElement('b');name.className='checkout-item-name';name.textContent=String(p[0]||'Товар');
+  const meta=document.createElement('small');meta.className='checkout-item-meta';meta.textContent=(l.s?'Размер '+l.s+' · ':'')+'× '+l.n;
+  info.append(name,meta);
+  const price=document.createElement('strong');price.className='checkout-item-price';price.textContent=som(Number(p[2]||0)*l.n);
+  row.append(thumb,info,price);return row;
+ });
+ el.replaceChildren(...rows);
+ if(!rows.length){const empty=document.createElement('p');empty.className='m';empty.textContent='Выберите товары в корзине.';el.append(empty)}
+}
+async function loadCheckoutSettings(){try{const r=await fetch('/api/store-settings',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось загрузить реквизиты');if(d.delivery){RATE={auto:Number(d.delivery.autoRatePer100g??11000),air:Number(d.delivery.airRatePer100g??14000)};updateDeliveryChoice();sum()}checkoutPayment=d.payment||{};const el=$('paymentDetails');const card=String(checkoutPayment.cardNumber||'').trim(),recipient=String(checkoutPayment.recipient||'').trim(),note=String(checkoutPayment.note||'').trim();el.innerHTML=card?'<div class="payment-line"><small>Номер карты / счёта</small><b>'+esc(card)+'</b><button type="button" onclick="copyPayment(\'card\')">Копировать</button></div>'+(recipient?'<div class="payment-line"><small>Получатель</small><b>'+esc(recipient)+'</b></div>':'')+(note?'<p class="m">'+esc(note)+'</p>':''):'<p class="payment-warning">Реквизиты оплаты ещё не настроены. Магазин не может принять оплату онлайн.</p>';const btn=$('placeOrderButton');if(btn)btn.disabled=!card;}catch(e){$('paymentDetails').innerHTML='<p class="payment-warning">Не удалось загрузить реквизиты. Обновите страницу.</p>';console.error(e)}}
+function copyPayment(kind){const value=kind==='card'?checkoutPayment?.cardNumber||'':'';if(value)navigator.clipboard?.writeText(value).then(()=>alertBox('Реквизиты скопированы')).catch(()=>alertBox(value))}
+function previewReceipt(input){const file=input.files?.[0],out=$('receiptPreview');if(!file){out.innerHTML='';return}if(file.size>5*1024*1024){input.value='';out.innerHTML='';return alertBox('Чек должен быть не больше 5 МБ')}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){input.value='';out.innerHTML='';return alertBox('Поддерживаются JPG, PNG и WEBP')}const url=URL.createObjectURL(file);out.innerHTML='<img class="receipt-preview-img" src="'+url+'" alt="Предпросмотр чека"><button type="button" onclick="clearReceipt()">Удалить чек</button>'}
+function clearReceipt(){$('receiptFile').value='';$('receiptPreview').innerHTML=''}
+function openCheckout(){if(!selectedLines().length)return alertBox('Выберите хотя бы один товар');go('checkout')}
+function order(){return orderDb()}
+async function mine(){
+ const out=$('orders');
+ out.innerHTML='<p class="m">Загружаем ваши заказы…</p>';
+ try{
+  const [r,sr]=await Promise.all([fetch('/api/account/orders/details?view=full-v1',{cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/json','Cache-Control':'no-cache'}}),fetch('/api/store-settings',{cache:'no-store'})]);
+  const d=await r.json(),settings=await sr.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.error||'Не удалось загрузить заказы');
+  if(!d.authenticated){out.innerHTML='<div class="box order-empty"><div class="order-empty-icon">⌑</div><b>Заказы появятся здесь</b><p class="m">Оформите заказ, и его статус и оплата будут доступны в этом разделе.</p></div>';return}
+  const names={new:'Новый',processing:'В обработке',shipped:'Отправлен',delivered:'Доставлен',cancelled:'Отменён'};
+  const delivery={one_day:'Доставка 1 день',air:'Авиа',auto:'Авто'};
+  const paymentStatus={pending:'Ожидает оплаты',pending_review:'Проверяем оплату',paid:'Оплачено',rejected:'Чек отклонён'};
+  const cargoStatus={not_calculated:'Ещё не рассчитано',pending:'Ожидает оплаты',pending_review:'Чек на проверке',paid:'Оплачено',rejected:'Чек отклонён'};
+  const statusClass={new:'is-new',processing:'is-progress',shipped:'is-progress',delivered:'is-done',cancelled:'is-cancelled'};
+  const payClass={pending:'is-wait',pending_review:'is-progress',paid:'is-done',rejected:'is-cancelled'};
+  const payCard=String(settings.payment?.cardNumber||''),recipient=String(settings.payment?.recipient||'');
+  const orders=d.orders||[];
+  if(!orders.length){out.innerHTML='<div class="box order-empty"><div class="order-empty-icon">⌑</div><b>Пока нет заказов</b><p class="m">Когда вы оформите покупку, она появится здесь.</p></div>';return}
+  out.innerHTML=orders.map(o=>{
+   const orderItems=Array.isArray(o.items)?o.items:(typeof o.items==='string'?JSON.parse(o.items||'[]'):[]);const items=orderItems.map(i=>'<div class="order-product"><div class="order-product-copy"><b>'+esc(i.product_name)+'</b><span>'+['Размер '+esc(i.size_label||'—'),i.color_label?'Цвет '+esc(i.color_label):'', '× '+i.quantity].filter(Boolean).join(' · ')+'</span></div><strong>'+som(i.line_total_uzs)+'</strong></div>').join('');
+   const paid=o.cargo_payment_status==='paid',review=o.cargo_payment_status==='pending_review';
+   let cargo='';
+   if(o.delivery_method==='one_day'){
+    cargo='<section class="order-cargo order-cargo-free"><div class="order-section-heading"><div><span class="order-eyebrow">ДОСТАВКА</span><h3>Карго</h3></div><span class="order-status is-done">Бесплатно</span></div><div class="order-cargo-total"><span>Стоимость карго</span><strong>0 сум</strong></div><p class="order-note order-success">Для товаров в наличии карго оплачивать не нужно.</p>'+renderOrderTracking(o)+'</section>';
+   }else if(Number(o.cargo_fee_uzs)>0){
+    cargo='<section class="order-cargo"><div class="order-section-heading"><div><span class="order-eyebrow">РАСЧЁТ ДОСТАВКИ</span><h3>Карго</h3></div><span class="order-status '+(payClass[o.cargo_payment_status]||'is-wait')+'">'+esc(cargoStatus[o.cargo_payment_status]||'Ожидает оплаты')+'</span></div><div class="order-cargo-breakdown"><div><span>Фактический вес</span><b>'+((Number(o.cargo_weight_grams)||0)/1000).toFixed(3)+' кг</b></div><div><span>Вес к оплате</span><b>'+((Number(o.cargo_billable_weight_grams)||0)/1000).toFixed(2)+' кг</b></div></div><div class="order-cargo-total"><span>Итого за карго</span><strong>'+som(o.cargo_fee_uzs)+'</strong></div>';
+    if(paid)cargo+='<p class="order-note order-success">Оплата карго подтверждена. Спасибо!</p>';
+    else if(review)cargo+='<p class="order-note">Чек получен. Администратор проверяет оплату.</p>';
+    else cargo+='<div class="order-cargo-pay">'+(payCard?'<div class="order-requisite"><span>Номер карты</span><div><b>'+esc(payCard)+'</b><button type="button" class="order-copy" onclick="copyCargoCard()">Копировать</button></div></div>':'<p class="order-note">Реквизиты оплаты пока не настроены. Свяжитесь с администратором.</p>')+(recipient?'<div class="order-requisite"><span>Получатель</span><b>'+esc(recipient)+'</b></div>':'')+'<label class="order-upload"><span>Чек оплаты</span><input type="file" id="cargoReceipt_'+esc(o.id)+'" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG или WEBP · до 5 МБ</small></label><button class="main w order-pay-button" type="button" onclick="submitCargoPayment(\''+esc(o.id)+'\',this)" '+(!payCard?'disabled':'')+'>Оплатить карго и отправить чек</button></div>';
+    cargo+=renderOrderTracking(o)+'</section>';
+   }else{
+    cargo='<section class="order-cargo order-cargo-pending"><div class="order-section-heading"><div><span class="order-eyebrow">РАСЧЁТ ДОСТАВКИ</span><h3>Карго</h3></div><span class="order-status is-wait">Ожидает расчёта</span></div><p class="order-note">Стоимость карго рассчитывается администратором отдельно. После расчёта здесь появятся вес, сумма и кнопка оплаты.</p>'+renderOrderTracking(o)+'</section>';
+   }
+   return '<article class="box order-card"><header class="order-card-head"><div><span class="order-eyebrow">ЗАКАЗ</span><h2>№'+esc(o.order_number)+'</h2><time>'+new Date(o.created_at).toLocaleString('ru-RU')+'</time></div><span class="order-status '+(statusClass[o.status]||'is-new')+'">'+esc(names[o.status]||o.status)+'</span></header><div class="order-status-row"><span>Оплата заказа</span><span class="order-status '+(payClass[o.payment_status]||'is-wait')+'">'+esc(paymentStatus[o.payment_status]||'Проверяется')+'</span></div><div class="order-delivery-row"><span>Доставка</span><b>'+esc(delivery[o.delivery_method]||o.delivery_method)+'</b></div><section class="order-items"><div class="order-eyebrow">СОСТАВ ЗАКАЗА</div>'+items+'</section><div class="order-total-row"><span>Итого за товары</span><strong>'+som(o.total_uzs)+'</strong></div>'+cargo+'</article>'
+  }).join('');
+ }catch(e){out.innerHTML='<div class="box order-empty"><p class="m">'+esc(e.message||'Не удалось загрузить заказы')+'</p><button class="w" onclick="mine()">Обновить</button></div>'}
+}
+function renderOrderTracking(o){
+ const status=String(o.status||'new');
+ const payment=String(o.payment_status||'pending');
+ const step=status==='delivered'?4:status==='shipped'?3:status==='processing'?2:payment==='paid'?1:0;
+ const labels=['Проверяется','Оплачен','Собирается','Отправлен','Доставлен'];
+ const stages=labels.map((label,index)=>'<span class="order-progress-segment '+(index<step?'is-done':index===step?'is-current':'')+'" aria-label="'+label+'"></span>').join('');
+ const names=labels.map((label,index)=>'<span class="order-progress-label '+(index===step?'is-current':index<step?'is-done':'')+'">'+label+'</span>').join('');
+ const parcel='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 10.2 16 4.5l11.5 5.7v12L16 28l-11.5-5.8z" fill="#18243f" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.8 10.3 16 16l11.2-5.7M16 16v12M10.2 7.4l11.5 5.8v5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+ const descriptions=['Заказ принят. Проверяем оплату и данные.','Оплата подтверждена. Заказ передан на подготовку.','Заказ собирается и готовится к отправке.','Посылка отправлена и находится в пути.','Заказ доставлен. Спасибо за покупку!'];
+ return '<section class="order-tracking" data-order-stage="'+step+'" aria-label="Статус выполнения заказа"><div class="order-tracking-head"><div><span class="order-eyebrow">СТАТУС ЗАКАЗА</span><h3>Путь вашей посылки</h3></div><b class="order-tracking-count">'+(step+1)+' / 5</b></div><div class="order-progress-wrap" style="--active-step:'+step+'"><div class="order-progress-package">'+parcel+'</div><div class="order-progress-bars">'+stages+'</div></div><div class="order-progress-labels">'+names+'</div><p class="order-track-caption">'+descriptions[step]+'</p></section>';
+}
+function copyCargoCard(){const value=String(checkoutPayment?.cardNumber||'');if(value)navigator.clipboard?.writeText(value).then(()=>alertBox('Реквизиты скопированы')).catch(()=>alertBox(value));else fetch('/api/store-settings').then(r=>r.json()).then(d=>{const v=String(d.payment?.cardNumber||'');if(v)navigator.clipboard?.writeText(v).then(()=>alertBox('Реквизиты скопированы')).catch(()=>alertBox(v));});}
+async function submitCargoPayment(id,button){const input=document.getElementById('cargoReceipt_'+id),file=input?.files?.[0];if(!file)return alertBox('Загрузите фотографию чека за карго');if(file.size>5*1024*1024)return alertBox('Чек должен быть не больше 5 МБ');if(!['image/jpeg','image/png','image/webp'].includes(file.type))return alertBox('Поддерживаются JPG, PNG и WEBP');button.disabled=true;button.textContent='Отправляем чек…';try{const fd=new FormData();fd.append('file',file);const upload=await fetch('/api/payment-receipt',{method:'POST',body:fd}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось загрузить чек');return d});const result=await fetch('/api/account/orders/'+encodeURIComponent(id)+'/cargo-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receiptUrl:upload.url})}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось отправить чек');return d});alertBox('Чек за карго отправлен на проверку');await mine();}catch(e){alertBox(e.message||'Не удалось отправить чек');button.disabled=false;button.textContent='Оплатить карго и отправить чек';}}
+
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{way=b.dataset.d;cargo();sum()});
+function billableWeight(g){return g>0?Math.ceil(g/100)*100:0}
+function cargoCost(g,method=way){const rounded=billableWeight(g);return rounded/100*(Number(RATE[method])||0)}
+async function loadCargoRates(){try{const r=await fetch('/api/store-settings',{cache:'no-store'}),d=await r.json();if(r.ok&&d.delivery){RATE={auto:Number(d.delivery.autoRatePer100g??11000),air:Number(d.delivery.airRatePer100g??14000)};const m=$('cargoMethod');if(m){m.options[0].text='Авто · '+som(RATE.auto)+' / 100 г';m.options[1].text='Авиа · '+som(RATE.air)+' / 100 г'}cargo();sum()}}catch(e){console.warn('Cargo rates:',e)}}
+function cargo(){const g=W[$('ci').value][1]*Math.max(1,+$('cn').value),method=$('cargoMethod')?.value||'auto',rounded=billableWeight(g),fee=cargoCost(g,method);$('cr').textContent=(g/1000).toLocaleString('ru-RU')+' кг · к расчёту '+rounded+' г · карго '+som(fee)}
+$('ci').innerHTML=W.map((w,i)=>`<option value="${i}">${w[0]}</option>`).join('');$('ci').onchange=$('cn').oninput=cargo;$('cargoMethod').onchange=cargo;
+
+// Legacy FAQ initializer removed: the profile now uses dedicated social links.
+const SVG={t:'M8 3l4 2 4-2 6 4-3 4-2-1v11H7V10l-2 1-3-4z',h:'M9 2h6l2 3 4 3 2 11-4 1-1-7v9H6v-9l-1 7-4-1L3 8l4-3zM9 4l3 4 3-4z',j:'M6 2h12l2 20h-6l-2-12-2 12H4z',k:'M8 2l4 3 4-3 5 4 2 14-4 1-1-8v10h-5V7h-2v15H6V12l-1 9-4-1L3 6z'};
+const art=k=>SVG[k]?`<svg viewBox="0 0 24 24"><path d="${SVG[k]}"/></svg>`:`<span>${k}</span>`;
+function tg(t){window.open((TG?'https://t.me/'+TG+'?text=':'https://t.me/share/url?url=%20&text=')+encodeURIComponent(t),'_blank')}
+function see(){$('tabs').scrollIntoView({behavior:'smooth'})}
+function pick(c){cat=c;cats();draw();see()}
+function group(p){const s=String(p[5]||'').trim().toLowerCase();if(['обувь','shoes','footwear','sneakers','trainers'].includes(s))return 'Обувь';if(['носки','аксессуары','accessories','socks','bags','caps','hats'].includes(s))return 'Аксессуары';return 'Одежда'}
+function cats(){const base=[['','✦','Всё'],['Одежда',art('t'),'Одежда'],['Обувь','👟','Обувь'],['Аксессуары','🧦','Аксессуары'],['new','🔥','Новинки']];$('cats').innerHTML=base.map(a=>'<button class="'+(a[0]===cat?'on':'')+'" onclick="pick('+esc(JSON.stringify(a[0]))+')"><i>'+a[1]+'</i>'+esc(a[2])+'</button>').join('')}
+let back=0;
+function leave(){go('catalog');scrollTo(0,back)}
+function setSize(i,s,b){size[i]=s;[...b.parentNode.children].forEach(x=>{x.classList.remove('on','main');if(x===b)x.classList.add('main')})}
+function setColor(i,c,b){selectedColor[i]=c;[...b.parentNode.children].forEach(x=>x.classList.toggle('main',x===b));const image=P[i]?.[14]?.[c];const hero=$('detailHero');if(image&&hero)hero.src=image;}
+function openItem(i){
+ const p=P[i],colors=Array.isArray(p[13])?p[13].map(String):[],heart=()=>fav.includes(i)?'♥ В избранном':'♡ В избранное';
+ const choices=Array.isArray(p[7])&&p[7].length?p[7].map(String):(p[1]==='🧦'?['Единый размер']:p[1]==='👟'?['40','41','42','43']:['S','M','L','XL']);
+ if(!size[i]||!choices.includes(String(size[i])))size[i]=choices[0]||'Без размера';
+ if(!selectedColor[i]||!colors.includes(String(selectedColor[i])))selectedColor[i]=colors[0]||'';
+ if($('catalog').classList.contains('on'))back=scrollY;
+ const sizePicker='<div class="box"><h2>Размер</h2><p class="m">Выберите подходящий размер</p><div class="row" id="detailSizeChoices">'+choices.map(s=>'<button type="button" class="'+(String(size[i])===s?'main':'')+'" onclick="setSize('+i+','+esc(JSON.stringify(s))+',this)">'+esc(s)+'</button>').join('')+'</div></div>';
+ const colorPicker=colors.length?'<div class="box"><h2>Цвет</h2><p class="m">Выберите цвет</p><div class="row">'+colors.map(c=>'<button type="button" class="'+(selectedColor[i]===c?'main':'')+'" onclick="setColor('+i+','+esc(JSON.stringify(c))+',this)">'+esc(c)+'</button>').join('')+'</div></div>':'';
+ $('pg').innerHTML=`<button onclick="leave()">← Назад</button><div class="pic big">${(p[14]?.[selectedColor[i]]||p[12]?.[0])?`<img id="detailHero" src="${esc(p[14]?.[selectedColor[i]]||p[12]?.[0])}" alt="${esc(p[0])}">`:art(p[1])}<small>${p[3]=='stock'?'В наличии':'Под заказ'}</small></div>${p[12]?.length>1?`<div class="product-gallery-strip">${p[12].map((url,n)=>`<button type="button" onclick="document.getElementById('detailHero').src='${esc(url)}'" aria-label="Фото ${n+1}"><img src="${esc(url)}" alt=""></button>`).join('')}</div>`:''}<h2>${esc(p[0])}</h2><p class="price">${som(p[2])}</p>${sizePicker}${colorPicker}<div class="row"><button class="main w" onclick="add(${i})">В корзину</button><button class="w" id="hb">${heart()}</button></div><div class="box"><h2>Доставка</h2><p>${p[3]=='stock'&&p[9]>0?'Товар в наличии. Доставка — 1 день. Карго бесплатно, 0 сум.':'Из Китая: авиа 3–7 дней, авто 12–15 дней. Авто — 11 000 сум / 100 г, авиа — 14 000 сум / 100 г; вес округляется вверх до ближайших 100 г.'}</p></div><div class="box"><h2>Отзывы покупателей</h2><p class="m">Оставить отзыв можно после доставки. Подтвердите заказ номером и телефоном.</p><div id="productReviews"><p class="m">Загружаем отзывы…</p></div></div>`;
+ $('hb').onclick=e=>{like(i);e.target.textContent=heart()};
+ go('item');loadProductReviews(i)
+}
+async function loadProductReviews(i){const box=$('productReviews');if(!box)return;try{const r=await fetch('/api/reviews?productId='+encodeURIComponent(P[i][8]));const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');box.innerHTML=d.length?d.map(x=>'<div class="box"><b>'+('★'.repeat(x.rating))+'<span class="m">'+('☆'.repeat(5-x.rating))+'</span></b><p>'+esc(x.review_text)+'</p><small class="m">'+new Date(x.created_at).toLocaleDateString('ru-RU')+'</small></div>').join(''):'<p class="m">Пока нет отзывов. Будьте первым!</p>'}catch(e){box.innerHTML='<p class="m">Не удалось загрузить отзывы.</p>'}}
+$('grid').addEventListener('click',e=>{const t=e.target.closest('.pic,.card>p');if(t)openItem(+t.closest('.card').dataset.id)});
+function tilt(c){c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`rotateY(${(e.clientX-r.left)/r.width*14-7}deg) rotateX(${7-(e.clientY-r.top)/r.height*14}deg)`};c.onpointerleave=c.onpointerup=c.onpointercancel=()=>c.style.transform=''}
+function fly(){const r=event.target.getBoundingClientRect(),d=document.createElement('i');d.className='fly';d.style.cssText=`left:${r.x+r.width/2}px;top:${r.y}px`;document.body.append(d);d.offsetWidth;d.style.left='62%';d.style.top=innerHeight-40+'px';setTimeout(()=>d.remove(),800)}
+function badge(){const n=cart.reduce((a,l)=>a+l.n,0);const labels=$('nav').querySelectorAll('button[data-p] > span:last-child');if(labels[1])labels[1].textContent='Избранное'+(fav.length?' · '+fav.length:'');if(labels[2])labels[2].textContent='Корзина'+(n?' · '+n:'')}
+async function loadAccount(){try{const r=await fetch('/api/account/me');const d=await r.json();if(d.authenticated){$('accountState').textContent=d.customer.full_name+' · '+d.customer.phone;$('loginButton').hidden=true;$('registerButton').hidden=true}else{$('accountState').textContent='Войдите, чтобы заказывать';$('loginButton').hidden=false;$('registerButton').hidden=false}}catch(e){console.error(e)}}
+async function connectTelegram(buttonId='loginButton'){const b=$(buttonId);b.disabled=true;const original=b.textContent;b.textContent='Подключаем…';const tab=window.open('about:blank','_blank');try{const r=await fetch('/api/account/telegram/link',{method:'POST'}),d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось создать ссылку');if(tab)tab.location.href=d.url;else{alertBox('Разрешите открытие Telegram или откройте ссылку вручную: '+d.url);b.disabled=false;b.textContent=original;return}const token=d.token,started=Date.now();const poll=setInterval(async()=>{try{const s=await fetch('/api/account/telegram/status?token='+encodeURIComponent(token)),v=await s.json();if(v.status==='connected'){clearInterval(poll);await loadAccount();await mine();alertBox('Аккаунт VELTO.SHOP успешно подключён!')}else if(v.status==='expired'||Date.now()-started>600000){clearInterval(poll);b.disabled=false;b.textContent=original;alertBox('Время подключения истекло. Попробуйте снова.')}}catch(e){console.error(e)}},2500)}catch(e){if(tab)tab.close();alertBox(e.message||'Ошибка подключения');b.disabled=false;b.textContent=original}}
+
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+// Legacy carousel auto-scroll removed: the active VELTO banner has its own controller.
+const cv=document.createElement('canvas'),cx=cv.getContext('2d');cv.id='fx';document.body.append(cv);const D=[...Array(35)].map(()=>[Math.random(),Math.random(),Math.random()*2+.5]);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)(function f(){if(cv.width!=innerWidth){cv.width=innerWidth;cv.height=innerHeight}cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#4763ff88';D.forEach(d=>{d[1]=(d[1]-d[2]/4000+1)%1;cx.beginPath();cx.arc(d[0]*cv.width,d[1]*cv.height,d[2],0,7);cx.fill()});requestAnimationFrame(f)})();
+cats();filter('all');cargo();badge();loadAccount();
+
+let tok='',edit=null,rows=[];try{tok=sessionStorage.vt||''}catch{}
+async function api(path,o={}){const r=await fetch(SB+path,{...o,headers:{apikey:KEY,...(tok&&{Authorization:'Bearer '+tok}),'Content-Type':'application/json',...o.headers}}),d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||d?.msg||d?.error_description||'Ошибка '+r.status);return d}
+const send=(path,method,body)=>api(path,{method,body:JSON.stringify(body)});
+async function loadRecentReviews(){
+ const track=$('reviewTickerTrack');if(!track)return;
+ try{
+  const response=await fetch('/api/reviews/recent',{cache:'no-store'});
+  if(!response.ok)throw Error('Reviews unavailable');
+  const data=await response.json(),items=Array.isArray(data.reviews)?data.reviews:[];
+  const avg=$('reviewTickerAverage'),count=$('reviewTickerCount');
+  if(avg)avg.textContent=items.length?Number(data.averageRating||0).toFixed(1):'—';
+  if(count)count.textContent=items.length?(Number(data.reviewCount||items.length)+' отзывов'):'Пока без отзывов';
+  track.replaceChildren();
+  if(!items.length){const empty=document.createElement('p');empty.className='review-ticker-empty';empty.textContent='Пока нет опубликованных отзывов. Они появятся здесь после публикации.';track.append(empty);track.classList.remove('is-moving');return}
+  const makeCard=r=>{
+   const card=document.createElement('article');card.className='review-ticker-card';
+   const photo=document.createElement('img');photo.className='review-ticker-photo';photo.alt=String(r.product_name||'Товар');photo.loading='lazy';
+   if(r.image_url){photo.src=r.image_url;photo.onerror=()=>{photo.removeAttribute('src');photo.style.display='none'}}
+   else photo.style.display='none';
+   const content=document.createElement('div');content.className='review-ticker-content';
+   const meta=document.createElement('div');meta.className='review-ticker-meta';
+   const author=document.createElement('span');author.className='review-ticker-author';author.textContent='Анонимный покупатель';
+   const stars=document.createElement('span');stars.className='review-ticker-stars';stars.textContent='★'.repeat(Math.max(0,Math.min(5,Number(r.rating)||0)));
+   meta.append(author,stars);
+   const body=document.createElement('p');body.className='review-ticker-text';body.textContent=String(r.review_text||'Оценка товара');
+   const product=document.createElement('small');product.className='review-ticker-product';product.textContent=String(r.product_name||'Товар');
+   content.append(meta,body,product);card.append(photo,content);return card;
+  };
+  const cards=items.map(makeCard);
+  cards.forEach(card=>track.append(card));
+  if(cards.length>0){cards.forEach(card=>track.append(card.cloneNode(true)));track.classList.toggle('is-moving',cards.length>0)}
+ }catch(e){console.warn('VELTO reviews ticker:',e)}
+}
+async function loadDb(){
+ const grid=$('grid');
+ if(grid)grid.textContent='Загружаем товары…';
+ let list;
+ try{
+  const response=await fetch('/api/products',{cache:'no-store'});
+  if(!response.ok)throw Error('Каталог временно недоступен ('+response.status+')');
+  const payload=await response.json();
+  list=Array.isArray(payload)?payload:(Array.isArray(payload.products)?payload.products:Array.isArray(payload.data)?payload.data:[]);
+ }catch(e){console.error('VELTO API:',e);if(grid)grid.textContent='Не удалось загрузить каталог. Обновите страницу чуть позже.';return}
+ P.splice(0,P.length,...list.map(r=>{
+  const image=typeof r.image_url==='string'&&r.image_url?r.image_url:(Array.isArray(r.gallery)?r.gallery[0]:'');
+  const mode=String(r.product_mode||r.mode||'').toUpperCase();
+  const available=mode==='IN_STOCK'||mode==='STOCK'||mode==='IN STOCK';
+  return [String(r.name||'Товар'),image|| (r.category==='Обувь'?'👟':r.category==='Аксессуары'?'🧦':'t'),Number(r.price_uzs||r.price||0),available?'stock':'order',Number(r.weight_grams||r.weight||0),String(r.category||'Одежда'),!!r.is_featured,Array.isArray(r.sizes)?r.sizes.map(x=>String(x)):[],r.id,Number(r.stock_quantity||0),Number(r.rating||0),Number(r.review_count||r.reviewCount||0),Array.isArray(r.gallery)?r.gallery:(image?[image]:[]),Array.isArray(r.colors)?r.colors.map(x=>String(x)):[],r.colorImages&&typeof r.colorImages==='object'?r.colorImages:{}];
+ }));
+ try{cats()}catch(e){console.error('VELTO categories:',e)}
+ try{draw()}catch(e){console.error('VELTO product cards:',e);if(grid)grid.textContent='Не удалось отобразить карточки. Проверьте консоль.'}
+ try{drawFavorites()}catch(e){console.error('VELTO favorites:',e)}
+ try{badge()}catch(e){console.error('VELTO cart badge:',e)}
+ try{renderVBannerProducts()}catch(e){console.error('VELTO stock banner:',e)}
+ if(!P.length&&grid)grid.textContent='Пока нет опубликованных товаров.';
+}async function orderDb(){const items=selectedLines();if(!items.length)return alertBox('Выберите хотя бы один товар');if(![$('nm'),$('ph'),$('ad')].every(x=>x.value.trim()))return alertBox('Заполните имя, телефон и адрес');const receipt=$('receiptFile').files?.[0];if(!receipt)return alertBox('Загрузите фотографию чека');if(!checkoutPayment?.cardNumber)return alertBox('Реквизиты оплаты ещё не настроены');const b=$('placeOrderButton');b.disabled=true;b.textContent='Отправляем заказ…';try{const fd=new FormData();fd.append('file',receipt);const uploaded=await fetch('/api/payment-receipt',{method:'POST',body:fd}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось загрузить чек');return d});const deliveryMethod=allCartInStock(items)?'one_day':way;const orderTotal=items.reduce((a,l)=>a+P[l.i][2]*l.n,0);const payload={customerName:$('nm').value.trim(),phone:$('ph').value.trim(),address:$('ad').value.trim(),delivery:deliveryMethod,comment:$('cm').value,promo:$('pr').value,receiptUrl:uploaded.url,items:items.map(x=>({productId:P[x.i][8],name:P[x.i][0],size:x.s,color:x.c||'',quantity:x.n,unitPrice:P[x.i][2],mode:P[x.i][3]==='stock'?'IN_STOCK':'PREORDER'}))};const o=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось оформить заказ');return d});orders.unshift({id:o.orderId,orderNumber:o.orderNumber,total:Number(o.totalUzs??orderTotal),way:deliveryMethod,got:false});const selectedKeys=items.map(cartKey);cart=cart.filter(l=>!selectedKeys.includes(cartKey(l)));selectedCart=(selectedCart||[]).filter(k=>cart.some(l=>cartKey(l)===k));save('vc',cart);save('vcs',selectedCart);badge();go('profile');alertBox('Заказ №'+o.orderNumber+' принят. Чек отправлен на проверку.')}catch(e){alertBox(e.message||'Ошибка оформления заказа')}finally{b.disabled=false;b.textContent='Подтвердить заказ'}}async function mineDb(){const ids=orders.map(o=>o.id).filter(Boolean),l=ids.length?await send('/rest/v1/rpc/order_status','POST',{p_ids:ids}).catch(()=>[]):[];$('orders').innerHTML=l.map(o=>`<div class="box">Заказ №${o.number}, ${som(o.total)}<br><span class="m">${esc(o.status)}</span></div>`).join('')||'<p class="m">Заказов пока нет.</p>'}
+async function login(){try{tok=(await send('/auth/v1/token?grant_type=password','POST',{email:$('em').value,password:$('pw').value})).access_token;try{sessionStorage.vt=tok}catch{}adm('o')}catch(e){alertBox(e.message)}}
+function out(){try{sessionStorage.removeItem('vt')}catch{}location.hash='';location.reload()}
+async function adm(t,row){go('admin');const a=$('admin');if(!SB)return a.innerHTML='<p>Сначала подключите базу.</p>';
+if(!tok)return a.innerHTML='<div class="box"><h2>Вход</h2><input id="em" type="email" placeholder="Электронная почта"><input id="pw" type="password" placeholder="Пароль"><button class="main w" onclick="login()">Войти</button></div>';
+$('nav').innerHTML=`<button onclick="adm('o')">Заказы</button><button onclick="adm('p')">Товары</button><button onclick="adm('f')">Добавить</button><button onclick="out()">Выйти</button>`;
+try{if(t=='o'){const l=await api('/rest/v1/orders?select=*&order=created_at.desc&limit=100');a.innerHTML='<h2>Заказы</h2>'+l.map(o=>`<div class="box">№${o.number}, ${som(o.total)}<br>${esc(o.name)}, <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><br>${esc(o.address)}, ${o.delivery=='air'?'авиа':'авто'}<br>${o.items.map(i=>`${esc(i.name)}, ${esc(i.size)} × ${i.qty}`).join('<br>')}<br><span class="m">${esc(o.comment||'')}</span><select onchange="setStatus('${o.id}',this.value)">${['Новый','Подтверждён','В пути','Прибыл','Доставлен','Отменён'].map(s=>`<option${s==o.status?' selected':''}>${s}</option>`).join('')}</select></div>`).join('')}
+if(t=='p'){rows=await api('/rest/v1/products?select=*&order=created_at.desc');a.innerHTML='<h2>Товары</h2>'+rows.map((r,k)=>`<div class="box">${esc(r.name)}, ${som(r.price)}${r.active?'':' (скрыт)'}<div class="row"><button onclick="adm('f',rows[${k}])">Изменить</button><button onclick="hide(${k})">${r.active?'Скрыть':'Показать'}</button></div></div>`).join('')}
+if(t=='f'){edit=row||null;const r=row||{name:'',price:'',category:'Одежда',sizes:['S','M','L','XL'],stock:0,preorder:true};a.innerHTML=`<div class="box"><h2>${row?'Изменить':'Новый товар'}</h2><input id="f1" placeholder="Название" value="${esc(r.name)}"><input id="f2" type="number" placeholder="Цена, сум" value="${r.price}"><select id="f3">${['Одежда','Обувь','Аксессуары'].map(c=>`<option${c==r.category?' selected':''}>${c}</option>`).join('')}</select><label>Размеры через запятую<input id="f4" value="${esc(r.sizes.join(','))}"></label><label>Остаток<input id="f6" type="number" value="${r.stock}"></label><p><label><input id="f7" type="checkbox" style="width:auto" ${r.preorder?'checked':''}> Под заказ</label></p><label>Фото<input id="f8" type="file" accept="image/*"></label><button class="main w" onclick="saveP(this)">Сохранить</button></div>`}}catch(e){alertBox(e.message);if(/JWT/i.test(e.message)){tok='';adm('o')}}}
+const setStatus=(id,status)=>send('/rest/v1/orders?id=eq.'+id,'PATCH',{status}).then(()=>alertBox('Сохранено'),e=>alertBox(e.message));
+const hide=k=>send('/rest/v1/products?id=eq.'+rows[k].id,'PATCH',{active:!rows[k].active}).then(()=>adm('p'),e=>alertBox(e.message));
+async function saveP(b){b.disabled=true;try{const v={name:$('f1').value.trim(),price:+$('f2').value,category:$('f3').value,sizes:$('f4').value.split(',').map(s=>s.trim()).filter(Boolean),stock:+$('f6').value,preorder:$('f7').checked},f=$('f8').files[0];if(!v.name||!v.price||!v.sizes.length)throw Error('Заполните название, цену и размеры');if(f){const n=Date.now()+'.'+f.name.split('.').pop().toLowerCase();await api('/storage/v1/object/photos/'+n,{method:'POST',body:f,headers:{'Content-Type':f.type}});v.image=SB+'/storage/v1/object/public/photos/'+n}await send('/rest/v1/products'+(edit?'?id=eq.'+edit.id:''),edit?'PATCH':'POST',v);alertBox('Товар сохранён');adm('p')}catch(e){alertBox(e.message);b.disabled=false}}
+const route=()=>location.hash=='#admin'&&adm('o');addEventListener('hashchange',route);
+P.length=0;draw();loadCargoRates();loadDb();loadRecentReviews();setInterval(()=>{if(document.visibilityState==='visible'){loadDb();loadRecentReviews()}},60000);
+route();
+</script>
+
+<!-- VELTO animated background: isolated, non-interactive layer -->
+<script>
+/* VELTO — анимированный фон. Вставьте этот <script> в конец <body>. */
+(()=>{
+if(document.getElementById('vbg'))return;
+document.head.insertAdjacentHTML('beforeend',`<style>
+html{background:#080f0c}body{background:transparent!important}main{position:relative;z-index:1}
+#vbg{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(90% 60% at 85% 0,#44695a,transparent 70%),linear-gradient(170deg,#17271f,#080f0c 70%)}
+#vbg canvas{width:100%;height:100%;display:block}
+#vbg .m{position:absolute;right:-1vw;top:0;writing-mode:vertical-rl;white-space:nowrap;font:800 min(24vw,150px)/1 Unbounded,system-ui,sans-serif;color:transparent;-webkit-text-stroke:1px #8cf0c41c;animation:vbm 70s linear infinite}
+@keyframes vbm{to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){#vbg .m{animation:none}}
+
+/* VELTO customer order history — clean mobile-first layout */
+#orders{display:grid;gap:14px;margin-top:16px}.order-card{padding:17px!important;margin:0!important;border:1px solid rgba(255,255,255,.09);border-radius:22px!important;background:linear-gradient(155deg,#17191b 0%,#101214 100%)!important;box-shadow:0 12px 30px #0003;overflow:hidden}.order-card-head,.order-section-heading,.order-status-row,.order-delivery-row,.order-total-row,.order-cargo-total,.order-cargo-meta{display:flex;align-items:center;justify-content:space-between;gap:12px}.order-card-head{align-items:flex-start;padding-bottom:15px;border-bottom:1px solid #ffffff16}.order-eyebrow{display:block;color:#92999b;font-size:10px;font-weight:800;letter-spacing:1.5px}.order-card-head h2{margin:4px 0 5px;font-size:19px;line-height:1.2;overflow-wrap:anywhere}.order-card-head time{font-size:12px;color:#92999b}.order-status{display:inline-flex;align-items:center;justify-content:center;max-width:48%;padding:7px 10px;border-radius:999px;font-size:11px;line-height:1.25;font-weight:750;text-align:center;background:#292d31;color:#cbd0d1}.order-status.is-new,.order-status.is-wait{background:#332b1b;color:#f1c979}.order-status.is-progress{background:#1d2c3b;color:#9ccaff}.order-status.is-done{background:#173329;color:#83dfb4}.order-status.is-cancelled{background:#3a2225;color:#ff9da4}.order-status-row,.order-delivery-row{padding:11px 0;border-bottom:1px solid #ffffff10;font-size:13px}.order-status-row>span:first-child,.order-delivery-row>span:first-child,.order-total-row>span,.order-cargo-meta>span{color:#a1a7aa}.order-items{padding:15px 0 5px}.order-items>.order-eyebrow{margin-bottom:7px}.order-product{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff0d}.order-product-copy{display:grid;gap:5px;min-width:0}.order-product-copy b{font-size:14px;overflow-wrap:anywhere}.order-product-copy span{font-size:12px;color:#a1a7aa;line-height:1.4}.order-product>strong{font-size:13px;white-space:nowrap}.order-total-row{padding:14px 0 3px}.order-total-row>span{font-size:13px}.order-total-row>strong{font-size:18px}.order-cargo{margin-top:16px;padding:15px;border:1px solid rgba(112,220,174,.22);border-radius:17px;background:linear-gradient(145deg,rgba(24,66,51,.28),rgba(17,26,23,.4))}.order-section-heading{align-items:center;margin-bottom:12px}.order-section-heading h3{margin:4px 0 0;font-size:19px}.order-section-heading .order-status{max-width:56%}.order-cargo-total{padding:12px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}.order-cargo-total>span{font-size:12px;color:#aab2af}.order-cargo-total>strong{font-size:21px;color:#9be5c2}.order-cargo-meta{padding:10px 0 2px;font-size:12px}.order-cargo-pay{display:grid;gap:10px;margin-top:13px}.order-requisite{display:grid;gap:7px;padding:11px 12px;border:1px solid #ffffff12;border-radius:12px;background:#090d0b66}.order-requisite>span,.order-upload>span{font-size:11px;color:#a5aeaa}.order-requisite>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.order-requisite b{font-size:15px;overflow-wrap:anywhere}.order-copy{padding:7px 10px;border:1px solid #ffffff24;border-radius:9px;background:#252a28;color:#fff;font-size:12px}.order-upload{display:grid;gap:8px;padding:12px;border:1px dashed #697a70;border-radius:12px;background:#090d0b55}.order-upload input{width:100%;max-width:100%;font-size:12px;color:#d9dfdc}.order-upload small{font-size:11px;color:#929d97}.order-pay-button{min-height:48px;border-radius:12px!important;font-size:14px!important;font-weight:750}.order-pay-button:disabled{opacity:.45}.order-note{margin:12px 0 0;color:#b8c2bd;font-size:12px;line-height:1.55}.order-success{color:#8ce0b7}.order-empty{text-align:center;padding:28px 18px!important;border:1px solid #ffffff12}.order-empty-icon{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border:1px solid #ffffff1b;border-radius:16px;color:#9be5c2;font-size:27px}.order-empty>b{font-size:16px}.order-empty .m{max-width:280px;margin:8px auto 0;line-height:1.5}
+@media(max-width:380px){.order-card{padding:14px!important}.order-card-head h2{font-size:17px}.order-status{font-size:10px;padding:6px 8px}.order-cargo{padding:12px}.order-cargo-total>strong{font-size:18px}}
+
+.order-cargo-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.order-cargo-breakdown>div{display:grid;gap:5px;padding:10px;border-radius:11px;background:#090d0b66;border:1px solid #ffffff10}.order-cargo-breakdown span{font-size:11px;color:#aab2af}.order-cargo-breakdown b{font-size:14px}.order-cargo-free{border-color:rgba(112,220,174,.3)}
+
+/* Keep order number and status readable on narrow phones */
+.order-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:10px}.order-card-head>div{min-width:0}.order-card-head h2{font-size:clamp(14px,4.2vw,19px);line-height:1.3;overflow-wrap:normal;word-break:normal;white-space:normal}.order-card-head .order-status{max-width:120px;white-space:normal}.order-card-head time{display:block}
+@media(max-width:380px){.order-card-head{grid-template-columns:minmax(0,1fr) auto}.order-card-head h2{font-size:14px}.order-card-head .order-status{max-width:105px}}
+
+/* Full cargo/order detail visibility */
+.order-items,.order-cargo{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}.order-product{display:flex!important}.order-cargo-breakdown{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.order-cargo-breakdown>div{display:grid;gap:5px;padding:11px;border:1px solid #ffffff14;border-radius:12px;background:#090d0b66}.order-cargo-breakdown span{color:#aab2af;font-size:12px}.order-cargo-breakdown b{font-size:15px}.order-cargo-total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0}.order-cargo-total strong{font-size:clamp(18px,5vw,23px);color:#9be5c2}.order-cargo-pay,.order-requisite,.order-upload{display:grid;gap:10px}
+
+/* Animated five-stage parcel tracker */
+.order-tracking{position:relative;margin-top:16px;padding:16px 13px 13px;border:1px solid rgba(113,139,255,.18);border-radius:18px;background:linear-gradient(145deg,rgba(23,31,61,.88),rgba(13,19,39,.96));overflow:hidden}.order-tracking-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:24px}.order-tracking-head h3{margin:5px 0 0;font-size:16px}.order-tracking-count{font-size:12px;font-weight:800;color:#9bb5ff;background:#27345f;padding:6px 9px;border-radius:99px;white-space:nowrap}.order-track{height:78px;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}.order-track-rail{position:absolute;left:10%;right:10%;top:13px;height:4px;border-radius:10px;background:#343b58;overflow:hidden}.order-track-rail i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#5579ff,#8ba5ff);transition:width .9s cubic-bezier(.2,.8,.2,1)}.order-track-step{z-index:1;display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center;gap:8px;color:#7882a8}.order-track-dot{width:26px;height:26px;border:4px solid #3a4260;border-radius:50%;background:#11182f;display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff;box-sizing:border-box;transition:all .35s}.order-track-step.is-complete .order-track-dot{background:#5579ff;border-color:#5579ff}.order-track-step.is-current .order-track-dot{background:#111a38;border-color:#6688ff;box-shadow:0 0 0 5px rgba(91,126,255,.15),0 0 18px rgba(91,126,255,.55)}.order-track-label{font-size:clamp(9px,2.65vw,11px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}.order-track-step.is-current .order-track-label{color:#f1f4ff;font-weight:800}.order-track-step.is-complete .order-track-label{color:#aebfff}.order-track-parcel{position:absolute;z-index:3;top:-18px;width:31px;height:31px;transform:translateX(-50%);color:#8eacff;filter:drop-shadow(0 3px 7px rgba(91,126,255,.45));transition:left .9s cubic-bezier(.2,.8,.2,1);animation:parcelBob 1.8s ease-in-out infinite;pointer-events:none}.order-track-parcel svg{width:100%;height:100%}.order-track-caption{margin:4px 0 0;padding-top:11px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;line-height:1.5;color:#aab4d2}.order-track-caption:before{content:'●';color:#7897ff;margin-right:7px;font-size:9px}@keyframes parcelBob{0%,100%{translate:0 0}50%{translate:0 -4px}}@media(prefers-reduced-motion:reduce){.order-track-parcel{animation:none}.order-track-rail i,.order-track-parcel{transition:none}}
+
+/* VELTO live five-stage order progress — embedded in every cargo card */
+.order-tracking{display:block!important;position:relative;margin-top:16px;padding:15px 12px 13px;border:1px solid rgba(111,143,255,.22);border-radius:16px;background:linear-gradient(145deg,rgba(22,31,58,.94),rgba(12,19,38,.98));overflow:hidden;visibility:visible!important;opacity:1!important}.order-tracking-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:26px}.order-tracking-head h3{margin:4px 0 0;font-size:15px;line-height:1.25}.order-tracking-count{flex-shrink:0;color:#b9caff;background:rgba(85,121,255,.16);border:1px solid rgba(112,145,255,.24);border-radius:999px;padding:6px 9px;font-size:11px}.order-progress-wrap{position:relative;padding-top:4px}.order-progress-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:center}.order-progress-segment{height:6px;border-radius:99px;background:#303a58;position:relative;overflow:hidden}.order-progress-segment.is-done{background:linear-gradient(90deg,#5277ff,#7797ff)}.order-progress-segment.is-current{background:#3b4b79;box-shadow:0 0 12px rgba(96,132,255,.22)}.order-progress-segment.is-current:after{content:'';position:absolute;inset:0;width:45%;border-radius:99px;background:linear-gradient(90deg,transparent,#b7caff,transparent);animation:veltoProgressShimmer 1.5s ease-in-out infinite}.order-progress-package{position:absolute;z-index:2;left:calc((var(--active-step) + .5)*20%);top:-22px;width:28px;height:28px;transform:translateX(-50%);color:#a9c0ff;filter:drop-shadow(0 3px 7px rgba(91,126,255,.42));transition:left .7s cubic-bezier(.2,.8,.2,1);animation:veltoParcelFloat 1.8s ease-in-out infinite}.order-progress-package svg{display:block;width:100%;height:100%}.order-progress-labels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}.order-progress-label{font-size:clamp(8px,2.35vw,10px);line-height:1.25;text-align:center;color:#7782a1;overflow-wrap:anywhere}.order-progress-label.is-done{color:#aabfff}.order-progress-label.is-current{color:#fff;font-weight:800}.order-track-caption{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;line-height:1.5;color:#aeb8d0}.order-track-caption:before{content:'●';color:#83a0ff;margin-right:7px;font-size:8px}@keyframes veltoProgressShimmer{0%{transform:translateX(-130%)}100%{transform:translateX(260%)}}@keyframes veltoParcelFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}@media(prefers-reduced-motion:reduce){.order-progress-segment.is-current:after,.order-progress-package{animation:none}.order-progress-package{transition:none}}
+</style>`);
+const box=document.createElement('div');box.id='vbg';box.setAttribute('aria-hidden','true');
+box.innerHTML='<canvas></canvas><div class="m">'+'VELTO\u00a0·\u00a0'.repeat(4)+'</div>';
+document.body.prepend(box);
+const cv=box.firstChild,gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+if(!gl){cv.remove();return}
+const FS=`precision highp float;
+uniform vec2 R,M;uniform float T,S;uniform vec3 W;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+float ring(vec2 p,vec2 c,float r,float w){float d=abs(length(p-c)-r);return 1.-smoothstep(0.,w,d)+.3*exp(-d*70.);}
+void main(){
+ vec2 uv=gl_FragCoord.xy/R;float as=R.x/R.y,px=1./R.y,t=T;vec2 p=vec2(uv.x*as,uv.y);
+ vec3 glow=vec3(.27,.41,.35),mint=vec3(.55,.94,.77);
+ vec3 col=mix(vec3(.028,.055,.044),vec3(.085,.145,.115),uv.y*uv.y);
+ vec2 q=vec2(fbm(p*1.7+t*.06),fbm(p*1.7+vec2(5.2,1.3)-t*.05));
+ float f=fbm(p*1.3+2.4*q+vec2(0.,S*.25)+t*.035);
+ col=mix(col,glow,smoothstep(.45,.85,f)*.55);
+ col+=mint*pow(smoothstep(.4,.95,q.x*f*1.8),2.)*.17;
+ col+=glow*exp(-length((uv-vec2(.92,1.02))*vec2(1.,1.4))*2.6)*(.75+.18*sin(t*.6));
+ for(int k=0;k<2;k++){
+  float o=float(k);
+  float base=.27+o*.34+.05*sin(S*1.3+o*2.)+.085*sin(p.x*3.+t*.35+o*2.4)+.12*(n(vec2(p.x*1.8-t*.13,o*7.))-.5);
+  float tw=sin(p.x*3.6-t*.5+o*1.9);
+  float env=(.35+.65*smoothstep(-.3,.9,sin(p.x*2.+t*.25+o*3.)))*(.4+.6*abs(tw))*(1.-.45*o);
+  for(int i=0;i<14;i++){
+   float j=float(i)/13.-.5;
+   float d=abs(uv.y-base-j*.13*tw-.01*sin(p.x*9.+t+j*6.));
+   col+=mint*((1.-smoothstep(0.,px*1.7,d))*.25+.00014/(d+.004))*env*(1.-abs(j));
+  }
+ }
+ col+=mint*(ring(p,vec2(as*.98,.93)+.02*vec2(sin(t*.3),cos(t*.23)),.25,px*1.6)*.11
+  +ring(p,vec2(as*.8,.47)+.035*vec2(sin(t*.5),cos(t*.41)),.04,px*2.)*.3
+  +ring(p,vec2(as*.1,.12)+.03*vec2(cos(t*.33),sin(t*.37)),.1,px*1.6)*.14);
+ float sw=uv.x*.6+uv.y*.5-(fract(t/8.)*3.-.9);col+=mint*exp(-sw*sw*55.)*.075;
+ vec2 m=p-vec2(M.x*as,M.y);col+=mint*exp(-dot(m,m)*24.)*.11;
+ float age=t-W.z,rd=length(p-vec2(W.x*as,W.y))-age*.55;col+=mint*exp(-rd*rd*2600.)*exp(-age*1.9)*.4;
+ col+=step(.87,fract((gl_FragCoord.x+gl_FragCoord.y)/(R.y/90.)))*.012;
+ col*=1.-.3*pow(length(uv-.5)*1.25,2.);
+ gl_FragColor=vec4(col+(h(gl_FragCoord.xy)-.5)/180.,1.);
+}`;
+const pr=gl.createProgram();
+[[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,FS]].forEach(([type,src])=>{
+ const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(s))});
+gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
+gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const at=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+const U={};['R','M','T','S','W'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now();
+const time=()=>(performance.now()-t0)/1000+6;
+let mx=.75,my=.8,tx=.75,ty=.8,tap=[0,0,-99],last=0;
+const pos=e=>[e.clientX/innerWidth,1-e.clientY/cv.clientHeight];
+addEventListener('pointermove',e=>[tx,ty]=pos(e),{passive:true});
+addEventListener('pointerdown',e=>{[tx,ty]=pos(e);tap=[tx,ty,time()]},{passive:true});
+function draw(){
+ const d=Math.min(devicePixelRatio||1,1.5),w=cv.clientWidth*d|0,hh=cv.clientHeight*d|0;
+ if(cv.width!==w||cv.height!==hh){cv.width=w;cv.height=hh;gl.viewport(0,0,w,hh)}
+ mx+=(tx-mx)*.08;my+=(ty-my)*.08;
+ gl.uniform2f(U.R,w,hh);gl.uniform2f(U.M,mx,my);gl.uniform1f(U.T,calm?12:time());
+ gl.uniform1f(U.S,scrollY/innerHeight);gl.uniform3fv(U.W,tap);
+ gl.drawArrays(gl.TRIANGLES,0,3)}
+if(calm){draw();addEventListener('resize',draw)}
+else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;draw()}})(100);
+})();
+</script>
+</body>
+</html>
