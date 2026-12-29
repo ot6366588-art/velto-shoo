@@ -164,7 +164,7 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .grid .card .card-add{width:100%;min-height:42px;border-radius:13px;font-size:14px;font-weight:700}
 
 .photo-search-page{padding-bottom:110px}.photo-search-page .grid{margin-top:16px}.photo-search-page .card{cursor:pointer}
-</style>
+.order-product{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.order-product-copy{flex:1;min-width:0}.order-review-form{width:100%;display:grid;gap:9px;margin:8px 0 12px;padding:12px;border:1px solid #343b39;border-radius:14px;background:rgba(8,18,15,.55)}.order-review-form label{display:grid;gap:5px;color:#a8b2ad;font-size:13px}.order-review-form select,.order-review-form textarea{width:100%;background:#101512;border:1px solid #343b39;border-radius:10px;padding:10px;color:#f2efe9}.order-review-form textarea{resize:vertical;min-height:68px}.order-review-submit{width:100%;padding:12px}.order-review-done{width:100%;font-size:13px;color:#8ce0bd;padding:7px 0 10px}</style>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
 </head><body>
 <div id="hi"><h1>VELTO.SHOP</h1><p>Добро пожаловать. Ваш стиль уже в пути.</p></div>
@@ -486,7 +486,12 @@ async function mine(){
   const orders=d.orders||[];
   if(!orders.length){out.innerHTML='<div class="box order-empty"><div class="order-empty-icon">⌑</div><b>Пока нет заказов</b><p class="m">Когда вы оформите покупку, она появится здесь.</p></div>';return}
   out.innerHTML=orders.map(o=>{
-   const orderItems=Array.isArray(o.items)?o.items:(typeof o.items==='string'?JSON.parse(o.items||'[]'):[]);const items=orderItems.map(i=>'<div class="order-product"><div class="order-product-copy"><b>'+esc(i.product_name)+'</b><span>'+['Размер '+esc(i.size_label||'—'),i.color_label?'Цвет '+esc(i.color_label):'', '× '+i.quantity].filter(Boolean).join(' · ')+'</span></div><strong>'+som(i.line_total_uzs)+'</strong></div>').join('');
+   const orderItems=Array.isArray(o.items)?o.items:(typeof o.items==='string'?JSON.parse(o.items||'[]'):[]);
+   const items=orderItems.map(i=>{
+    const reviewId='review_'+String(o.id).replace(/[^a-zA-Z0-9]/g,'')+'_'+String(i.product_id||'').replace(/[^a-zA-Z0-9]/g,'');
+    const reviewControl=o.status!=='delivered'?'':i.has_review?'<div class="order-review-done">✓ Отзыв на этот товар уже оставлен</div>':'<div class="order-review-form"><label>Ваша оценка<select id="'+reviewId+'_rating"><option value="5">★★★★★ — Отлично</option><option value="4">★★★★☆ — Хорошо</option><option value="3">★★★☆☆ — Нормально</option><option value="2">★★☆☆☆ — Плохо</option><option value="1">★☆☆☆☆ — Очень плохо</option></select></label><label>Отзыв о товаре<textarea id="'+reviewId+'_text" rows="2" maxlength="1200" placeholder="Поделитесь впечатлением о товаре…"></textarea></label><button class="main order-review-submit" type="button" onclick="submitOrderProductReview(\''+esc(o.id)+'\',\''+esc(i.product_id||'')+'\',\''+reviewId+'\',this)" '+(!i.product_id?'disabled':'')+'>Оставить отзыв</button></div>';
+    return '<div class="order-product"><div class="order-product-copy"><b>'+esc(i.product_name)+'</b><span>'+['Размер '+esc(i.size_label||'—'),i.color_label?'Цвет '+esc(i.color_label):'', '× '+i.quantity].filter(Boolean).join(' · ')+'</span></div><strong>'+som(i.line_total_uzs)+'</strong>'+reviewControl+'</div>';
+   }).join('');
    const paid=o.cargo_payment_status==='paid',review=o.cargo_payment_status==='pending_review';
    let cargo='';
    if(o.delivery_method==='one_day'){
@@ -516,6 +521,17 @@ function renderOrderTracking(o){
  return '<section class="order-tracking" data-order-stage="'+step+'" aria-label="Статус выполнения заказа"><div class="order-tracking-head"><div><span class="order-eyebrow">СТАТУС ЗАКАЗА</span><h3>Путь вашей посылки</h3></div><b class="order-tracking-count">'+(step+1)+' / 5</b></div><div class="order-progress-wrap" style="--active-step:'+step+'"><div class="order-progress-package">'+parcel+'</div><div class="order-progress-bars">'+stages+'</div></div><div class="order-progress-labels">'+names+'</div><p class="order-track-caption">'+descriptions[step]+'</p></section>';
 }
 function copyCargoCard(){const value=String(checkoutPayment?.cardNumber||'');if(value)navigator.clipboard?.writeText(value).then(()=>alertBox('Реквизиты скопированы')).catch(()=>alertBox(value));else fetch('/api/store-settings').then(r=>r.json()).then(d=>{const v=String(d.payment?.cardNumber||'');if(v)navigator.clipboard?.writeText(v).then(()=>alertBox('Реквизиты скопированы')).catch(()=>alertBox(v));});}
+async function submitOrderProductReview(orderId,productId,formId,button){
+ const rating=Number($(formId+'_rating')?.value||5),reviewText=String($(formId+'_text')?.value||'').trim();
+ if(reviewText.length<3)return alertBox('Напишите отзыв минимум из 3 символов');
+ button.disabled=true;button.textContent='Отправляем отзыв…';
+ try{
+  const response=await fetch('/api/account/orders/'+encodeURIComponent(orderId)+'/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId,rating,reviewText})});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'Не удалось сохранить отзыв');
+  alertBox('Спасибо! Отзыв сохранён для этого товара.');
+  await mine();
+ }catch(error){alertBox(error.message||'Ошибка отправки отзыва');button.disabled=false;button.textContent='Оставить отзыв'}
+}
 async function submitCargoPayment(id,button){const input=document.getElementById('cargoReceipt_'+id),file=input?.files?.[0];if(!file)return alertBox('Загрузите фотографию чека за карго');if(file.size>5*1024*1024)return alertBox('Чек должен быть не больше 5 МБ');if(!['image/jpeg','image/png','image/webp'].includes(file.type))return alertBox('Поддерживаются JPG, PNG и WEBP');button.disabled=true;button.textContent='Отправляем чек…';try{const fd=new FormData();fd.append('file',file);const upload=await fetch('/api/payment-receipt',{method:'POST',body:fd}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось загрузить чек');return d});const result=await fetch('/api/account/orders/'+encodeURIComponent(id)+'/cargo-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receiptUrl:upload.url})}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось отправить чек');return d});alertBox('Чек за карго отправлен на проверку');await mine();}catch(e){alertBox(e.message||'Не удалось отправить чек');button.disabled=false;button.textContent='Оплатить карго и отправить чек';}}
 
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{way=b.dataset.d;cargo();sum()});
