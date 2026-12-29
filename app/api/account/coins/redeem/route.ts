@@ -1,0 +1,56 @@
+import { randomBytes } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { pool } from "@/lib/db";
+import { getCustomerId } from "@/lib/customer-auth";
+
+export const runtime = "nodejs";
+
+export async function POST(request: NextRequest) {
+  const customerId = getCustomerId(request);
+  if (!customerId) return NextResponse.json({ error: "Войдите в профиль, чтобы обменять VLT" }, { status: 401 });
+  const body = await request.json().catch(() => ({}));
+  const reward = String(body.reward || "");
+  if (reward !== "promo") return NextResponse.json({ error: "Неизвестная награда" }, { status: 400 });
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [customerId]);
+    const balanceResult = await client.query(
+      "SELECT COALESCE(SUM(amount),0)::int AS balance FROM customer_vlt_ledger WHERE customer_id=$1",
+      [customerId]
+    );
+    const balance = Number(balanceResult.rows[0]?.balance || 0);
+    if (balance < 500) {
+      await client.query("ROLLBACK");
+      return NextResponse.json({ error: "Для обмена нужно накопить 500 VLT" }, { status: 400 });
+    }
+
+    let code = "";
+    for (let attempt = 0; attempt < 5; attempt++) {
+      code = "VLT20-" + randomBytes(4).toString("hex").toUpperCase();
+      const exists = await client.query("SELECT 1 FROM promo_codes WHERE upper(code)=upper($1)", [code]);
+      if (!exists.rowCount) break;
+      code = "";
+    }
+    if (!code) throw new Error("Не удалось создать уникальный промокод");
+
+    await client.query(
+      "INSERT INTO promo_codes(code,discount_percent,is_active,starts_at,usage_limit,usage_count) VALUES($1,20,true,NOW(),1,0)",
+      [code]
+    );
+    await client.query(
+      "INSERT INTO customer_vlt_ledger(customer_id,amount,reason) VALUES($1,-500,$2)",
+      [customerId, "Обмен 500 VLT на промокод 20%"]
+    );
+    const nextBalance = balance - 500;
+    await client.query("COMMIT");
+    return NextResponse.json({ success: true, code, discountPercent: 20, usageLimit: 1, balance: nextBalance });
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    console.error("VELTO COIN redemption failed", error);
+    return NextResponse.json({ error: "Не удалось выполнить обмен. VLT не списаны." }, { status: 500 });
+  } finally {
+    client.release();
+  }
+}
