@@ -606,6 +606,11 @@ async function mine(){
   const orders=d.orders||[];
   if(!orders.length){out.innerHTML='<div class="box order-empty"><div class="order-empty-icon">⌑</div><b>Пока нет заказов</b><p class="m">Когда вы оформите покупку, она появится здесь.</p></div>';return}
   out.innerHTML=orders.map(o=>{
+   if(o.is_gift_redemption){
+    const giftNames={new:'Заявка принята',preparing:'Готовим подарок',sent:'Подарок отправлен',completed:'Подарок получен',cancelled:'Заявка отменена'};
+    const giftStatus=String(o.gift_status||'new');
+    return '<article class="box order-card gift-order-card"><header class="order-card-head"><div><span class="order-eyebrow">VELTO COIN · ПОДАРОК</span><h2>Подарок-сюрприз</h2><time>'+new Date(o.created_at).toLocaleString('ru-RU')+'</time></div><span class="order-status '+(giftStatus==='completed'?'is-done':giftStatus==='cancelled'?'is-cancelled':'is-progress')+'">'+esc(giftNames[giftStatus]||'Заявка принята')+'</span></header><div class="order-total-row"><span>Списано за обмен</span><strong>'+esc(o.coins_spent||1000)+' VLT</strong></div><p class="order-note">Ваша заявка на подарок получена. Мы подготовим подарок и обновим статус здесь.</p></article>';
+   }
    const orderItems=Array.isArray(o.items)?o.items:(typeof o.items==='string'?JSON.parse(o.items||'[]'):[]);
    const items=orderItems.map(i=>{
     const reviewId='review_'+String(o.id).replace(/[^a-zA-Z0-9]/g,'')+'_'+String(i.product_id||'').replace(/[^a-zA-Z0-9]/g,'');
