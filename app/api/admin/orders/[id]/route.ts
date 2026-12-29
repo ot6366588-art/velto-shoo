@@ -26,6 +26,8 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
       cargo_fee_uzs=CASE WHEN $4::boolean THEN ROUND((CEIL($5::numeric/100)*100)/100*CASE WHEN $6='auto' THEN COALESCE((SELECT (value->>'autoRatePer100g')::numeric FROM store_settings WHERE key='delivery'),11000) ELSE COALESCE((SELECT (value->>'airRatePer100g')::numeric FROM store_settings WHERE key='delivery'),14000) END)::integer ELSE o.cargo_fee_uzs END,
       cargo_payment_status=CASE WHEN $4::boolean THEN 'pending' ELSE COALESCE($7,o.cargo_payment_status) END,
       delivery_method=CASE WHEN $4::boolean THEN $6 ELSE o.delivery_method END,
+      delivery_fee_uzs=CASE WHEN $4::boolean THEN 0 ELSE o.delivery_fee_uzs END,
+      total_uzs=CASE WHEN $4::boolean THEN GREATEST(0,o.subtotal_uzs-o.discount_uzs) ELSE o.total_uzs END,
       updated_at=NOW()
     WHERE o.id=$3
     RETURNING o.id,o.order_number,o.status,o.payment_status,o.customer_id,o.customer_name,o.phone,o.cargo_fee_uzs,o.cargo_weight_grams,o.cargo_billable_weight_grams,o.cargo_payment_status,
