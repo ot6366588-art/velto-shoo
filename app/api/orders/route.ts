@@ -80,8 +80,6 @@ export async function POST(request: NextRequest) {
       await client.query("UPDATE promo_codes SET usage_count=usage_count+1 WHERE id=$1", [promo.rows[0].id]);
     }
     if (delivery === "one_day" && verifiedItems.some(item => item.mode !== "IN_STOCK")) delivery = "auto";
-    const deliverySettingsResult = await client.query("SELECT value FROM store_settings WHERE key='delivery'");
-    const deliverySettings = deliverySettingsResult.rows[0]?.value || {};
     const cargoWeightGrams = verifiedItems.filter(item => item.mode === "PREORDER").reduce((sum, item) => sum + item.weightGrams * item.quantity, 0);
     const billableWeightGrams = cargoWeightGrams > 0 ? Math.ceil(cargoWeightGrams / 100) * 100 : 0;
     // Cargo is quoted by the administrator after the order is received and paid separately.
