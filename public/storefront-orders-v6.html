@@ -605,6 +605,8 @@ async function submitOrderProductReview(orderId,productId,formId,button){
   const data=await response.json();if(!response.ok)throw Error(data.error||'Не удалось сохранить отзыв');
   alertBox('Спасибо! Ваш отзыв опубликован.');
   await mine();
+  await loadCoins();
+  alertBox('Начислено 100 VLT за отзыв!');
  }catch(error){alertBox(error.message||'Ошибка отправки отзыва');button.disabled=false;button.textContent='Опубликовать отзыв'}
 }
 async function submitCargoPayment(id,button){const input=document.getElementById('cargoReceipt_'+id),file=input?.files?.[0];if(!file)return alertBox('Загрузите фотографию чека за карго');if(file.size>5*1024*1024)return alertBox('Чек должен быть не больше 5 МБ');if(!['image/jpeg','image/png','image/webp'].includes(file.type))return alertBox('Поддерживаются JPG, PNG и WEBP');button.disabled=true;button.textContent='Отправляем чек…';try{const fd=new FormData();fd.append('file',file);const upload=await fetch('/api/payment-receipt',{method:'POST',body:fd}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось загрузить чек');return d});const result=await fetch('/api/account/orders/'+encodeURIComponent(id)+'/cargo-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receiptUrl:upload.url})}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось отправить чек');return d});alertBox('Чек за карго отправлен на проверку');await mine();}catch(e){alertBox(e.message||'Не удалось отправить чек');button.disabled=false;button.textContent='Оплатить карго и отправить чек';}}
