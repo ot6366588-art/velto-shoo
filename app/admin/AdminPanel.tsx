@@ -11,7 +11,7 @@ type Promo={id:string;code:string;discount_percent:number;is_active:boolean;ends
 type Summary={products:{total:number;published:number;low_stock:number};orders:{total:number;new:number;revenue:number};reviews:{total:number;average:number}};
 const money=(v:number)=>new Intl.NumberFormat("ru-RU").format(Number(v)||0)+" сум";
 const statuses:Record<string,string>={new:"Новый",processing:"В обработке",shipped:"Отправлен",delivered:"Доставлен",cancelled:"Отменён"};
-const sections=[["overview","Обзор",LayoutDashboard],["products","Товары",Package],["orders","Заказы",ShoppingCart],["categories","Категории",Tags],["promos","Промокоды",TicketPercent],["customers","Клиенты",Users],["reviews","Отзывы",Star],["settings","Настройки",Settings],["income","Приход",Wallet],["analytics","Общая аналитика",ChartNoAxesCombined]] as const;
+const sections=[["customers","Клиенты",Users],["overview","Обзор",LayoutDashboard],["products","Товары",Package],["orders","Заказы",ShoppingCart],["categories","Категории",Tags],["promos","Промокоды",TicketPercent],["reviews","Отзывы",Star],["settings","Настройки",Settings],["income","Приход",Wallet],["analytics","Общая аналитика",ChartNoAxesCombined]] as const;
 
 export default function AdminPanel(){
  const router=useRouter();
@@ -57,7 +57,7 @@ export default function AdminPanel(){
  const pageTitle=sections.find(s=>s[0]===tab)?.[1]||"Обзор";
  return <main className="velto-admin">
   <header className="va-header"><div><div className="va-logo">VELTO<span>.</span></div><small>ADMIN CONTROL CENTER</small></div><div className="va-header-actions"><a href="/" target="_blank" rel="noreferrer"><ExternalLink size={15}/> Магазин</a><button onClick={()=>load()} aria-label="Обновить"><RefreshCw size={16}/></button><button onClick={logout} aria-label="Выйти"><LogOut size={16}/></button></div></header>
-  <div className="va-shell"><aside className="va-sidebar"><small>УПРАВЛЕНИЕ</small>{sections.map(([id,label,Icon])=><button key={id} className={tab===id?"active":""} onClick={()=>switchTab(id)}><Icon size={17}/>{label}</button>)}<div className="va-sidebar-foot"><i/> СИСТЕМА АКТИВНА</div></aside>
+  <div className="va-shell"><aside className="va-sidebar"><small>УПРАВЛЕНИЕ</small>{sections.map(([id,label,Icon])=><button key={id} className={tab===id?"active":""} onClick={()=>switchTab(id)}><Icon size={17}/><span>{label}</span>{id==="customers"&&<b className="va-nav-count">{customers.length.toLocaleString("ru-RU")}</b>}</button>)}<div className="va-sidebar-foot"><i/> СИСТЕМА АКТИВНА</div></aside>
    <section className="va-main"><div className="va-title-row"><div><div className="va-crumb">VELTO.SHOP / ADMIN / {pageTitle.toUpperCase()}</div><h1>{tab==="overview"?"Панель управления":pageTitle}</h1><p>Управление магазином VELTO.SHOP</p></div><button className="va-primary" onClick={()=>tab==="products"?openProduct():tab==="categories"?setModal("category"):tab==="promos"?setModal("promo"):load()}>{["products","categories","promos"].includes(tab)?<Plus size={16}/>:<RefreshCw size={15}/>} {tab==="products"?"Добавить товар":tab==="categories"?"Новая категория":tab==="promos"?"Создать промокод":"Обновить"}</button></div>
    {error&&<div className="va-error"><AlertCircle size={16}/>{error}<button onClick={()=>setError("")}><X size={15}/></button></div>}
    {loading?<div className="va-loading">Загружаем данные магазина…</div>:<>
