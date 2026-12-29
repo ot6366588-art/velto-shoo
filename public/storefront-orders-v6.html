@@ -236,7 +236,7 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
   <button onclick="go('weights')"><span class="quick-icon">◈</span><span>Вес товаров</span></button>
   <button onclick="go('sizeguide')"><span class="quick-icon">⌁</span><span>Узнать свой размер</span></button>
  </div></div>
- <button class="faq-entry-button" type="button" onclick="go('faq')"><span class="faq-entry-icon">?</span><span><b>Часто задаваемые вопросы</b><small>Ответы о заказах, оплате и доставке</small></span><i>›</i></button>
+ <button class="faq-entry-button" type="button" onclick="go('faq')" aria-label="Открыть часто задаваемые вопросы"><span class="faq-entry-icon" aria-hidden="true">?</span><span class="faq-entry-label">Часто задаваемые вопросы</span><span class="faq-entry-chevron" aria-hidden="true">›</span></button>
 </section>
 <section id="faq" class="profile-subpage"><button class="back-profile" onclick="go('profile')">← Назад в профиль</button><h1>Часто задаваемые вопросы</h1><p class="m">Выберите вопрос, чтобы прочитать ответ.</p>
  <div class="faq-list">
@@ -790,11 +790,14 @@ else(function loop(now){requestAnimationFrame(loop);if(now-last>31){last=now;dra
 </body>
 </html>
 
-/* Profile FAQ accordion */
-.faq-entry-button{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:16px;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#1b2422,#111416);color:#fff;margin:14px 0 20px;cursor:pointer}
-.faq-entry-icon{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;background:#465eff;font-size:24px;font-weight:800}
-.faq-entry-button>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}.faq-entry-button b{font-size:14px}.faq-entry-button small{font-size:11px;color:#a7adb0}.faq-entry-button>i{font-size:25px;color:#a7adb0;font-style:normal}
-.faq-list{display:grid;gap:10px;margin:16px 0 30px}.faq-item{border:1px solid #ffffff18;border-radius:17px;background:#151719;overflow:hidden}.faq-item summary{list-style:none;position:relative;padding:17px 44px 17px 16px;font-weight:700;font-size:15px;cursor:pointer}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary:after{content:'＋';position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#8faaa2;font-size:20px}.faq-item[open] summary:after{content:'−'}.faq-item p{margin:0;padding:0 16px 17px;color:#b8bdc0;font-size:14px;line-height:1.65}
+
+/* FAQ profile row — clean full-width settings-list style */
+.faq-entry-button{box-sizing:border-box;width:100%;min-height:88px;display:grid;grid-template-columns:42px minmax(0,1fr) 24px;align-items:center;column-gap:20px;padding:20px 22px;margin:14px 0 20px;border:1px solid #292d30;border-radius:22px;background:#141517;color:#f4f5f6;text-align:left;box-shadow:0 8px 24px #0002;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s,border-color .18s}
+.faq-entry-button:active{background:#1b1d20;border-color:#465eff}
+.faq-entry-icon{width:40px;height:40px;display:grid;place-items:center;border:2px solid #e7e9eb;border-radius:50%;background:transparent;color:#f4f5f6;font-size:27px;font-weight:500;line-height:1}
+.faq-entry-label{display:block;min-width:0;color:#e9eaec;font-size:clamp(16px,4.2vw,22px);font-weight:400;line-height:1.3;letter-spacing:-.35px;overflow-wrap:anywhere}
+.faq-entry-chevron{display:block;color:#e7e9eb;font-size:38px;font-weight:300;line-height:1;text-align:right;transform:translateY(-2px)}
+@media(max-width:380px){.faq-entry-button{grid-template-columns:36px minmax(0,1fr) 20px;column-gap:13px;padding:17px 15px;min-height:78px}.faq-entry-icon{width:35px;height:35px;font-size:24px}.faq-entry-label{font-size:16px}.faq-entry-chevron{font-size:32px}}
 
 /* VELTO profile identity and editable details */
 .account-identity{min-width:0;flex:1}.account-identity h2{overflow-wrap:anywhere}.account-edit-button{width:42px;height:42px;flex:none;border:1px solid #ffffff25;border-radius:50%;background:#ffffff12;color:#fff;font-size:23px;cursor:pointer}
