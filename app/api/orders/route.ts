@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { getProductImagesBucket } from "@/lib/product-images";
+import { getCustomerId, setCustomerCookie } from "@/lib/customer-auth";
 export const runtime = "nodejs";
 type Item = { productId: string | number; name: string; size: string; color?: string; quantity: number; unitPrice: number; mode: "PREORDER" | "IN_STOCK" };
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -41,10 +42,23 @@ export async function POST(request: NextRequest) {
     const valid = items.every((item) => typeof item.name === "string" && typeof item.size === "string" && Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 20 && Number.isFinite(item.unitPrice) && item.unitPrice > 0 && ["PREORDER", "IN_STOCK"].includes(item.mode));
     if (!valid) return NextResponse.json({ error: "Invalid order items" }, { status: 400 });
     await client.query("BEGIN");
-    const matchedCustomer = await client.query("SELECT id FROM customers WHERE regexp_replace(phone,'\\D','','g')=regexp_replace($1,'\\D','','g') LIMIT 1 FOR UPDATE", [phone]);
-    const customer = matchedCustomer.rowCount
-      ? await client.query("UPDATE customers SET full_name=$2 WHERE id=$1 RETURNING id", [matchedCustomer.rows[0].id, customerName])
-      : await client.query("INSERT INTO customers (full_name, phone) VALUES ($1,$2) RETURNING id", [customerName, phone]);
+    // Keep every checkout attached to the browser's signed customer session.
+    // If a customer is already signed in, never switch their account based only on a typed phone number.
+    const sessionCustomerId = getCustomerId(request);
+    const sessionCustomer = sessionCustomerId
+      ? await client.query("SELECT id FROM customers WHERE id=$1 FOR UPDATE", [sessionCustomerId])
+      : { rowCount: 0, rows: [] as any[] };
+    let customer;
+    if (sessionCustomer.rowCount) {
+      customer = await client.query("UPDATE customers SET full_name=$2 WHERE id=$1 RETURNING id", [sessionCustomer.rows[0].id, customerName]);
+    } else {
+      // Reuse an unlinked guest profile by phone. Do not expose an existing Telegram-linked account
+      // to someone who only typed its phone number at checkout.
+      const matchedCustomer = await client.query("SELECT id FROM customers WHERE regexp_replace(phone,'\\D','','g')=regexp_replace($1,'\\D','','g') AND telegram_chat_id IS NULL LIMIT 1 FOR UPDATE", [phone]);
+      customer = matchedCustomer.rowCount
+        ? await client.query("UPDATE customers SET full_name=$2 WHERE id=$1 RETURNING id", [matchedCustomer.rows[0].id, customerName])
+        : await client.query("INSERT INTO customers (full_name, phone) VALUES ($1,$2) RETURNING id", [customerName, phone]);
+    }
     let subtotal = 0;
     const verifiedItems = [];
     for (const item of items) {
@@ -134,7 +148,9 @@ export async function POST(request: NextRequest) {
         }
       } catch (error) { console.error("Telegram order notification failed",error); }
     }
-    return NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber, totalUzs:grandTotal, deliveryFeeUzs:deliveryFee, billableWeightGrams, discountUzs:discount }, { status:201 });
+    const response = NextResponse.json({ ok:true, orderId:inserted.rows[0].id, orderNumber, totalUzs:grandTotal, deliveryFeeUzs:deliveryFee, billableWeightGrams, discountUzs:discount, customerOrdersAvailable:true }, { status:201 });
+    setCustomerCookie(response, customer.rows[0].id);
+    return response;
   } catch (error) {
     await client.query("ROLLBACK").catch(()=>{});
     if (error instanceof Error && error.message==="PROMO_INVALID") return NextResponse.json({error:"Промокод недействителен или истёк"},{status:400});
