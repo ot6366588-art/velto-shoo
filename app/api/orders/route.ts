@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
       );
     }
     await client.query("COMMIT");
-    const token = process.env.TELEGRAM_BOT_TOKEN; // Administrative bot
+    const token = process.env.TELEGRAM_REGISTER_BOT_TOKEN; // VELTO Register Bot for all admin notifications
     const customerBotToken = process.env.TELEGRAM_REGISTER_BOT_TOKEN; // Customer registration bot
     const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID;
 
@@ -136,15 +136,20 @@ export async function POST(request: NextRequest) {
       const rows = verifiedItems.map((item) => "• "+item.name+" / "+(item.size||"—")+(item.color?" / "+item.color:"")+" × "+item.quantity+" · "+(item.lineTotal).toLocaleString("ru-RU")+" сум").join("\n");
       const message = "🛍 НОВЫЙ ЗАКАЗ #"+orderNumber+"\n\nКлиент: "+customerName+"\nТелефон: "+phone+"\nДоставка: "+(delivery==="one_day"?"Доставка 1 день":delivery==="air"?"Авиа":"Авто")+"\n\n"+rows+"\n\nКарго: "+deliveryFee.toLocaleString("ru-RU")+" сум\nИтого: "+grandTotal.toLocaleString("ru-RU")+" сум\nОплата: перевод · чек загружен, ожидает проверки";
       try {
-        await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})});
+        const adminMessage = await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:message})});
+        if (!adminMessage.ok) console.error("Telegram admin order message failed", await adminMessage.text());
+        const receiptPhoto = await fetch("https://api.telegram.org/bot"+token+"/sendPhoto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,photo:new URL(receiptUrl,request.url).toString(),caption:"🧾 Чек основной оплаты · заказ №"+orderNumber})});
+        if (!receiptPhoto.ok) console.error("Telegram main payment receipt photo failed", await receiptPhoto.text());
         const pictured = verifiedItems.filter(item => item.imageUrl).slice(0,10);
         if (pictured.length === 1) {
           const item = pictured[0];
           const caption = "📦 "+item.name+"\nРазмер: "+(item.size||"—")+"\nЦвет: "+(item.color||"—")+"\nКоличество: "+item.quantity;
-          await fetch("https://api.telegram.org/bot"+token+"/sendPhoto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,photo:item.imageUrl,caption})});
+          const photoResponse = await fetch("https://api.telegram.org/bot"+token+"/sendPhoto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,photo:item.imageUrl,caption})});
+          if (!photoResponse.ok) console.error("Telegram product photo failed", await photoResponse.text());
         } else if (pictured.length > 1) {
           const media = pictured.map((item,index)=>({type:"photo",media:item.imageUrl,caption:"📦 "+item.name+"\nРазмер: "+(item.size||"—")+"\nЦвет: "+(item.color||"—")+"\nКоличество: "+item.quantity}));
-          await fetch("https://api.telegram.org/bot"+token+"/sendMediaGroup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,media})});
+          const mediaResponse = await fetch("https://api.telegram.org/bot"+token+"/sendMediaGroup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,media})});
+          if (!mediaResponse.ok) console.error("Telegram product media failed", await mediaResponse.text());
         }
       } catch (error) { console.error("Telegram order notification failed",error); }
     }
