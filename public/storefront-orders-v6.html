@@ -164,7 +164,7 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .grid .card .card-add{width:100%;min-height:42px;border-radius:13px;font-size:14px;font-weight:700}
 
 .photo-search-page{padding-bottom:110px}.photo-search-page .grid{margin-top:16px}.photo-search-page .card{cursor:pointer}
-.order-product{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.order-product-copy{flex:1;min-width:0}.order-review-form{width:100%;display:grid;gap:9px;margin:8px 0 12px;padding:12px;border:1px solid #343b39;border-radius:14px;background:rgba(8,18,15,.55)}.order-review-form label{display:grid;gap:5px;color:#a8b2ad;font-size:13px}.order-review-form select,.order-review-form textarea{width:100%;background:#101512;border:1px solid #343b39;border-radius:10px;padding:10px;color:#f2efe9}.order-review-form textarea{resize:vertical;min-height:68px}.order-review-submit{width:100%;padding:12px}.order-review-done{width:100%;font-size:13px;color:#8ce0bd;padding:7px 0 10px}.review-stars{display:flex;gap:7px}.review-stars button{padding:0 3px;border:0;background:none;color:#5b5e64;font-size:30px;line-height:1}.review-stars button.is-active{color:#f5c451}.review-photo-preview{width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid #343b39}.review-photo-preview[hidden]{display:none}.public-review-stars{display:block;color:#f5c451;font-size:19px;letter-spacing:2px}.public-review-photo{display:block;width:100%;max-width:320px;max-height:300px;object-fit:contain;margin:10px 0;border-radius:14px;border:1px solid #343b39}.public-review-author{display:block;font-size:13px;color:#e5e5e5;margin-bottom:4px}</style>
+.order-product{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.order-product-copy{flex:1;min-width:0}.order-review-form{width:100%;display:grid;gap:9px;margin:8px 0 12px;padding:12px;border:1px solid #343b39;border-radius:14px;background:rgba(8,18,15,.55)}.order-review-form label{display:grid;gap:5px;color:#a8b2ad;font-size:13px}.order-review-form select,.order-review-form textarea{width:100%;background:#101512;border:1px solid #343b39;border-radius:10px;padding:10px;color:#f2efe9}.order-review-form textarea{resize:vertical;min-height:68px}.order-review-submit{width:100%;padding:12px}.order-review-done{width:100%;font-size:13px;color:#8ce0bd;padding:7px 0 10px}.review-stars{display:flex;gap:7px}.review-stars button{padding:0 3px;border:0;background:none;color:#5b5e64;font-size:30px;line-height:1}.review-stars button.is-active{color:#f5c451}.review-photo-preview{width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid #343b39}.review-photo-preview[hidden]{display:none}.public-review-stars{display:block;color:#f5c451;font-size:19px;letter-spacing:2px}.public-review-photo{display:block;width:100%;max-width:320px;max-height:300px;object-fit:contain;margin:10px 0;border-radius:14px;border:1px solid #343b39}.public-review-author{display:block;font-size:13px;color:#e5e5e5;margin-bottom:4px}.pic{position:relative}.product-new-badge{position:absolute;top:12px;left:12px;z-index:4;padding:8px 13px;border-radius:999px;background:rgba(8,10,12,.82);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:800;letter-spacing:1.5px;backdrop-filter:blur(10px);pointer-events:none}.product-new-badge:before{content:'';display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#79d9ff;box-shadow:0 0 10px #79d9ff;vertical-align:middle}</style>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
 </head><body>
 <div id="hi"><h1>VELTO.SHOP</h1><p>Добро пожаловать. Ваш стиль уже в пути.</p></div>
@@ -363,7 +363,7 @@ function draw(){
  const visible=P.map((p,i)=>({p,i})).filter(({p})=>{
   const stock=p[3]==='stock'&&Number(p[9])>0;
   const mode=kind==='all'||(kind==='stock'?stock:kind==='order'?p[3]==='order':kind==='fav'?fav.includes(P.indexOf(p)):false);
-  const category=!cat||(cat==='new'?!!p[6]:group(p)===cat||p[5]===cat);
+  const category=!cat||(group(p)===cat||p[5]===cat);
   return mode&&String(p[0]||'').toLowerCase().includes(query)&&category;
  }).sort((a,b)=>sort*(Number(a.p[2]||0)-Number(b.p[2]||0)));
  grid.replaceChildren();
@@ -374,7 +374,7 @@ function draw(){
   if(Array.isArray(p[12])&&p[12].length){const img=document.createElement('img');img.loading='lazy';img.src=p[12][0];img.alt=String(p[0]||'Товар');pic.append(img)}
   else if(typeof p[1]==='string'&&(p[1].startsWith('https://')||p[1].startsWith('http://')||p[1].startsWith('/'))){const img=document.createElement('img');img.loading='lazy';img.src=p[1];img.alt=String(p[0]||'Товар');pic.append(img)}
   else{const artNode=document.createElement('span');artNode.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';pic.append(artNode)}
-  const status=document.createElement('small');status.textContent=p[3]==='stock'?'В наличии':'Под заказ';pic.append(status);
+  const newBadge=document.createElement('span');newBadge.className='product-new-badge';newBadge.textContent='НОВИНКА';pic.append(newBadge);const status=document.createElement('small');status.textContent=p[3]==='stock'?'В наличии':'Под заказ';pic.append(status);
   const favBtn=document.createElement('button');favBtn.className='card-favorite'+(fav.includes(i)?' is-favorite':'');favBtn.textContent=fav.includes(i)?'♥':'♡';favBtn.dataset.index=String(i);favBtn.type='button';favBtn.setAttribute('aria-label',fav.includes(i)?'Убрать из избранного':'Добавить в избранное');favBtn.onclick=e=>{e.stopPropagation();like(i)};pic.append(favBtn);
   const productColors=Array.isArray(p[13])?p[13].map(v=>String(v).trim()).filter(Boolean):[];
   if(productColors.length){
@@ -554,7 +554,7 @@ function tg(t){window.open((TG?'https://t.me/'+TG+'?text=':'https://t.me/share/u
 function see(){$('tabs').scrollIntoView({behavior:'smooth'})}
 function pick(c){cat=c;cats();draw();see()}
 function group(p){const s=String(p[5]||'').trim().toLowerCase();if(['обувь','shoes','footwear','sneakers','trainers'].includes(s))return 'Обувь';if(['носки','аксессуары','accessories','socks','bags','caps','hats'].includes(s))return 'Аксессуары';return 'Одежда'}
-function cats(){const base=[['','✦','Всё'],['Одежда',art('t'),'Одежда'],['Обувь','👟','Обувь'],['Аксессуары','🧦','Аксессуары'],['new','🔥','Новинки']];$('cats').innerHTML=base.map(a=>'<button class="'+(a[0]===cat?'on':'')+'" onclick="pick('+esc(JSON.stringify(a[0]))+')"><i>'+a[1]+'</i>'+esc(a[2])+'</button>').join('')}
+function cats(){const base=[['','✦','Всё'],['Одежда',art('t'),'Одежда'],['Обувь','👟','Обувь'],['Аксессуары','🧦','Аксессуары']];$('cats').innerHTML=base.map(a=>'<button class="'+(a[0]===cat?'on':'')+'" onclick="pick('+esc(JSON.stringify(a[0]))+')"><i>'+a[1]+'</i>'+esc(a[2])+'</button>').join('')}
 let back=0;
 function leave(){go('catalog');scrollTo(0,back)}
 function setSize(i,s,b){size[i]=s;[...b.parentNode.children].forEach(x=>{x.classList.remove('on','main');if(x===b)x.classList.add('main')})}
