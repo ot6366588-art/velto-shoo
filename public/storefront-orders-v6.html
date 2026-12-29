@@ -174,6 +174,15 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .coin-track-wrap{position:relative;height:83px;margin:0 8px}.coin-track{position:absolute;left:0;right:0;top:15px;height:13px;border-radius:20px;background:#383a3d;box-shadow:inset 0 1px 3px #0008;overflow:visible}.coin-track-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#4caa8d,#a9f4d5);box-shadow:0 0 12px #6ee6b8,0 0 25px #5fd9ad88;transition:width .55s ease}
 .coin-milestone{position:absolute;top:0;display:flex;align-items:center;gap:3px;flex-direction:column;min-width:100px;color:#aeb0b4;font-size:13px}.coin-milestone-500{left:50%;transform:translateX(-50%)}.coin-milestone-1000{right:-8px;align-items:flex-end}.coin-milestone>span{width:34px;height:34px;border:4px solid #85878a;border-radius:50%;background:#111315;box-shadow:0 0 0 2px #151719;z-index:1}.coin-milestone.is-reached>span{border-color:#9af0cd;background:#d5ffec;box-shadow:0 0 0 3px #8ce9c633,0 0 17px #76e8b8}.coin-milestone b{font-size:14px;color:#f4f4f5;margin-top:3px}.coin-milestone small{font-size:12px;color:#aeb0b4}.coin-milestone.is-reached b,.coin-milestone.is-reached small{color:#a7f2d1}
 .coin-next-hint{text-align:center;color:#9fe8c9;font-size:12px;margin-top:5px}.coin-info-card,.coin-ledger{padding:19px 17px;margin:16px 0;border:1px solid #ffffff12;border-radius:23px;background:#141517}.coin-info-card h2,.coin-rewards h2,.coin-ledger h2{font:700 18px 'Golos Text',sans-serif;margin:0 0 15px}.coin-info-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #ffffff12}.coin-info-icon{width:38px;height:38px;flex:none;border-radius:12px;background:#eceef0;color:#121416;display:grid;place-items:center;font-size:24px}.coin-info-row div,.coin-reward div{display:grid;gap:4px;flex:1}.coin-info-row b,.coin-reward b{font-size:14px}.coin-info-row small,.coin-reward small{font-size:12px;line-height:1.45;color:#a0a2a7}.coin-rewards{margin:22px 0}.coin-reward{display:flex;align-items:center;gap:12px;padding:15px;margin:10px 0;border:1px solid #ffffff16;border-radius:19px;background:#141517;opacity:.58}.coin-reward.is-unlocked{opacity:1;border-color:#79dcb866;background:linear-gradient(110deg,#16231f,#141517);box-shadow:0 0 18px #63d7a31c}.coin-reward-icon{width:42px;height:42px;flex:none;border-radius:13px;background:#e9ecee;color:#101214;display:grid;place-items:center;font-size:23px;font-weight:800}.coin-reward>strong{font-size:12px;white-space:nowrap;color:#a9f2d4}.coin-ledger-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #ffffff12}.coin-ledger-row span{display:grid;gap:3px}.coin-ledger-row b{font-size:13px}.coin-ledger-row small{font-size:11px;color:#96999e}.coin-ledger-row strong{font-size:13px;white-space:nowrap}.coin-ledger-row .positive{color:#9debc9}.coin-ledger-row .negative{color:#ff8d8d}
+.coin-exchange-btn{flex:none;border:1px solid #8bdcb7;background:linear-gradient(135deg,#a6f2d2,#65bd9a);color:#09251b;border-radius:13px;padding:11px 13px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 5px 18px #70d9aa22}
+.coin-exchange-btn:disabled{border-color:#3a3d40;background:#252729;color:#85898d;box-shadow:none;opacity:.8}
+.coin-promo-result{margin:14px 0;padding:16px;border:1px solid #8bdcb766;border-radius:18px;background:linear-gradient(135deg,#14251f,#151719)}
+.coin-promo-result b{display:block;margin-bottom:7px;color:#a7f2d1}
+.coin-promo-code{display:flex;align-items:center;gap:8px}
+.coin-promo-code strong{flex:1;font:800 18px Unbounded,sans-serif;letter-spacing:.04em;overflow-wrap:anywhere}
+.coin-promo-code button{background:#a6f2d2;color:#09251b;border:0;font-weight:800}
+.coin-exchange-note{font-size:11px;color:#a0a2a7;margin-top:7px}
+
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap" rel="stylesheet">
 </head><body>
@@ -283,9 +292,10 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
   <div class="coin-info-row"><span class="coin-info-icon">✓</span><div><b>Только реальные покупки</b><small>Отзыв можно отправить после получения заказа в разделе «Мои заказы». Один отзыв на каждый товар в заказе.</small></div></div>
  </div>
  <div class="coin-rewards">
-  <h2>Награды</h2>
-  <article class="coin-reward" id="coinPromoReward"><span class="coin-reward-icon">%</span><div><b>Промокод на скидку</b><small>Обмен за 500 VLT</small></div><strong>500 VLT</strong></article>
-  <article class="coin-reward" id="coinGiftReward"><span class="coin-reward-icon">✦</span><div><b>Подарок-сюрприз</b><small>Обмен за 1 000 VLT</small></div><strong>1 000 VLT</strong></article>
+  <h2>Обменять VELTO COIN</h2>
+  <article class="coin-reward" id="coinPromoReward"><span class="coin-reward-icon">%</span><div><b>Промокод −20%</b><small>Одноразовый промокод на следующий заказ</small></div><button type="button" class="coin-exchange-btn" id="coinPromoButton" onclick="redeemVlt('promo')">Обменять · 500 VLT</button></article>
+  <article class="coin-reward" id="coinGiftReward"><span class="coin-reward-icon">✦</span><div><b>Подарок-сюрприз</b><small>Обмен за 1 000 VLT</small></div><button type="button" class="coin-exchange-btn" id="coinGiftButton" disabled>Обменять · 1 000 VLT</button></article>
+  <div id="coinPromoResult" class="coin-promo-result" hidden></div>
  </div>
  <div class="coin-ledger"><h2>История VLT</h2><div id="coinLedger"><p class="m">Загрузка истории…</p></div></div>
 </section>
@@ -652,6 +662,19 @@ async function loadAccount(){try{const r=await fetch('/api/account/me',{cache:'n
 function openProfileEditor(){if(!currentCustomer)return;$('editProfileName').value=currentCustomer.full_name||'';$('editProfilePhone').value=currentCustomer.phone||'';$('profileEditMessage').textContent='';$('profileEditor').hidden=false;$('editProfileName').focus()}
 function closeProfileEditor(){$('profileEditor').hidden=true}
 async function saveProfileEditor(){const b=$('saveProfileButton'),name=$('editProfileName').value.trim(),phone=$('editProfilePhone').value.trim();if(name.length<2){$('profileEditMessage').textContent='Укажите имя и фамилию';return}if(phone.replace(/\\D/g,'').length<9){$('profileEditMessage').textContent='Проверьте номер телефона';return}b.disabled=true;b.textContent='Сохраняем…';$('profileEditMessage').textContent='';try{const r=await fetch('/api/account/me',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name:name,phone})});const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось сохранить');currentCustomer={...currentCustomer,...d.customer};await loadAccount();closeProfileEditor();alertBox('Данные профиля обновлены')}catch(e){$('profileEditMessage').textContent=e.message||'Ошибка сохранения'}finally{b.disabled=false;b.textContent='Сохранить'}}
+async function redeemVlt(reward){
+ const button=reward==='promo'?$('coinPromoButton'):$('coinGiftButton');
+ if(reward!=='promo'||!button||button.disabled)return;
+ if(!confirm('Обменять 500 VLT на одноразовый промокод со скидкой 20%?'))return;
+ button.disabled=true;button.textContent='Создаём…';
+ try{
+  const response=await fetch('/api/account/coins/redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({reward})});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'Не удалось выполнить обмен');
+  $('coinPromoResult').hidden=false;
+  $('coinPromoResult').innerHTML='<b>Ваш промокод на скидку 20%</b><div class="coin-promo-code"><strong>'+esc(data.code)+'</strong><button type="button" onclick="copyText(\''+esc(data.code)+'\')">Копировать</button></div><p class="coin-exchange-note">Одно использование. Промокод также сохранён в системе магазина.</p>';
+  await loadCoins();
+ }catch(error){alertBox(error.message||'Ошибка обмена');button.disabled=false;button.textContent='Обменять · 500 VLT'}
+}
 async function loadCoins(){
  const entry=$('profileCoinEntry');if(!entry)return;
  try{
@@ -667,6 +690,7 @@ async function loadCoins(){
   $('coinMilestone500').classList.toggle('is-reached',balance>=500);
   $('coinMilestone1000').classList.toggle('is-reached',balance>=1000);
   $('coinPromoReward').classList.toggle('is-unlocked',balance>=500);
+  const promoButton=$('coinPromoButton');if(promoButton){promoButton.disabled=balance<500;promoButton.textContent=balance>=500?'Обменять · 500 VLT':'Нужно ещё '+(500-balance)+' VLT'}
   $('coinGiftReward').classList.toggle('is-unlocked',balance>=1000);
   $('coinNextHint').textContent=balance>=1000?'Обе награды достигнуты!':balance>=500?'Промокод доступен · до подарка осталось '+(1000-balance)+' VLT':'До промокода осталось '+(500-balance)+' VLT';
   const ledger=Array.isArray(data.ledger)?data.ledger:[];
