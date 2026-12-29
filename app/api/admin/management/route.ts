@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(r.rows);
     }
     if (resource === "customers") {
-      const r = await pool.query("SELECT c.id,c.full_name,c.phone,c.email,c.telegram_username,c.created_at,COUNT(o.id)::int AS orders_count,COALESCE(SUM(o.total_uzs) FILTER(WHERE o.status<>'cancelled'),0)::bigint AS spent_uzs,COALESCE(v.balance,0)::int AS vlt_balance FROM customers c LEFT JOIN orders o ON o.customer_id=c.id LEFT JOIN LATERAL (SELECT SUM(amount) AS balance FROM customer_vlt_ledger WHERE customer_id=c.id) v ON true GROUP BY c.id,v.balance ORDER BY c.created_at DESC LIMIT 200");
+      const r = await pool.query("SELECT c.id,c.full_name,c.phone,c.email,c.telegram_username,c.created_at,COUNT(o.id)::int AS orders_count,COALESCE(SUM(o.total_uzs) FILTER(WHERE o.status<>'cancelled'),0)::bigint AS spent_uzs,COALESCE(v.balance,0)::int AS vlt_balance FROM customers c LEFT JOIN orders o ON o.customer_id=c.id LEFT JOIN LATERAL (SELECT SUM(amount) AS balance FROM customer_vlt_ledger WHERE customer_id=c.id) v ON true GROUP BY c.id,v.balance ORDER BY c.created_at DESC");
       return NextResponse.json(r.rows);
     }
     if (resource === "settings") {
