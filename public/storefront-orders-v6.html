@@ -736,6 +736,20 @@ html{background:#080f0c}body{background:transparent!important}main{position:rela
 .account-identity{min-width:0;flex:1}.account-identity h2{overflow-wrap:anywhere}.account-edit-button{width:42px;height:42px;flex:none;border:1px solid #ffffff25;border-radius:50%;background:#ffffff12;color:#fff;font-size:23px;cursor:pointer}
 .account-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:5px 0 18px}.account-stats>div{display:flex;flex-direction:column;align-items:center;gap:5px}.account-stats b{font-size:25px;color:#fff}.account-stats span{font-size:13px;color:#a8aaae}
 .profile-editor{padding:20px;margin:0 0 18px;border:1px solid #ffffff20;border-radius:22px;background:#151719;box-shadow:0 15px 35px #0005}.profile-editor[hidden]{display:none}.profile-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:18px}.profile-editor-head button{border:0;background:transparent;color:#fff;font-size:28px}.profile-editor label{display:grid;gap:7px;margin:12px 0;color:#c5c7ca;font-size:13px}.profile-editor input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #ffffff24;border-radius:13px;background:#0d0f10;color:#fff;font-size:16px}.profile-editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.profile-editor-actions button{min-height:48px;border:0;border-radius:14px;background:#303236;color:#fff;font-weight:700}.profile-editor-actions button:last-child{background:#4963ff}.profile-editor-actions button:disabled{opacity:.6}
+
+/* FAQ accordion: each question is an individual full-width list button */
+.faq-list{display:flex;flex-direction:column;gap:10px;margin:18px 0 32px}
+.faq-item{display:block;width:100%;box-sizing:border-box;overflow:hidden;border:1px solid #ffffff20;border-radius:17px;background:linear-gradient(145deg,#171a1c,#111416);box-shadow:0 6px 18px #0002}
+.faq-item>summary{position:relative;display:flex;align-items:center;min-height:62px;box-sizing:border-box;padding:16px 48px 16px 18px;color:#f2f4f5;font-size:16px;font-weight:600;line-height:1.4;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.faq-item>summary::-webkit-details-marker{display:none}
+.faq-item>summary::marker{content:""}
+.faq-item>summary::after{content:"";position:absolute;right:20px;top:50%;width:10px;height:10px;border-right:2px solid #9edfc8;border-bottom:2px solid #9edfc8;transform:translateY(-70%) rotate(45deg);transition:transform .2s ease}
+.faq-item[open]>summary{border-bottom:1px solid #ffffff16;color:#a7e9d0}
+.faq-item[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
+.faq-item>p{margin:0;padding:14px 18px 18px;color:#bfc5c8;font-size:14px;line-height:1.65}
+.faq-item:focus-within{border-color:#77cdb1}
+@media(max-width:420px){.faq-list{gap:9px;margin-top:16px}.faq-item>summary{min-height:58px;padding:14px 44px 14px 15px;font-size:15px}.faq-item>summary::after{right:17px}.faq-item>p{padding:12px 15px 16px;font-size:14px}}
+
 </style>`);
 const box=document.createElement('div');box.id='vbg';box.setAttribute('aria-hidden','true');
 box.innerHTML='<canvas></canvas><div class="m">'+'VELTO\u00a0·\u00a0'.repeat(4)+'</div>';
