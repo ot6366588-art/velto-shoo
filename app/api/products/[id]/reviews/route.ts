@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from "next/server";
 import {pool} from "@/lib/db";
 export const runtime="nodejs";
 export async function GET(_request:NextRequest,{params}:{params:Promise<{id:string}>}){
- try{const {id}=await params;const r=await pool.query("SELECT rating,review_text,created_at FROM product_reviews WHERE product_id=$1 ORDER BY created_at DESC LIMIT 30",[id]);return NextResponse.json(r.rows)}catch(e){console.error(e);return NextResponse.json({error:"Could not load reviews"},{status:500})}
+ try{const {id}=await params;const r=await pool.query("SELECT rating,review_text,image_url,created_at FROM product_reviews WHERE product_id=$1 ORDER BY created_at DESC LIMIT 30",[id]);return NextResponse.json(r.rows)}catch(e){console.error(e);return NextResponse.json({error:"Could not load reviews"},{status:500})}
 }
 export async function POST(request:NextRequest,{params}:{params:Promise<{id:string}>}){
  try{
