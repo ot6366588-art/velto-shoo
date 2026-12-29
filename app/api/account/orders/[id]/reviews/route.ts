@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { getCustomerId } from "@/lib/customer-auth";
+import { getProductImagesBucket } from "@/lib/product-images";
 
 export const runtime = "nodejs";
 
@@ -18,10 +19,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const productId = String(body.productId || "");
     const rating = Number(body.rating);
     const reviewText = String(body.reviewText || "").trim().slice(0, 1200);
+    const imageUrl = String(body.imageUrl || "");
 
     if (!uuidPattern.test(productId)) return NextResponse.json({ error: "Не удалось определить товар" }, { status: 400 });
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) return NextResponse.json({ error: "Оценка должна быть от 1 до 5 звёзд" }, { status: 400 });
     if (reviewText.length < 3) return NextResponse.json({ error: "Напишите отзыв минимум из 3 символов" }, { status: 400 });
+    if (imageUrl && !/^\\/api\\/images\\/[0-9a-f-]{36}\\.(jpg|png|webp)$/i.test(imageUrl)) return NextResponse.json({ error: "Некорректная фотография отзыва" }, { status: 400 });
+    if (imageUrl) {
+      const imageKey = imageUrl.slice("/api/images/".length);
+      const image = await getProductImagesBucket().get(imageKey);
+      if (!image) return NextResponse.json({ error: "Фотография отзыва не найдена. Загрузите её ещё раз." }, { status: 400 });
+    }
 
     const order = await pool.query(
       "SELECT id FROM orders WHERE id=$1 AND customer_id=$2 AND status='delivered' LIMIT 1",
