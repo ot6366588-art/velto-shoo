@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(r.rows);
     }
     if (resource === "customers") {
-      const r = await pool.query("SELECT c.id,c.full_name,c.phone,c.email,c.created_at,COUNT(o.id)::int AS orders_count,COALESCE(SUM(o.total_uzs) FILTER(WHERE o.status<>'cancelled'),0)::bigint AS spent_uzs FROM customers c LEFT JOIN orders o ON o.customer_id=c.id GROUP BY c.id ORDER BY c.created_at DESC LIMIT 200");
+      const r = await pool.query("SELECT c.id,c.full_name,c.phone,c.email,c.telegram_username,c.created_at,COUNT(o.id)::int AS orders_count,COALESCE(SUM(o.total_uzs) FILTER(WHERE o.status<>'cancelled'),0)::bigint AS spent_uzs,COALESCE(v.balance,0)::int AS vlt_balance FROM customers c LEFT JOIN orders o ON o.customer_id=c.id LEFT JOIN LATERAL (SELECT SUM(amount) AS balance FROM customer_vlt_ledger WHERE customer_id=c.id) v ON true GROUP BY c.id,v.balance ORDER BY c.created_at DESC LIMIT 200");
       return NextResponse.json(r.rows);
     }
     if (resource === "settings") {
@@ -44,6 +44,28 @@ export async function POST(request: NextRequest) {
   const denied = requireAdmin(request); if (denied) return denied;
   try {
     const body = await request.json();
+    if (body.resource === "customerCoins") {
+      const customerId = String(body.customerId || "");
+      const target = Number(body.balance);
+      if (!customerId || !Number.isInteger(target) || target < 0 || target > 100000000) {
+        return NextResponse.json({error:"Укажите корректный баланс VLT"},{status:400});
+      }
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[customerId]);
+        const customer = await client.query("SELECT id FROM customers WHERE id=$1 FOR UPDATE",[customerId]);
+        if (!customer.rowCount) { await client.query("ROLLBACK"); return NextResponse.json({error:"Клиент не найден"},{status:404}); }
+        const current = await client.query("SELECT COALESCE(SUM(amount),0)::int AS balance FROM customer_vlt_ledger WHERE customer_id=$1",[customerId]);
+        const delta = target - Number(current.rows[0]?.balance || 0);
+        if (delta !== 0) await client.query("INSERT INTO customer_vlt_ledger(customer_id,amount,reason) VALUES($1,$2,$3)",[customerId,delta,"Ручная корректировка VELTO COIN администратором"]);
+        await client.query("COMMIT");
+        return NextResponse.json({success:true,balance:target,adjustment:delta});
+      } catch (error) {
+        await client.query("ROLLBACK").catch(()=>undefined);
+        throw error;
+      } finally { client.release(); }
+    }
     if (body.resource === "category") {
       const name = String(body.name ?? "").trim().slice(0,80);
       if (!name) return NextResponse.json({error:"Укажи название категории"},{status:400});
