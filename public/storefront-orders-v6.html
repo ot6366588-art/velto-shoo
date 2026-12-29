@@ -520,32 +520,25 @@ function renderWeights(){const el=$('weightList');if(!el)return;el.innerHTML=WEI
 function formatWeightRange(g){return g>=1000?(g/1000).toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':g.toLocaleString('ru-RU')+' г'}
 function renderWeightSelection(){const summary=$('weightSummary');if(!summary)return;const chosen=WEIGHT_GUIDE.map((item,i)=>({item,index:i,qty:Number(weightSelection[i])||0})).filter(x=>x.qty>0);document.querySelectorAll('#weightList .weight-tile').forEach((tile,i)=>{const count=Number(weightSelection[i])||0;tile.classList.toggle('selected',count>0);tile.setAttribute('aria-pressed',count?'true':'false');let badge=tile.querySelector('.weight-tile-count');if(count&&!badge){badge=document.createElement('span');badge.className='weight-tile-count';tile.appendChild(badge)}if(badge){if(count)badge.textContent=count;else badge.remove()}let minus=tile.querySelector('.weight-tile-minus');if(count&&!minus){minus=document.createElement('button');minus.type='button';minus.className='weight-tile-minus';minus.textContent='−';minus.setAttribute('aria-label','Уменьшить количество '+WEIGHT_GUIDE[i][0]);minus.onclick=e=>{e.stopPropagation();changeWeightQuantity(i,-1)};tile.prepend(minus)}if(minus&&!count)minus.remove()});if(!chosen.length){summary.innerHTML='<div class="weight-summary-empty"><span class="weight-summary-cube">◇</span><span>Нажмите на вещи выше — здесь появится вес посылки и цена карго</span></div>';return}let min=0,max=0,count=0;chosen.forEach(({item,qty})=>{min+=item[1]*qty;max+=item[2]*qty;count+=qty});const minBill=billableWeight(min),maxBill=billableWeight(max),autoMin=cargoCost(min,'auto'),autoMax=cargoCost(max,'auto'),airMin=cargoCost(min,'air'),airMax=cargoCost(max,'air');summary.innerHTML='<div class="weight-summary-head"><span>ВАША ПОСЫЛКА · <b>'+count+' '+(count===1?'ВЕЩЬ':count<5?'ВЕЩИ':'ВЕЩЕЙ')+'</b></span><button type="button" class="weight-clear" onclick="clearWeightSelection()">Очистить</button></div><div class="weight-summary-total">'+formatWeightRange(min)+' – '+formatWeightRange(max)+'</div><div class="weight-summary-line"><span>♧ Авто · 12–15 дней</span><b>'+som(autoMin)+' – '+som(autoMax)+'</b></div><div class="weight-summary-line"><span>✈ Авиа · 3–7 дней</span><b>'+som(airMin)+' – '+som(airMax)+'</b></div><p class="weight-summary-note">Примерный расчёт: к оплате округляется вверх до 100 г. Итоговый вес определяет склад.</p>'; }
 async function loadProfileWeightRates(){try{const r=await fetch('/api/store-settings',{cache:'no-store'}),d=await r.json();if(r.ok&&d.delivery){RATE={auto:Number(d.delivery.autoRatePer100g??11000),air:Number(d.delivery.airRatePer100g??14000)};const note=document.querySelector('.weight-rounding');if(note)note.textContent='Расчёт примерный. Минимальный и максимальный вес округляются вверх до ближайших 100 г. Авто: '+som(RATE.auto)+' / 100 г. Авиа: '+som(RATE.air)+' / 100 г.';renderWeightSelection()}}catch(e){console.warn('Weight calculator rates:',e)}}
+function recommendSize(h,w){
+ if(!Number.isFinite(h)||!Number.isFinite(w)||h<155||h>195||w<45||w>70)return null;
+ const heights=[155,160,165,170,175,180,185,190,195],weights=[45,50,55,60,65,70];
+ const matrix=[['S','S','M','M','L'],['S','S','M','M','L'],['M','M','L','L','XL'],['L','L','XL','XL','2XL'],['XL','XL','2XL','2XL','2XL'],['2XL','2XL','2XL','3XL','3XL'],['2XL','3XL','3XL','3XL','4XL'],['3XL','3XL','4XL','4XL','4XL']];
+ const row=Math.min(heights.length-2,Math.floor((h-155)/5)),col=Math.min(weights.length-2,Math.floor((w-45)/5));
+ return {size:matrix[row][col],h1:heights[row],h2:heights[row+1],w1:weights[col],w2:weights[col+1]};
+}
+function sizeResultHtml(h,w,r){return 'Ваш размер по таблице: <strong>'+r.size+'</strong><p class="m">Параметры: '+h+' см · '+w+' кг. Диапазон таблицы: рост '+r.h1+'–'+r.h2+' см, вес '+r.w1+'–'+r.w2+' кг.</p><p class="m">Использована азиатская размерная сетка (CN). Если вы на границе двух диапазонов или предпочитаете свободную посадку, уточните размер у продавца.</p>'}
 function profileSize(){
- const h=Number($('profileHeight').value),w=Number($('profileWeight').value),out=$('sizeResult');
- if(!Number.isFinite(h)||!Number.isFinite(w)||h<155||h>195||w<45||w>70){
-  out.textContent='Введите параметры в пределах таблицы: рост 155–195 см и вес 45–70 кг.';
-  return;
- }
- // Таблица азиатских размеров CN: строки — рост, столбцы — вес.
- const heights=[155,160,165,170,175,180,185,190,195];
- const weights=[45,50,55,60,65,70];
- const matrix=[
-  ['S','S','M','M','L'],
-  ['S','S','M','M','L'],
-  ['M','M','L','L','XL'],
-  ['L','L','XL','XL','2XL'],
-  ['XL','XL','2XL','2XL','2XL'],
-  ['2XL','2XL','2XL','3XL','3XL'],
-  ['2XL','3XL','3XL','3XL','4XL'],
-  ['3XL','3XL','4XL','4XL','4XL']
- ];
- // Нижняя граница диапазона выбирает ячейку; верхняя граница 195/70
- // относится к последней строке/колонке.
- const row=Math.min(heights.length-2,Math.floor((h-155)/5));
- const col=Math.min(weights.length-2,Math.floor((w-45)/5));
- const chosen=matrix[row][col];
- const h1=heights[row],h2=heights[row+1],w1=weights[col],w2=weights[col+1];
- out.innerHTML='Ваш размер по таблице: <strong>'+chosen+'</strong><p class="m">Параметры: '+h+' см · '+w+' кг. Диапазон таблицы: рост '+h1+'–'+h2+' см, вес '+w1+'–'+w2+' кг.</p><p class="m">Использована азиатская размерная сетка (CN). Если вы на границе двух диапазонов или предпочитаете свободную посадку, уточните размер у продавца.</p>';
+ const h=Number($('profileHeight').value),w=Number($('profileWeight').value),out=$('sizeResult'),r=recommendSize(h,w);
+ if(!r){out.textContent='Введите параметры в пределах таблицы: рост 155–195 см и вес 45–70 кг.';return;}
+ out.innerHTML=sizeResultHtml(h,w,r);
+}
+function toggleProductSizeGuide(i){const panel=$('productSizeGuide'+i);if(panel)panel.hidden=!panel.hidden;}
+function applyProductSize(i){
+ const h=Number($('productHeight'+i).value),w=Number($('productWeight'+i).value),out=$('productSizeResult'+i),r=recommendSize(h,w);
+ if(!r){out.textContent='Введите параметры в пределах таблицы: рост 155–195 см и вес 45–70 кг.';return;}
+ size[i]=r.size;out.innerHTML=sizeResultHtml(h,w,r)+'<p class="m">Размер '+r.size+' выбран для этой карточки.</p>';
+ const choices=$('detailSizeChoices');if(choices){[...choices.children].forEach(b=>b.classList.toggle('main',b.textContent.trim()===r.size));}
 }
 function fit(b){b.nextElementSibling.hidden^=1}
 function calc(el){const[h,w,o]=el.parentNode.children,H=+h.value,K=+w.value;o.textContent=H>120&&K>30?'Ваш примерный размер: '+(K>85||H>188?'XL':K>73||H>180?'L':K>60||H>170?'M':'S'):''}
@@ -698,7 +691,8 @@ function openItem(i){
  if(!size[i]||!choices.includes(String(size[i])))size[i]=choices[0]||'Без размера';
  if(!selectedColor[i]||!colors.includes(String(selectedColor[i])))selectedColor[i]=colors[0]||'';
  if($('catalog').classList.contains('on'))back=scrollY;
- const sizePicker='<div class="box"><h2>Размер</h2><p class="m">Выберите подходящий размер</p><div class="row" id="detailSizeChoices">'+choices.map(s=>'<button type="button" class="'+(String(size[i])===s?'main':'')+'" onclick="setSize('+i+','+esc(JSON.stringify(s))+',this)">'+esc(s)+'</button>').join('')+'</div></div>';
+ const showSizeGuide=['Верх','Низ'].includes(group(p));
+ const sizePicker='<div class="box"><h2>Размер</h2><p class="m">Выберите подходящий размер</p><div class="row" id="detailSizeChoices">'+choices.map(s=>'<button type="button" class="'+(String(size[i])===s?'main':'')+'" onclick="setSize('+i+','+esc(JSON.stringify(s))+',this)">'+esc(s)+'</button>').join('')+'</div>'+(showSizeGuide?'<button type="button" class="size-guide-inline-button" onclick="toggleProductSizeGuide('+i+')">Узнать свой размер</button><div class="size-guide-inline" id="productSizeGuide'+i+'" hidden><p class="m">Укажите рост и вес — используем ту же таблицу размеров, что и в профиле.</p><label>Рост, см<input id="productHeight'+i+'" type="number" min="155" max="195" placeholder="155–195 см"></label><label>Вес, кг<input id="productWeight'+i+'" type="number" min="45" max="70" placeholder="45–70 кг"></label><button type="button" class="main w" onclick="applyProductSize('+i+')">Подобрать размер</button><div class="size-result" id="productSizeResult'+i+'"></div></div>':'')+'</div>';
  const colorPicker=colors.length?'<div class="box"><h2>Цвет</h2><p class="m">Выберите цвет</p><div class="row">'+colors.map(c=>'<button type="button" class="'+(selectedColor[i]===c?'main':'')+'" onclick="setColor('+i+','+esc(JSON.stringify(c))+',this)">'+esc(c)+'</button>').join('')+'</div></div>':'';
  $('pg').innerHTML=`<button onclick="leave()">← Назад</button><div class="pic big">${(p[14]?.[selectedColor[i]]||p[12]?.[0])?`<img id="detailHero" src="${esc(p[14]?.[selectedColor[i]]||p[12]?.[0])}" alt="${esc(p[0])}">`:art(p[1])}<small>${p[3]=='stock'?'В наличии':'Под заказ'}</small></div>${p[12]?.length>1?`<div class="product-gallery-strip">${p[12].map((url,n)=>`<button type="button" onclick="document.getElementById('detailHero').src='${esc(url)}'" aria-label="Фото ${n+1}"><img src="${esc(url)}" alt=""></button>`).join('')}</div>`:''}<h2>${esc(p[0])}</h2><p class="price">${som(p[2])}</p>${sizePicker}${colorPicker}<div class="row"><button class="main w" onclick="add(${i})">В корзину</button><button class="w" id="hb">${heart()}</button></div><div class="box"><h2>Отзывы покупателей</h2><p class="m">Оставить отзыв можно после доставки. Подтвердите заказ номером и телефоном.</p><div id="productReviews"><p class="m">Загружаем отзывы…</p></div></div>`;
  $('hb').onclick=e=>{like(i);e.target.textContent=heart()};
