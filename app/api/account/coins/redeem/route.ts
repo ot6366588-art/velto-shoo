@@ -43,6 +43,34 @@ export async function POST(request: NextRequest) {
         [customerId, "Обмен 1 000 VLT на подарок-сюрприз"]
       );
       await client.query("COMMIT");
+      // Notify the administrator after the redemption is safely committed.
+      const customerInfo = await pool.query(
+        "SELECT full_name,phone,telegram_username FROM customers WHERE id=$1",
+        [customerId]
+      );
+      const botToken = process.env.TELEGRAM_REGISTER_BOT_TOKEN;
+      const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID;
+      if (botToken && adminChat) {
+        const customer = customerInfo.rows[0] || {};
+        const message = "🎁 НОВАЯ ЗАЯВКА НА ПОДАРОК VELTO.SHOP\\n\\nКлиент: " + (customer.full_name || "—") +
+          "\\nТелефон: " + (customer.phone || "—") +
+          (customer.telegram_username ? "\\nTelegram: @" + customer.telegram_username : "") +
+          "\\nСписано: 1 000 VLT\\nЗаявка: " + request.rows[0].id +
+          "\\n\\nОткройте раздел «Заказы» в админ-панели для обработки подарка.";
+        try {
+          const response = await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: adminChat, text: message })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result.ok) console.error("Telegram gift request notification failed", result);
+        } catch (error) {
+          console.error("Telegram gift request notification failed", error);
+        }
+      } else {
+        console.error("Telegram gift notification skipped: bot token or admin chat is missing");
+      }
       return NextResponse.json({ success: true, reward: "gift", requestId: request.rows[0].id, balance: balance - 1000, message: "Заявка на подарок создана" });
     }
 
