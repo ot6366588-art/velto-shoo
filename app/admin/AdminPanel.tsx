@@ -11,7 +11,7 @@ type Promo={id:string;code:string;discount_percent:number;is_active:boolean;ends
 type Summary={products:{total:number;published:number;low_stock:number};orders:{total:number;new:number;revenue:number};reviews:{total:number;average:number}};
 const money=(v:number)=>new Intl.NumberFormat("ru-RU").format(Number(v)||0)+" сум";
 const statuses:Record<string,string>={new:"Новый",processing:"В обработке",shipped:"Отправлен",delivered:"Доставлен",cancelled:"Отменён"};
-const sections=[["customers","Клиенты",Users],["overview","Обзор",LayoutDashboard],["products","Товары",Package],["orders","Заказы",ShoppingCart],["categories","Категории",Tags],["promos","Промокоды",TicketPercent],["reviews","Отзывы",Star],["settings","Настройки",Settings],["income","Приход",Wallet],["analytics","Общая аналитика",ChartNoAxesCombined]] as const;
+const sections=[["overview","Обзор",LayoutDashboard],["products","Товары",Package],["orders","Заказы",ShoppingCart],["income","Приход",Wallet],["customers","Клиенты",Users],["promos","Скидка",TicketPercent],["analytics","Общая аналитика",ChartNoAxesCombined],["settings","Настройки",Settings],["reviews","Отзывы",Star],["categories","Категории",Tags]] as const;
 
 export default function AdminPanel(){
  const router=useRouter();
