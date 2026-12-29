@@ -29,6 +29,30 @@ export async function GET(request: NextRequest) {
       list.push(item);
       itemsByOrder.set(item.order_id, list);
     }
+    const giftResult = await pool.query(
+      `SELECT id,status,coins_spent,created_at FROM customer_gift_redemptions
+       WHERE customer_id=$1 ORDER BY created_at DESC LIMIT 100`,
+      [customerId]
+    );
+    const giftOrders = giftResult.rows.map((gift: Record<string, unknown>) => ({
+      id: "gift-" + String(gift.id),
+      is_gift_redemption: true,
+      gift_request_id: gift.id,
+      gift_status: gift.status,
+      coins_spent: Number(gift.coins_spent || 1000),
+      order_number: null,
+      status: gift.status === "new" ? "new" : gift.status === "preparing" ? "processing" : gift.status === "sent" ? "shipped" : gift.status === "completed" ? "delivered" : "cancelled",
+      delivery_method: "gift",
+      total_uzs: 0,
+      payment_status: "paid",
+      cargo_weight_grams: 0,
+      cargo_billable_weight_grams: 0,
+      cargo_fee_uzs: 0,
+      cargo_payment_status: "",
+      cargo_payment_receipt_url: null,
+      created_at: gift.created_at,
+      items: []
+    }));
     const orders = result.rows.map((order: Record<string, unknown>) => ({
       ...order,
       total_uzs: Number(order.total_uzs || 0),
@@ -37,7 +61,7 @@ export async function GET(request: NextRequest) {
       cargo_fee_uzs: Number(order.cargo_fee_uzs || 0),
       items: itemsByOrder.get(String(order.id)) || []
     }));
-    return NextResponse.json({ authenticated: true, orders }, {
+    return NextResponse.json({ authenticated: true, orders: [...giftOrders, ...orders].sort((a: any,b: any) => new Date(String(b.created_at)).getTime() - new Date(String(a.created_at)).getTime()) }, {
       headers: { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" }
     });
   } catch (error) {
