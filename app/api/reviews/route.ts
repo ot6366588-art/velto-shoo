@@ -9,9 +9,12 @@ export async function GET(request: NextRequest) {
   if (!uuidPattern.test(productId)) return NextResponse.json({ error: "Укажи корректный товар" }, { status: 400 });
   try {
     const result = await pool.query(
-      `SELECT r.id, r.rating, r.review_text, r.image_url, r.created_at, p.name AS product_name,\n              COALESCE(NULLIF(c.telegram_username, ''), NULLIF(c.full_name, ''), 'Покупатель') AS author_name
+      `SELECT r.id, r.rating, r.review_text, r.image_url, r.created_at, p.name AS product_name,
+              COALESCE(NULLIF(c.telegram_username, ''), NULLIF(c.full_name, ''), NULLIF(o.customer_name, ''), 'Покупатель') AS author_name
        FROM product_reviews r
        JOIN products p ON p.id = r.product_id
+       JOIN orders o ON o.id = r.order_id
+       LEFT JOIN customers c ON c.id = o.customer_id
        WHERE r.product_id = $1
        ORDER BY r.created_at DESC LIMIT 50`,
       [productId]
