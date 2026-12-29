@@ -18,8 +18,8 @@ export async function POST(request:NextRequest,{params}:{params:Promise<{id:stri
   if(!image)return NextResponse.json({error:"Фотография чека не найдена"},{status:400});
   const result=await pool.query(`UPDATE orders SET cargo_payment_receipt_url=$1,cargo_payment_status='pending_review',updated_at=NOW() WHERE id=$2 AND customer_id=$3 AND cargo_fee_uzs>0 AND cargo_payment_status IN ('pending','rejected') RETURNING order_number,cargo_fee_uzs`,[receiptUrl,id,customerId]);
   if(!result.rowCount)return NextResponse.json({error:"Заказ не найден или карго уже оплачено"},{status:404});
-  const token=process.env.TELEGRAM_BOT_TOKEN,adminChat=process.env.TELEGRAM_ADMIN_CHAT_ID;
-  if(token&&adminChat){try{await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,text:"🧾 Клиент отправил чек за карго\nЗаказ №"+result.rows[0].order_number+"\nСумма: "+Number(result.rows[0].cargo_fee_uzs).toLocaleString("ru-RU")+" сум\nЧек: "+new URL(receiptUrl,request.url).toString()})});}catch(error){console.error("Cargo receipt admin notification failed",error);}}
+  const token=process.env.TELEGRAM_REGISTER_BOT_TOKEN,adminChat=process.env.TELEGRAM_ADMIN_CHAT_ID;
+  if(token&&adminChat){try{const caption="🧾 Клиент отправил чек за карго\\nЗаказ №"+result.rows[0].order_number+"\\nСумма: "+Number(result.rows[0].cargo_fee_uzs).toLocaleString("ru-RU")+" сум";const sent=await fetch("https://api.telegram.org/bot"+token+"/sendPhoto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:adminChat,photo:new URL(receiptUrl,request.url).toString(),caption})});if(!sent.ok)console.error("Cargo receipt Telegram photo failed",await sent.text());}catch(error){console.error("Cargo receipt admin notification failed",error);}}
   return NextResponse.json({ok:true,status:"pending_review"});
  }catch(error){console.error("Cargo payment receipt submission failed",error);return NextResponse.json({error:"Не удалось отправить чек за карго"},{status:500});}
 }
