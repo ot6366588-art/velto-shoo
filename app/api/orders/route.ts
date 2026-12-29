@@ -84,9 +84,9 @@ export async function POST(request: NextRequest) {
     const deliverySettings = deliverySettingsResult.rows[0]?.value || {};
     const cargoWeightGrams = verifiedItems.filter(item => item.mode === "PREORDER").reduce((sum, item) => sum + item.weightGrams * item.quantity, 0);
     const billableWeightGrams = cargoWeightGrams > 0 ? Math.ceil(cargoWeightGrams / 100) * 100 : 0;
-    const ratePer100g = delivery === "one_day" ? 0 : Math.max(0, Number(delivery === "auto" ? deliverySettings.autoRatePer100g ?? 11000 : deliverySettings.airRatePer100g ?? 14000));
-    const deliveryFee = delivery === "one_day" ? 0 : billableWeightGrams / 100 * ratePer100g;
-    const grandTotal = subtotal - discount + deliveryFee;
+    // Cargo is quoted by the administrator after the order is received and paid separately.
+    const deliveryFee = 0;
+    const grandTotal = subtotal - discount;
     const inserted = await client.query(
       "INSERT INTO orders (order_number, customer_id, customer_name, phone, address, delivery_method, status, subtotal_uzs, delivery_fee_uzs, total_uzs, notes, payment_method, payment_status, payment_receipt_url, promo_code, discount_uzs) VALUES ($1,$2,$3,$4,$5,$6,'new',$7,$8,$9,$10,'bank_transfer','pending_review',$11,$12,$13) RETURNING id",
       [orderNumber, customer.rows[0].id, customerName, phone, address, delivery, subtotal, deliveryFee, grandTotal, notes, receiptUrl, promoCode || null, discount]
