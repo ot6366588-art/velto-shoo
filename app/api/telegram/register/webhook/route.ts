@@ -39,6 +39,32 @@ export async function POST(request: NextRequest) {
 
   try {
     const update = await request.json();
+    const callback = update.callback_query;
+    if (callback) {
+      const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID;
+      const token = process.env.TELEGRAM_REGISTER_BOT_TOKEN;
+      const chatId = callback.message?.chat?.id;
+      if (!adminChat || !token || String(callback.from?.id) !== adminChat || String(chatId) !== adminChat) {
+        if (token) await fetch("https://api.telegram.org/bot" + token + "/answerCallbackQuery", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({callback_query_id:callback.id,text:"Нет доступа к управлению заказами.",show_alert:true})});
+        return NextResponse.json({ ok: true });
+      }
+      const parts = String(callback.data || "").split(":");
+      const action = parts[0], orderId = parts[1];
+      if (!["confirm","reject"].includes(action) || !/^[0-9a-f-]{36}$/i.test(orderId || "")) return NextResponse.json({ ok: true });
+      const nextStatus = action === "confirm" ? "processing" : "cancelled";
+      const result = await pool.query("UPDATE orders SET status=$1,updated_at=NOW() WHERE id=$2 AND status='new' RETURNING order_number,customer_id", [nextStatus, orderId]);
+      const answer = result.rowCount ? (action === "confirm" ? "Заказ подтверждён" : "Заказ отклонён") : "Заказ уже обработан или не найден";
+      await fetch("https://api.telegram.org/bot" + token + "/answerCallbackQuery", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({callback_query_id:callback.id,text:answer,show_alert:true})});
+      if (result.rowCount) {
+        if (callback.message?.message_id) await fetch("https://api.telegram.org/bot" + token + "/editMessageReplyMarkup", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chatId,message_id:callback.message.message_id,reply_markup:{inline_keyboard:[]}})});
+        const order = result.rows[0];
+        await send(adminChat, (action === "confirm" ? "✅ Заказ №" : "❌ Заказ №") + order.order_number + (action === "confirm" ? " подтверждён и передан в обработку." : " отклонён."));
+        const linked = await pool.query("SELECT telegram_chat_id FROM customers WHERE id=$1 AND telegram_chat_id IS NOT NULL", [order.customer_id]);
+        if (linked.rows[0]?.telegram_chat_id) await send(linked.rows[0].telegram_chat_id, action === "confirm" ? "✅ Ваш заказ №" + order.order_number + " подтверждён и передан в обработку." : "❌ Ваш заказ №" + order.order_number + " отклонён. Свяжитесь с администратором VELTO.SHOP.");
+      }
+      return NextResponse.json({ ok: true });
+    }
+
     const message: Message | undefined = update.message;
     if (!message?.chat?.id || !message.from?.id) return NextResponse.json({ ok: true });
 
