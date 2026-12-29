@@ -553,8 +553,8 @@ const art=k=>SVG[k]?`<svg viewBox="0 0 24 24"><path d="${SVG[k]}"/></svg>`:`<spa
 function tg(t){window.open((TG?'https://t.me/'+TG+'?text=':'https://t.me/share/url?url=%20&text=')+encodeURIComponent(t),'_blank')}
 function see(){$('tabs').scrollIntoView({behavior:'smooth'})}
 function pick(c){cat=c;cats();draw();see()}
-function group(p){const s=String(p[5]||'').trim().toLowerCase();if(['обувь','shoes','footwear','sneakers','trainers'].includes(s))return 'Обувь';if(['носки','аксессуары','accessories','socks','bags','caps','hats'].includes(s))return 'Аксессуары';return 'Одежда'}
-function cats(){const base=[['','✦','Всё'],['Одежда',art('t'),'Одежда'],['Обувь','👟','Обувь'],['Аксессуары','🧦','Аксессуары']];$('cats').innerHTML=base.map(a=>'<button class="'+(a[0]===cat?'on':'')+'" onclick="pick('+esc(JSON.stringify(a[0]))+')"><i>'+a[1]+'</i>'+esc(a[2])+'</button>').join('')}
+function group(p){const c=String(p[5]||'').trim().toLowerCase(),n=String(p[0]||'').trim().toLowerCase();if(['обувь','shoes','footwear','sneakers','trainers'].includes(c))return 'Обувь';if(['носки','аксессуары','accessories','socks','bags','caps','hats'].includes(c))return 'Аксессуары';if(['низ','низ одежды','bottom','bottoms','pants','trousers'].includes(c))return 'Низ';if(['верх','верх одежды','top','tops'].includes(c))return 'Верх';if(['одежда','clothing','apparel'].includes(c)){if(/брюк|джинс|шорт|юбк|штаны|трус|леггинс|pants|jeans|shorts|skirt|trousers/.test(n))return 'Низ';return 'Верх'}return 'Верх'}
+function cats(){const base=[['','✦','Всё'],['Верх','👕','Верх'],['Низ','👖','Низ'],['Обувь','👟','Обувь'],['Аксессуары','🧦','Аксессуары']];$('cats').innerHTML=base.map(a=>'<button class="'+(a[0]===cat?'on':'')+'" onclick="pick('+esc(JSON.stringify(a[0]))+')"><i>'+a[1]+'</i>'+esc(a[2])+'</button>').join('')}
 let back=0;
 function leave(){go('catalog');scrollTo(0,back)}
 function setSize(i,s,b){size[i]=s;[...b.parentNode.children].forEach(x=>{x.classList.remove('on','main');if(x===b)x.classList.add('main')})}
