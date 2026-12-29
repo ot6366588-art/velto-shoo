@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
         const linked = await pool.query("SELECT telegram_chat_id FROM customers WHERE id=$1 AND telegram_chat_id IS NOT NULL", [customer.rows[0].id]);
         const customerChat = linked.rows[0]?.telegram_chat_id;
         if (customerChat) {
-          const confirmation = "✅ Ваш заказ принят в VELTO.SHOP!\\n\\nЗаказ №" + orderNumber + "\\nСтатус: Новый\\nКарго: " + deliveryFee.toLocaleString("ru-RU") + " сум\\nСумма: " + grandTotal.toLocaleString("ru-RU") + " сум\\n\\nМы сообщим вам об изменении статуса заказа.";
+          const confirmation = "✅ Ваш заказ принят в VELTO.SHOP!\\n\\nЗаказ №" + orderNumber + "\\nСтатус: Новый\\nКарго: будет рассчитано отдельно\\nСумма товаров: " + grandTotal.toLocaleString("ru-RU") + " сум\\n\\nМы сообщим вам об изменении статуса заказа.";
           const response = await fetch("https://api.telegram.org/bot"+customerBotToken+"/sendMessage", {
             method:"POST",
             headers:{"Content-Type":"application/json"},
