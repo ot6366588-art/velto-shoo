@@ -44,15 +44,23 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!purchased.rowCount) return NextResponse.json({ error: "Этот товар не входит в выбранный заказ" }, { status: 403 });
 
     const inserted = await pool.query(
-      `INSERT INTO product_reviews (product_id, order_id, customer_phone, rating, review_text, image_url)
-       SELECT $1, o.id, o.phone, $3, $4, $5 FROM orders o WHERE o.id=$2
-       ON CONFLICT (order_id, product_id) DO NOTHING
-       RETURNING id, rating, review_text, image_url, created_at`,
-      [productId, orderId, rating, reviewText, imageUrl]
+      `WITH new_review AS (
+         INSERT INTO product_reviews (product_id, order_id, customer_phone, rating, review_text, image_url)
+         SELECT $1, o.id, o.phone, $3, $4, $5 FROM orders o WHERE o.id=$2
+         ON CONFLICT (order_id, product_id) DO NOTHING
+         RETURNING id, rating, review_text, image_url, created_at
+       ), awarded AS (
+         INSERT INTO customer_vlt_ledger (customer_id, amount, reason, review_id)
+         SELECT $6, 100, 'Отзыв о полученном товаре', id FROM new_review
+         RETURNING amount
+       )
+       SELECT new_review.*, COALESCE((SELECT amount FROM awarded),0) AS vlt_awarded
+       FROM new_review`,
+      [productId, orderId, rating, reviewText, imageUrl, customerId]
     );
     if (!inserted.rowCount) return NextResponse.json({ error: "Вы уже оставили отзыв на этот товар по данному заказу" }, { status: 409 });
 
-    return NextResponse.json({ ok: true, review: inserted.rows[0] }, { status: 201 });
+    return NextResponse.json({ ok: true, review: inserted.rows[0], vltAwarded: 100 }, { status: 201 });
   } catch (error) {
     console.error("Customer order product review failed", error);
     return NextResponse.json({ error: "Не удалось сохранить отзыв" }, { status: 500 });
