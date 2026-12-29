@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  redirect("/storefront.html?v=20261229-orders-cargo-v3");
+  redirect("/storefront-orders-v3.html?release=20261229-cargo-v4");
 }
