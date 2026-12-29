@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
          o.delivery_method,
          o.total_uzs,
          o.payment_status,
+         o.cargo_fee_uzs, o.cargo_payment_status, o.cargo_payment_receipt_url, o.cargo_billable_weight_grams,
          o.created_at,
          COALESCE(
            json_agg(
