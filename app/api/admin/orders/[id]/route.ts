@@ -70,6 +70,14 @@ export async function DELETE(_request:NextRequest,{params}:{params:Promise<{id:s
  try {
   const {id}=await params;
   await client.query("BEGIN");
+  if(id.startsWith("gift-")){
+   const giftId=id.slice(5);
+   const gift=await client.query("SELECT id FROM customer_gift_redemptions WHERE id=$1 FOR UPDATE",[giftId]);
+   if(!gift.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Заявка на подарок не найдена"},{status:404});}
+   await client.query("DELETE FROM customer_gift_redemptions WHERE id=$1",[giftId]);
+   await client.query("COMMIT");
+   return NextResponse.json({ok:true,giftRequestId:giftId});
+  }
   const found=await client.query("SELECT id,order_number FROM orders WHERE id=$1 FOR UPDATE",[id]);
   if(!found.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Order not found"},{status:404});}
   await client.query("DELETE FROM order_items WHERE order_id=$1",[id]);
