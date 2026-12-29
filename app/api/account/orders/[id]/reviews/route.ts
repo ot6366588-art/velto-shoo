@@ -44,11 +44,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!purchased.rowCount) return NextResponse.json({ error: "Этот товар не входит в выбранный заказ" }, { status: 403 });
 
     const inserted = await pool.query(
-      `INSERT INTO product_reviews (product_id, order_id, customer_phone, rating, review_text)
-       SELECT $1, o.id, o.phone, $3, $4 FROM orders o WHERE o.id=$2
+      `INSERT INTO product_reviews (product_id, order_id, customer_phone, rating, review_text, image_url)
+       SELECT $1, o.id, o.phone, $3, $4, $5 FROM orders o WHERE o.id=$2
        ON CONFLICT (order_id, product_id) DO NOTHING
-       RETURNING id, rating, review_text, created_at`,
-      [productId, orderId, rating, reviewText]
+       RETURNING id, rating, review_text, image_url, created_at`,
+      [productId, orderId, rating, reviewText, imageUrl]
     );
     if (!inserted.rowCount) return NextResponse.json({ error: "Вы уже оставили отзыв на этот товар по данному заказу" }, { status: 409 });
 
