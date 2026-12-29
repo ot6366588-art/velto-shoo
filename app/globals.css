@@ -461,3 +461,36 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(37,91,126,.24),transpar
 @media(prefers-reduced-motion:reduce){
   .velto-admin *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* VELTO finance ledger */
+.va-finance-balance{
+  display:flex;flex-direction:column;gap:8px;padding:25px 27px;margin-bottom:16px;
+  border:1px solid rgba(155,231,255,.24);border-radius:20px;
+  background:linear-gradient(135deg,rgba(31,73,91,.52),rgba(13,24,39,.84));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 45px rgba(0,0,0,.16)
+}
+.va-finance-balance small{font-size:9px;letter-spacing:1.7px;font-weight:850;color:#a5c6dc}
+.va-finance-balance strong{font-size:clamp(27px,5vw,42px);font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.va-finance-balance span{font-size:11px;font-weight:700;color:#a5edff}
+.va-finance-form{display:flex;flex-direction:column;gap:17px}
+.va-finance-types{display:flex;gap:10px}
+.va-finance-types button{flex:1;min-height:44px;border:1px solid rgba(190,220,250,.17);border-radius:12px;background:rgba(255,255,255,.045);color:#c6d6e8;font-weight:800}
+.va-finance-types button.active.income{background:rgba(83,205,151,.13);border-color:rgba(83,205,151,.45);color:#9cebc9}
+.va-finance-types button.active.expense{background:rgba(255,137,153,.12);border-color:rgba(255,137,153,.4);color:#ffb2bd}
+.va-finance-entry,.va-finance-month{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid rgba(190,220,250,.11)}
+.va-finance-entry>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.va-finance-entry b,.va-finance-month b{font-size:12px;font-weight:800;color:#eef6ff}
+.va-finance-entry small{font-size:10px;color:#91a5bd;font-weight:600}
+.va-finance-entry strong,.va-finance-month strong{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.va-finance-entry .income,.va-finance-month .income{color:#8ce0b8}
+.va-finance-entry .expense,.va-finance-month .expense{color:#ff9eaa}
+.va-finance-month{flex-wrap:wrap}
+.va-finance-month>span{font-size:10px;font-weight:700;color:#aebfd2;white-space:nowrap}
+.va-bottom{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+.va-bottom::-webkit-scrollbar{display:none}
+.va-bottom button{flex:0 0 auto;min-width:66px;padding-left:10px;padding-right:10px}
+@media(max-width:520px){
+ .va-finance-balance{padding:21px;border-radius:17px}
+ .va-finance-month{align-items:flex-start}
+ .va-bottom button{min-width:70px}
+}
