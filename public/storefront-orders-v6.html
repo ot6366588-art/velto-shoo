@@ -485,8 +485,8 @@ function draw(){
  visible.forEach(({p,i})=>{
   const card=document.createElement('article');card.className='card see';card.dataset.id=String(i);
   const pic=document.createElement('div');pic.className='pic';
-  if(Array.isArray(p[12])&&p[12].length){const img=document.createElement('img');img.loading='lazy';img.src=p[12][0];img.alt=String(p[0]||'Товар');pic.append(img)}
-  else if(typeof p[1]==='string'&&(p[1].startsWith('https://')||p[1].startsWith('http://')||p[1].startsWith('/'))){const img=document.createElement('img');img.loading='lazy';img.src=p[1];img.alt=String(p[0]||'Товар');pic.append(img)}
+  if(Array.isArray(p[12])&&p[12].length){const img=document.createElement('img');img.loading='lazy';img.src=p[12][0];img.alt=String(p[0]||'Товар');img.onload=()=>{const ratio=img.naturalWidth/img.naturalHeight;pic.style.aspectRatio=ratio>=.92&&ratio<=1.08?'1 / 1':'3 / 4'};pic.append(img)}
+  else if(typeof p[1]==='string'&&(p[1].startsWith('https://')||p[1].startsWith('http://')||p[1].startsWith('/'))){const img=document.createElement('img');img.loading='lazy';img.src=p[1];img.alt=String(p[0]||'Товар');img.onload=()=>{const ratio=img.naturalWidth/img.naturalHeight;pic.style.aspectRatio=ratio>=.92&&ratio<=1.08?'1 / 1':'3 / 4'};pic.append(img)}
   else{const artNode=document.createElement('span');artNode.textContent=p[1]==='👟'?'👟':p[1]==='🧦'?'🧦':'👕';pic.append(artNode)}
   const newBadge=document.createElement('span');newBadge.className='product-new-badge';newBadge.textContent='НОВИНКА';pic.append(newBadge);const status=document.createElement('small');status.textContent=p[3]==='stock'?'В наличии':'Под заказ';pic.append(status);
   const favBtn=document.createElement('button');favBtn.className='card-favorite'+(fav.includes(i)?' is-favorite':'');favBtn.textContent=fav.includes(i)?'♥':'♡';favBtn.dataset.index=String(i);favBtn.type='button';favBtn.setAttribute('aria-label',fav.includes(i)?'Убрать из избранного':'Добавить в избранное');favBtn.onclick=e=>{e.stopPropagation();like(i)};pic.append(favBtn);
