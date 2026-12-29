@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   if (!customerId) return NextResponse.json({ error: "Войдите в профиль, чтобы обменять VLT" }, { status: 401 });
   const body = await request.json().catch(() => ({}));
   const reward = String(body.reward || "");
-  if (reward !== "promo") return NextResponse.json({ error: "Неизвестная награда" }, { status: 400 });
+  if (reward !== "promo" && reward !== "gift") return NextResponse.json({ error: "Неизвестная награда" }, { status: 400 });
 
   const client = await pool.connect();
   try {
@@ -21,6 +21,31 @@ export async function POST(request: NextRequest) {
       [customerId]
     );
     const balance = Number(balanceResult.rows[0]?.balance || 0);
+    if (reward === "gift") {
+      if (balance < 1000) {
+        await client.query("ROLLBACK");
+        return NextResponse.json({ error: "Для подарка нужно накопить 1 000 VLT" }, { status: 400 });
+      }
+      const existing = await client.query(
+        "SELECT id,status FROM customer_gift_redemptions WHERE customer_id=$1 AND status IN ('new','preparing','sent') ORDER BY created_at DESC LIMIT 1",
+        [customerId]
+      );
+      if (existing.rowCount) {
+        await client.query("ROLLBACK");
+        return NextResponse.json({ error: "У вас уже есть активная заявка на подарок", requestId: existing.rows[0].id }, { status: 409 });
+      }
+      const request = await client.query(
+        "INSERT INTO customer_gift_redemptions(customer_id) VALUES($1) RETURNING id",
+        [customerId]
+      );
+      await client.query(
+        "INSERT INTO customer_vlt_ledger(customer_id,amount,reason) VALUES($1,-1000,$2)",
+        [customerId, "Обмен 1 000 VLT на подарок-сюрприз"]
+      );
+      await client.query("COMMIT");
+      return NextResponse.json({ success: true, reward: "gift", requestId: request.rows[0].id, balance: balance - 1000, message: "Заявка на подарок создана" });
+    }
+
     if (balance < 500) {
       await client.query("ROLLBACK");
       return NextResponse.json({ error: "Для обмена нужно накопить 500 VLT" }, { status: 400 });
