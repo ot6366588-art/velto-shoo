@@ -123,6 +123,7 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(37,91,126,.24),transpar
 .va-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:28px}
 .va-crumb{font-size:8px;letter-spacing:1.8px;color:#777e89}
 .va-title-row h1{font-size:clamp(27px,3vw,38px);letter-spacing:-1.4px;margin:11px 0 6px;font-weight:700}
+.va-page-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.va-page-count{display:inline-flex;align-items:center;justify-content:center;padding:7px 12px;border:1px solid #38576a;border-radius:999px;background:#10232d;color:#9be3ff;font-size:14px;font-weight:700;letter-spacing:0}
 .va-title-row p{font-size:11px;color:var(--va-muted);margin:0}
 .va-primary,.va-secondary{min-height:39px;padding:0 15px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.3px}
 .va-primary{background:#e6e8eb;color:#090a0c;border:1px solid #e6e8eb}
