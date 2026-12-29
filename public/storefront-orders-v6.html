@@ -802,12 +802,6 @@ async function loadDb(){
   const available=mode==='IN_STOCK'||mode==='STOCK'||mode==='IN STOCK';
   return [String(r.name||'Товар'),image|| (r.category==='Обувь'?'👟':r.category==='Аксессуары'?'🧦':'t'),Number(r.price_uzs||r.price||0),available?'stock':'order',Number(r.weight_grams||r.weight||0),String(r.category||'Одежда'),!!r.is_featured,Array.isArray(r.sizes)?r.sizes.map(x=>String(x)):[],r.id,Number(r.stock_quantity||0),Number(r.rating||0),Number(r.review_count||r.reviewCount||0),Array.isArray(r.gallery)?r.gallery:(image?[image]:[]),Array.isArray(r.colors)?r.colors.map(x=>String(x)):[],r.colorImages&&typeof r.colorImages==='object'?r.colorImages:{}];
  }));
- // Restore cart references by stable product ID after the catalog is refreshed/reordered.
- const previousSelection=new Set(Array.isArray(selectedCart)?selectedCart:cart.map(cartKey));
- cart=cart.map(item=>{const selected=previousSelection.has(cartKey(item));const index=P.findIndex(product=>String(product[8])===String(item.id));return {...item,i:index>=0?index:item.i,_selected:selected};});
- selectedCart=cart.filter(item=>item._selected).map(item=>{const clean={...item};delete clean._selected;return cartKey(clean)});
- cart=cart.map(item=>{const clean={...item};delete clean._selected;return clean;});
- save('vc',cart);save('vcs',selectedCart);
  try{cats()}catch(e){console.error('VELTO categories:',e)}
  try{draw()}catch(e){console.error('VELTO product cards:',e);if(grid)grid.textContent='Не удалось отобразить карточки. Проверьте консоль.'}
  try{drawFavorites()}catch(e){console.error('VELTO favorites:',e)}
