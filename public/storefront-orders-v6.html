@@ -51,6 +51,8 @@ section{display:none}section.on{display:block;background:none;animation:up .4s}.
 .banner .s{position:absolute;background:transparent;color:inherit;border-color:transparent;inset:0;padding:11cqw 7.5cqw;visibility:hidden;opacity:0;transform:translateX(22cqw);transition:opacity .55s,transform .65s cubic-bezier(.2,.8,.2,1),visibility .65s}
 .banner .s.left{transform:translateX(-22cqw)}
 .banner .s.on{visibility:visible;opacity:1;transform:none}
+/* Safe first-slide fallback: never leave the hero as an empty decorative frame if initialization is interrupted. */
+#stockBanner:not(.js-ready)>.s:nth-of-type(4){visibility:visible;opacity:1;transform:none}
 .banner h2{font:800 6.9cqw/1.14 Unbounded,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
 .banner h2 svg{display:inline;width:6cqw;height:6cqw;vertical-align:-.6cqw;margin-left:2cqw;fill:none;stroke:#8cf0c4;stroke-width:1.7}
 .banner .s p{margin-top:3cqw;color:#a3adb3;font-size:3.7cqw;line-height:1.45;max-width:70cqw}
@@ -343,6 +345,7 @@ $('stockPrev').onclick=()=>setStockSlide(stockSlideIndex-1);
 $('stockNext').onclick=()=>setStockSlide(stockSlideIndex+1);
 stockDots.addEventListener('click',e=>{const i=[...stockDots.children].indexOf(e.target);if(i>=0)setStockSlide(i)});
 setStockSlide(0); // Show the first banner slide immediately on initial page load.
+$('stockBanner').classList.add('js-ready');
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>setStockSlide(stockSlideIndex+1),7500);
 $('stockCatalogButton').onclick=()=>{filter('stock');$('grid').scrollIntoView({behavior:'smooth',block:'start'})};
 $('stockPhotoButton').onclick=openBannerPhoto;
