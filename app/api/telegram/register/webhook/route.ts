@@ -42,25 +42,70 @@ export async function POST(request: NextRequest) {
     const callback = update.callback_query;
     if (callback) {
       const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID;
-      const token = process.env.TELEGRAM_REGISTER_BOT_TOKEN;
+      const token = process.env.TELEGRAM_REGISTER_BOT_TOKEN!;
       const chatId = callback.message?.chat?.id;
-      if (!adminChat || !token || String(callback.from?.id) !== adminChat || String(chatId) !== adminChat) {
-        if (token) await fetch("https://api.telegram.org/bot" + token + "/answerCallbackQuery", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({callback_query_id:callback.id,text:"Нет доступа к управлению заказами.",show_alert:true})});
+      const isAdmin = !!adminChat && String(callback.from?.id) === adminChat && String(chatId) === adminChat;
+      const answerCallback = async (text: string, showAlert = true) => {
+        const response = await fetch("https://api.telegram.org/bot" + token + "/answerCallbackQuery", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ callback_query_id: callback.id, text, show_alert: showAlert })
+        });
+        if (!response.ok) console.error("Telegram answerCallbackQuery failed", await response.text());
+      };
+      if (!isAdmin) {
+        await answerCallback("Нет доступа к управлению заказами.");
         return NextResponse.json({ ok: true });
       }
+
       const parts = String(callback.data || "").split(":");
       const action = parts[0], orderId = parts[1];
-      if (!["confirm","reject"].includes(action) || !/^[0-9a-f-]{36}$/i.test(orderId || "")) return NextResponse.json({ ok: true });
-      const nextStatus = action === "confirm" ? "processing" : "cancelled";
-      const result = await pool.query("UPDATE orders SET status=$1,updated_at=NOW() WHERE id=$2 AND status='new' RETURNING order_number,customer_id", [nextStatus, orderId]);
-      const answer = result.rowCount ? (action === "confirm" ? "Заказ подтверждён" : "Заказ отклонён") : "Заказ уже обработан или не найден";
-      await fetch("https://api.telegram.org/bot" + token + "/answerCallbackQuery", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({callback_query_id:callback.id,text:answer,show_alert:true})});
-      if (result.rowCount) {
-        if (callback.message?.message_id) await fetch("https://api.telegram.org/bot" + token + "/editMessageReplyMarkup", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chatId,message_id:callback.message.message_id,reply_markup:{inline_keyboard:[]}})});
-        const order = result.rows[0];
-        await send(adminChat, (action === "confirm" ? "✅ Заказ №" : "❌ Заказ №") + order.order_number + (action === "confirm" ? " подтверждён и передан в обработку." : " отклонён."));
-        const linked = await pool.query("SELECT telegram_chat_id FROM customers WHERE id=$1 AND telegram_chat_id IS NOT NULL", [order.customer_id]);
-        if (linked.rows[0]?.telegram_chat_id) await send(linked.rows[0].telegram_chat_id, action === "confirm" ? "✅ Ваш заказ №" + order.order_number + " подтверждён и передан в обработку." : "❌ Ваш заказ №" + order.order_number + " отклонён. Свяжитесь с администратором VELTO.SHOP.");
+      if (!["confirm", "reject", "payment_approve", "payment_reject"].includes(action) || !/^[0-9a-f-]{36}$/i.test(orderId || "")) {
+        await answerCallback("Неизвестное действие.");
+        return NextResponse.json({ ok: true });
+      }
+
+      // Telegram buttons review the uploaded payment receipt, not just the order workflow.
+      // Approval marks payment paid and moves the order into processing; rejection marks
+      // the receipt rejected and cancels the order so both storefront and admin read one DB state.
+      const approved = action === "confirm" || action === "payment_approve";
+      const nextPaymentStatus = approved ? "paid" : "rejected";
+      const nextOrderStatus = approved ? "processing" : "cancelled";
+      const result = await pool.query(
+        "UPDATE orders SET payment_status=$1,status=$2,updated_at=NOW() WHERE id=$3 AND payment_status='pending_review' AND status='new' RETURNING order_number,customer_id",
+        [nextPaymentStatus, nextOrderStatus, orderId]
+      );
+
+      if (!result.rowCount) {
+        const existing = await pool.query("SELECT order_number,payment_status,status FROM orders WHERE id=$1", [orderId]);
+        await answerCallback(existing.rowCount
+          ? "Заказ уже обработан: " + (existing.rows[0].payment_status || existing.rows[0].status)
+          : "Заказ не найден.");
+        return NextResponse.json({ ok: true });
+      }
+
+      const order = result.rows[0];
+      await answerCallback(approved ? "Чек подтверждён. Заказ передан в обработку." : "Чек отклонён. Заказ отменён.");
+      if (callback.message?.message_id) {
+        const edit = await fetch("https://api.telegram.org/bot" + token + "/editMessageReplyMarkup", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: chatId, message_id: callback.message.message_id, reply_markup: { inline_keyboard: [] } })
+        });
+        if (!edit.ok) console.error("Telegram remove order buttons failed", await edit.text());
+      }
+
+      const adminText = approved
+        ? "✅ Чек по заказу №" + order.order_number + " подтверждён. Оплата отмечена как оплаченная, заказ передан в обработку."
+        : "❌ Чек по заказу №" + order.order_number + " отклонён. Заказ отменён.";
+      await send(adminChat!, adminText);
+
+      const linked = await pool.query(
+        "SELECT telegram_chat_id FROM customers WHERE id=$1 AND telegram_chat_id IS NOT NULL",
+        [order.customer_id]
+      );
+      if (linked.rows[0]?.telegram_chat_id) {
+        await send(linked.rows[0].telegram_chat_id, approved
+          ? "✅ Оплата по заказу №" + order.order_number + " подтверждена! Ваш заказ передан в обработку. Статус уже обновлён в личном кабинете VELTO.SHOP."
+          : "❌ К сожалению, чек по заказу №" + order.order_number + " отклонён. Заказ отменён. Пожалуйста, свяжитесь с администратором VELTO.SHOP.");
       }
       return NextResponse.json({ ok: true });
     }
