@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
         body.published !== false, Math.max(0, Math.round(Number(body.weightGrams) || 0)),
         JSON.stringify(Array.isArray(body.sizes) ? body.sizes : []),
         JSON.stringify(Array.isArray(body.colors) ? body.colors : []), JSON.stringify(colorImages),
-        String(body.material ?? ""), String(body.fitNotes ?? ""), body.featured === true
+        String(body.material ?? ""), String(body.fitNotes ?? ""), true
       ]
     );
     try { await indexProductImages(String(result.rows[0].id)); }
