@@ -8,7 +8,7 @@ export async function GET() {
     const [reviews, summary] = await Promise.all([
       pool.query(
         `SELECT r.id, r.rating, r.review_text, r.image_url, r.created_at,
-                p.name AS product_name,
+                p.name AS product_name,\n                COALESCE(NULLIF(c.telegram_username, ''), NULLIF(c.full_name, ''), 'Покупатель') AS author_name,
                 COALESCE(NULLIF(p.image_url, ''), p.gallery->>0, '') AS image_url
          FROM product_reviews r
          JOIN products p ON p.id = r.product_id
