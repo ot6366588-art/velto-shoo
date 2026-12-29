@@ -112,6 +112,37 @@ export async function PATCH(request: NextRequest) {
   const denied = requireAdmin(request); if (denied) return denied;
   try {
     const body = await request.json();
+    if (body.resource === "customerCoins") {
+      const customerId = String(body.customerId || "");
+      const amount = Number(body.amount);
+      if (!customerId || !Number.isSafeInteger(amount) || amount <= 0 || amount > 100000000) {
+        return NextResponse.json({error:"Введите положительное целое количество VLT для пополнения"},{status:400});
+      }
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const customer = await client.query("SELECT id FROM customers WHERE id=$1 FOR UPDATE",[customerId]);
+        if (!customer.rowCount) {
+          await client.query("ROLLBACK");
+          return NextResponse.json({error:"Клиент не найден"},{status:404});
+        }
+        const entry = await client.query(
+          "INSERT INTO customer_vlt_ledger(customer_id,amount,reason) VALUES($1,$2,$3) RETURNING amount,reason,created_at",
+          [customerId,amount,"Подарок от VELTO"]
+        );
+        const balance = await client.query(
+          "SELECT COALESCE(SUM(amount),0)::int AS balance FROM customer_vlt_ledger WHERE customer_id=$1",
+          [customerId]
+        );
+        await client.query("COMMIT");
+        return NextResponse.json({success:true,credited:amount,balance:balance.rows[0].balance,entry:entry.rows[0]});
+      } catch (error) {
+        await client.query("ROLLBACK").catch(()=>undefined);
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
     if (body.resource === "category") {
       const r = await pool.query("UPDATE categories SET name=COALESCE($2,name),sort_order=COALESCE($3,sort_order),is_active=COALESCE($4,is_active) WHERE id=$1 RETURNING id,name,slug,sort_order,is_active",[body.id,String(body.name??"").trim()||null,body.sortOrder==null?null:Number(body.sortOrder),body.isActive??null]);
       if (!r.rowCount) return NextResponse.json({error:"Категория не найдена"},{status:404});
