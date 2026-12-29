@@ -25,7 +25,7 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
   const order=r.rows[0],token=process.env.TELEGRAM_BOT_TOKEN;
   if(status!==null&&token&&order.telegram_chat_id){
    const message="📦 Обновление заказа VELTO.SHOP\\n\\nЗаказ №"+order.order_number+"\\nНовый статус: "+(labels[status]||status)+"\\n\\nСпасибо, что выбираете VELTO.SHOP!";
-   try{await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:order.telegram_chat_id,text:message})});}
+   try{await fetch("https://api.telegram.org/bot"+customerToken+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:order.telegram_chat_id,text:message})});}
    catch(error){console.error("Customer Telegram notification failed",error);}
   }
   return NextResponse.json({id:order.id,order_number:order.order_number,status:order.status,payment_status:order.payment_status,customer_id:order.customer_id});
