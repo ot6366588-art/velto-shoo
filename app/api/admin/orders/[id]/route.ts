@@ -8,6 +8,17 @@ export async function PATCH(request:NextRequest,{params}:{params:Promise<{id:str
  const denied=requireAdmin(request);if(denied)return denied;
  try {
   const {id}=await params;const body=await request.json();
+  if (id.startsWith("gift-")) {
+   const giftId=id.slice(5), giftStatus=String(body.status||"");
+   if(!["new","preparing","shipped","delivered","cancelled"].includes(giftStatus))return NextResponse.json({error:"Недопустимый статус подарка"},{status:400});
+   const mapped=giftStatus==="shipped"?"sent":giftStatus==="delivered"?"completed":giftStatus;
+   const updated=await pool.query(`UPDATE customer_gift_redemptions g SET status=$2,updated_at=NOW() FROM customers c WHERE g.id=$1 AND c.id=g.customer_id RETURNING g.id,g.status,c.telegram_chat_id,c.full_name`,[giftId,mapped]);
+   if(!updated.rowCount)return NextResponse.json({error:"Заявка на подарок не найдена"},{status:404});
+   const row=updated.rows[0],customerToken=process.env.TELEGRAM_REGISTER_BOT_TOKEN;
+   const messages:Record<string,string>={preparing:"🎁 Ваш подарок VELTO принят в обработку.",sent:"🎁 Ваш подарок VELTO отправлен. Ожидайте уведомления о получении.",completed:"🎉 Ваш подарок VELTO выдан. Спасибо, что вы с нами!",cancelled:"Заявка на подарок VELTO отменена. Для возврата VLT свяжитесь с поддержкой."};
+   if(customerToken&&row.telegram_chat_id&&messages[mapped])try{await fetch("https://api.telegram.org/bot"+customerToken+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:row.telegram_chat_id,text:messages[mapped]})});}catch(error){console.error("Gift status Telegram notification failed",error);}
+   return NextResponse.json({id:"gift-"+row.id,status:giftStatus});
+  }
   const status=body.status==null?null:String(body.status);
   const paymentStatus=body.paymentStatus==null?null:String(body.paymentStatus);
   const cargoPaymentStatus=body.cargoPaymentStatus==null?null:String(body.cargoPaymentStatus);
