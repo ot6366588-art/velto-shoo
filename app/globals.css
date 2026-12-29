@@ -498,3 +498,12 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(37,91,126,.24),transpar
 }
 
 .product-info-mini{margin:12px 0 16px;padding:12px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(12,14,18,.72);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.product-info-mini span{display:flex;flex-direction:column;gap:3px;min-width:0;color:#d8dbe0;font-size:12px;line-height:1.4}.product-info-mini span b{color:#8e949e;font-size:10px;font-weight:600;letter-spacing:.3px}.product-info-mini p{grid-column:1/-1;margin:2px 0 0;color:#aeb3bd;font-size:12px;line-height:1.55;white-space:pre-wrap}@media(max-width:420px){.product-info-mini{padding:10px 12px;gap:7px 10px}}
+
+/* Admin navigation: fixed two-row menu at the top on every screen */
+.va-shell{display:block!important}
+.va-sidebar{display:grid!important;position:relative!important;top:auto!important;height:auto!important;min-height:0!important;width:100%;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(58px,auto);gap:7px!important;padding:12px 14px!important;border-right:0!important;border-bottom:1px solid var(--va-line)!important}
+.va-sidebar>small,.va-sidebar-foot{display:none!important}
+.va-sidebar>button{min-width:0!important;min-height:58px!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:7px 3px!important;text-align:center!important;white-space:normal!important;font-size:10px!important;line-height:1.15!important}
+.va-bottom{display:none!important}
+@media(max-width:850px){.va-sidebar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(58px,auto)!important}.va-main{padding-top:18px!important;padding-bottom:40px!important}}
+@media(max-width:520px){.va-sidebar{padding:10px 8px!important;gap:6px!important}.va-sidebar>button{font-size:9px!important;min-height:56px!important}.va-sidebar>button svg{width:16px;height:16px}}
