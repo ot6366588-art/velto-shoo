@@ -24,7 +24,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!uuidPattern.test(productId)) return NextResponse.json({ error: "Не удалось определить товар" }, { status: 400 });
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) return NextResponse.json({ error: "Оценка должна быть от 1 до 5 звёзд" }, { status: 400 });
     if (reviewText.length < 3) return NextResponse.json({ error: "Напишите отзыв минимум из 3 символов" }, { status: 400 });
-    if (imageUrl && !/^\\/api\\/images\\/[0-9a-f-]{36}\\.(jpg|png|webp)$/i.test(imageUrl)) return NextResponse.json({ error: "Некорректная фотография отзыва" }, { status: 400 });
+    if (imageUrl && (!imageUrl.startsWith("/api/images/") || !/^[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(imageUrl.slice("/api/images/".length)))) return NextResponse.json({ error: "Некорректная фотография отзыва" }, { status: 400 });
     if (imageUrl) {
       const imageKey = imageUrl.slice("/api/images/".length);
       const image = await getProductImagesBucket().get(imageKey);
